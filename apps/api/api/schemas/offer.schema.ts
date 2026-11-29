@@ -1,5 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
-import type { DeliverableKey, IdemCodeKind, MeterOption, MeterTier } from '../models/offer.model';
+import type { DeliverableKey, IdemCodeKind, MeterOption, MeterPeriod, MeterTier } from '../models/offer.model';
 
 /**
  * Collections du modèle « Créer, Garder, Faire tourner, Grandir » :
@@ -120,6 +120,32 @@ export interface DeployMeterDocument extends Document {
   sleepingSince?: Date;
   /** Dernière alerte de solde envoyée. */
   alertSentAt?: Date;
+  /** Période de l'abonnement payé au portefeuille : au mois ou à l'année (11 mensualités). */
+  period?: MeterPeriod;
+  /** Fin de la période payée : rien n'est débité avant. */
+  paidUntil?: Date;
+  /** Montant payé pour la période en cours (prorata rendu en crédits si l'offre change). */
+  lastPaidXaf?: number;
+  /** Rappels de renouvellement de l'annuel déjà envoyés (jours avant l'échéance). */
+  renewalReminders?: number[];
+  /** Pourquoi le site dort : solde, essai, trafic de Graine, inactivité. */
+  /** `report` : mis en veille par l'équipe après un signalement (idem-admin) ; seule l'équipe le réveille. */
+  asleepReason?: 'balance' | 'trial' | 'traffic' | 'inactive' | 'report';
+  /** Site statique (Graine possible). */
+  isStatic?: boolean;
+  /** Graine : mois compté (`YYYY-MM`), octets servis ce mois, alertes envoyées ce mois. */
+  trafficMonth?: string;
+  trafficBytes?: number;
+  trafficAlerts?: number[];
+  /** Graine : début du dépassement du plafond (7 jours de grâce). */
+  overLimitSince?: Date;
+  /** Graine : mois de suite au-delà du plafond. */
+  overLimitMonths?: number;
+  /** Graine : dernière visite humaine (robots exclus) et dernière modification. */
+  lastHumanVisitAt?: Date;
+  lastModifiedAt?: Date;
+  /** Graine : alertes d'inactivité déjà envoyées (jours avant la veille). */
+  inactivityAlerts?: number[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -137,6 +163,20 @@ const DeployMeterSchema = new Schema<DeployMeterDocument>(
     lastCoveredBy: { type: String },
     sleepingSince: { type: Date },
     alertSentAt: { type: Date },
+    period: { type: String, default: 'month' },
+    paidUntil: { type: Date },
+    lastPaidXaf: { type: Number },
+    renewalReminders: [{ type: Number }],
+    asleepReason: { type: String },
+    isStatic: { type: Boolean },
+    trafficMonth: { type: String },
+    trafficBytes: { type: Number, default: 0 },
+    trafficAlerts: [{ type: Number }],
+    overLimitSince: { type: Date },
+    overLimitMonths: { type: Number, default: 0 },
+    lastHumanVisitAt: { type: Date },
+    lastModifiedAt: { type: Date },
+    inactivityAlerts: [{ type: Number }],
   },
   { timestamps: true, collection: 'deploy_meters' }
 );

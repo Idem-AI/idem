@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
@@ -12,6 +12,8 @@ interface ContactForm {
   company: string;
   subject: string;
   message: string;
+  /** Adresse du site signalé (bouton « Signaler ce site » des sites gratuits). */
+  site?: string;
 }
 
 /** Une façon de nous joindre, lisible et sélectionnable. */
@@ -41,6 +43,23 @@ interface FaqEntry {
 })
 export class ContactPage {
   private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
+
+  constructor() {
+    // « Signaler » sur un site gratuit (Graine) : /contact?subject=report&site=<adresse>, le formulaire est prérempli.
+    const params = this.route.snapshot.queryParamMap;
+    const subject = params.get('subject');
+    if (subject && this.subjects.some((entry) => entry.value === subject)) {
+      const site = (params.get('site') ?? '').replace(/[^a-z0-9.:/-]/gi, '').slice(0, 200);
+      this.form.update((form) => ({
+        ...form,
+        subject,
+        ...(subject === 'report' && site ? { site } : {}),
+        message: subject === 'report' && site ? $localize`:@@contact-page.report.prefill:Website: ${site}:SITE:
+What is wrong with it: ` : form.message,
+      }));
+    }
+  }
 
   protected readonly consoleUrl = environment.services.dashboard.url;
 
@@ -98,6 +117,7 @@ export class ContactPage {
     { value: 'partnership', label: $localize`:@@contact-page.subject.partnership:A partnership` },
     { value: 'support', label: $localize`:@@contact-page.subject.support:Something is broken` },
     { value: 'billing', label: $localize`:@@contact-page.subject.billing:Billing or pricing` },
+    { value: 'report', label: $localize`:@@contact-page.subject.report:Report a website hosted by IDEM` },
   ];
 
   protected readonly faqs: FaqEntry[] = [
@@ -152,7 +172,7 @@ export class ContactPage {
       const response = await firstValueFrom(
         this.http.post<{ success: boolean; message?: string }>(
           `${environment.services.api.url}/api/contact`,
-          payload,
+          payload.subject === 'report' ? payload : { ...payload, site: undefined },
         ),
       );
 

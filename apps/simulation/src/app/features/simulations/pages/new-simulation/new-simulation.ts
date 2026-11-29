@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 // Le cœur seul (sans Angular) : cette appli tourne sur une autre version d'Angular que le paquet.
-import { createPromotionsClient, priceWithPromotions, type PromoPrice, type PublicPromotion } from '@idem/shared-promotions';
+import { createPromotionsClient, formatPriceCredits, priceWithPromotions, type PromoPrice, type PublicPromotion } from '@idem/shared-promotions';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -793,8 +793,9 @@ export class NewSimulation {
     return `${environment.services.landing.url}${path}`;
   }
 
+  /** Les prix de la plateforme s'affichent en crédits (plan du 29/11/2026) ; la devise reste à l'achat de crédits. */
   protected planPrice(plan: SimulationPlan): string {
-    return `${plan.price.toLocaleString('fr-FR')} ${plan.currency}`;
+    return formatPriceCredits(plan.price);
   }
 
   /** Le prix d'un niveau pendant une promotion (même calcul que le débit chez IDEM). */
@@ -804,11 +805,11 @@ export class NewSimulation {
 
   protected planPromoPrice(plan: SimulationPlan): string {
     const promo = this.planPromo(plan);
-    return `${promo.finalXaf.toLocaleString('fr-FR')} ${plan.currency}`;
+    return formatPriceCredits(promo.finalXaf);
   }
 
   protected planListPrice(plan: SimulationPlan): string | null {
-    return plan.listPrice ? `${plan.listPrice.toLocaleString('fr-FR')} ${plan.currency}` : null;
+    return plan.listPrice ? formatPriceCredits(plan.listPrice) : null;
   }
 
   /**

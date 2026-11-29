@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, ou
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
-import { PromoPriceComponent } from '@idem/shared-promotions/angular';
+import { PromoPriceComponent, CreditsPipe } from '@idem/shared-promotions/angular';
 import { BillingService } from '../../../modules/billing/services/billing.service';
 import { DeliverableKey, OwnershipStatus } from '../../../modules/billing/models/billing.model';
 
@@ -21,7 +21,7 @@ import { DeliverableKey, OwnershipStatus } from '../../../modules/billing/models
 @Component({
   selector: 'app-ownership-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslateModule, IdemLoaderComponent, PromoPriceComponent],
+  imports: [ CreditsPipe,CommonModule, TranslateModule, IdemLoaderComponent, PromoPriceComponent],
   template: `
     @if (betaActive()) {
       <div class="glass-card mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
@@ -40,7 +40,7 @@ import { DeliverableKey, OwnershipStatus } from '../../../modules/billing/models
             <p class="text-xs text-text-secondary">{{ 'billing.ownership.draftBody' | translate }}</p>
             @if (status(); as s) {
               <p class="mt-1 text-xs text-text-tertiary">
-                {{ 'billing.ownership.kit' | translate: { spent: (s.kit.spentXaf | number: '1.0-0'), cap: (s.kit.capXaf | number: '1.0-0'), sum: (s.kit.sumXaf | number: '1.0-0') } }}
+                {{ 'billing.ownership.kit' | translate: { spent: (s.kit.spentXaf | credits), cap: (s.kit.capXaf | credits), sum: (s.kit.sumXaf | credits) } }}
               </p>
             }
           </div>

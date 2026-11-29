@@ -1,9 +1,10 @@
 import logger from '../../config/logger';
-import { LEGACY_CREDIT_XAF, WALLET_ACCOUNT, topupBonusXaf } from '../../models/offer.model';
+import { CREDIT_UNITS, LEGACY_CREDIT_XAF, WALLET_ACCOUNT, topupBonusXaf } from '../../models/offer.model';
 import { creditLedgerService, LedgerContext } from './credit-ledger.service';
 import { isActiveBuilder } from '../builders/builder-status';
 import { builderTopupBonusXaf } from '../../../../../packages/shared-models/src/builders/program';
 import { promotionService } from './promotion.service';
+import { programService } from './program.service';
 
 /**
  * Le portefeuille en francs : un solde, pour tous les services.
@@ -40,6 +41,13 @@ export interface SpendInput {
   cap?: CapRef;
   /** Vrai : prix ferme, aucune promotion (rare : régularisations, tests). */
   skipPromotions?: boolean;
+  /**
+   * Plafond du montant dû APRÈS promotions (premier achat à 1 crédit) : une promotion ne peut que le
+   * baisser encore, jamais s'y ajouter pour tomber sous un crédit.
+   */
+  maxDueXaf?: number;
+  /** Ne pas consommer les crédits de programme (achat que le programme ne doit pas payer). */
+  skipPrograms?: boolean;
 }
 
 /** La remise appliquée à un débit, pour que l'appelant puisse l'afficher. */
@@ -60,6 +68,8 @@ export type SpendResult =
       /** Vrai quand ce paiement atteint (ou avait déjà atteint) le plafond. */
       capReached: boolean;
       promotion?: SpendPromotion;
+      /** Part payée par des crédits de programme (incluse dans `chargedXaf`). */
+      programXaf?: number;
     }
   | {
       allowed: false;
@@ -151,7 +161,8 @@ export class WalletService {
 
   /** Ce qui a déjà été payé sous un plafond. */
   async spentUnderCap(userId: string, capKey: string): Promise<number> {
-    return creditLedgerService.spentUnderCap(userId, WALLET_ACCOUNT, capKey);
+    // Ce qu'un programme a payé compte sous le plafond comme ce que le portefeuille a payé.
+    return creditLedgerService.spentUnderCapPaid(userId, capKey);
   }
 
   /**
@@ -185,6 +196,9 @@ export class WalletService {
     }
 
     let due = Math.max(0, Math.round(promo ? promo.finalXaf : input.priceXaf));
+    // Un prix en crédits entiers reste en crédits entiers une fois remisé (arrondi en faveur du client).
+    if (promo && promo.originalXaf % CREDIT_UNITS === 0) due = Math.floor(due / CREDIT_UNITS) * CREDIT_UNITS;
+    if (input.maxDueXaf !== undefined) due = Math.min(due, Math.max(0, Math.round(input.maxDueXaf)));
     let spentBefore = 0;
     if (cap) {
       spentBefore = await this.spentUnderCap(userId, cap.key);
@@ -198,21 +212,35 @@ export class WalletService {
       return { allowed: true, chargedXaf: 0, balanceXaf: await creditLedgerService.getBalance(userId, WALLET_ACCOUNT), capReached, promotion };
     }
 
-    const result = await creditLedgerService.debit(userId, WALLET_ACCOUNT, due, {
+    const context = {
       action: input.action,
       projectId: input.projectId,
       element: input.element,
       feature: input.feature,
       note: promotion ? `${input.label} (remise ${promotion.discountXaf} F)` : input.label,
       capKey: cap?.key,
-    });
+    };
+
+    // Les crédits de programme d'abord (le programme qui expire le plus tôt), le portefeuille pour le reste.
+    const programDebits = input.skipPrograms ? [] : await programService.take(userId, due, { action: input.action, feature: input.feature }, context);
+    const programXaf = programDebits.reduce((sum, d) => sum + d.amountXaf, 0);
+    const walletDue = due - programXaf;
+
+    if (walletDue <= 0) {
+      if (reservation) await promotionService.commit(reservation, due, programDebits[0]?.ledgerEntryId);
+      return { allowed: true, chargedXaf: due, balanceXaf: await creditLedgerService.getBalance(userId, WALLET_ACCOUNT), ledgerEntryId: programDebits[0]?.ledgerEntryId, capReached, promotion, programXaf };
+    }
+
+    const result = await creditLedgerService.debit(userId, WALLET_ACCOUNT, walletDue, context);
 
     if (!result.allowed) {
+      // Rien n'est payé à moitié : ce qui avait été pris aux programmes leur revient.
+      await programService.release(userId, programDebits, context);
       if (reservation) await promotionService.release(reservation);
-      return { allowed: false, chargedXaf: 0, balanceXaf: result.balance, missingXaf: due - result.balance, dueXaf: due };
+      return { allowed: false, chargedXaf: 0, balanceXaf: result.balance, missingXaf: walletDue - result.balance, dueXaf: due };
     }
     if (reservation) await promotionService.commit(reservation, due, result.ledgerEntryId);
-    return { allowed: true, chargedXaf: due, balanceXaf: result.balance, ledgerEntryId: result.ledgerEntryId, capReached, promotion };
+    return { allowed: true, chargedXaf: due, balanceXaf: result.balance, ledgerEntryId: result.ledgerEntryId, capReached, promotion, ...(programXaf > 0 ? { programXaf } : {}) };
   }
 
   /**

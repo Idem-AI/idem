@@ -2,11 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { promotionTexts } from '../client';
 import { pageLang } from '../pay-section';
 import { localAmountAfter } from '../engine';
-import { formatAmount, currencyUnit, freeLabel, srLabels } from '../format';
+import { creditsOf, formatAmount, formatCredits, currencyUnit, freeLabel, moneyCreditsLabels, moneyLabel, srLabels } from '../format';
 import { PromotionsStore } from './promotions.store';
 
 /**
- * Un prix, barré quand une promotion le réduit : « ~~2 500 F CFA~~ 0 F CFA ».
+ * Un prix, barré quand une promotion le réduit : « ~~32 crédits~~ Gratuit ».
+ *
+ * PAR DÉFAUT EN CRÉDITS (plan du 29/11/2026) : la plateforme n'affiche que des crédits. `money` affiche la devise
+ * (`amount` / `currency`), réservée aux écrans d'achat de crédits.
  *
  *   <idem-promo-price item="pack.lancement" [xaf]="5000" />
  *   <idem-promo-price item="pass.croissance" [xaf]="3000" [amount]="local.amount" [currency]="local.currency" />
@@ -25,9 +28,29 @@ import { PromotionsStore } from './promotions.store';
     del { font-size: 0.62em; font-weight: 500; color: var(--color-text-tertiary, currentColor); opacity: 0.85; text-decoration-thickness: 0.08em; }
     .badge { font-size: 0.5em; font-weight: 600; letter-spacing: 0.02em; padding: 0.15em 0.55em; border-radius: 999px;
       color: var(--color-primary-600, currentColor); background: color-mix(in srgb, var(--color-primary-500, currentColor) 12%, transparent); align-self: center; }
+    .mc { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0.45em; }
+    .mc-stack { display: inline-flex; flex-direction: column; align-items: inherit; gap: 0.1em; }
+    .mc-money { font-size: 0.58em; font-weight: 500; color: var(--color-text-tertiary, currentColor); text-decoration-thickness: 0.08em; }
+    .mc-stack .mc-money { font-size: 0.42em; letter-spacing: 0.01em; }
+    .mc-was { font-size: 0.62em; font-weight: 500; color: var(--color-text-tertiary, currentColor); }
+    .mc-credits { font-weight: 700; color: inherit; white-space: nowrap; }
   `,
   template: `
-    @if (view().discounted) {
+    @if (withMoney()) {
+      <!-- Pages publiques : la valeur en devise, barrée, puis les crédits à payer. -->
+      <span [class]="layout() === 'stack' ? 'mc-stack' : 'mc'">
+        <del class="mc-money"><span class="vh">{{ mcLabels().money }} </span>{{ moneyView().money }}</del>
+        <span class="mc">
+          @if (moneyView().creditsBefore; as was) {
+            <del class="mc-was"><span class="vh">{{ labels().normal }} </span>{{ was }}</del>
+          }
+          <span class="mc-credits"><span class="vh">{{ mcLabels().credits }} </span>{{ moneyView().credits }}</span>
+          @if (showBadge() && view().badge && view().discounted) {
+            <span class="badge">{{ view().badge }}</span>
+          }
+        </span>
+      </span>
+    } @else if (view().discounted) {
       <del><span class="vh">{{ labels().normal }} </span>{{ view().original }}</del>
       <span><span class="vh">{{ labels().promo }} </span>{{ view().final }}</span>
       @if (showBadge() && view().badge) {
@@ -54,19 +77,42 @@ export class PromoPriceComponent {
   /** Unité écrite après le nombre ; `''` pour laisser l'hôte l'écrire. */
   readonly unit = input<string | null>(null);
   readonly showBadge = input(true);
+  /** Afficher la devise au lieu des crédits (achat de crédits seulement). */
+  readonly money = input(false);
   /**
    * Où lire le prix à jour sur l'API (`pack.lancement`, `pass.croissance:year`, `meter:vitrine`…) :
    * `xaf` n'est alors qu'un prix de secours. Sans `source`, `xaf` fait foi.
    */
   readonly source = input<string | null>(null);
+  /**
+   * Pages publiques : la valeur en devise barrée, puis le nombre de crédits à payer (`layout` : `inline` sur une
+   * ligne, `stack` pour une carte d'offre, la valeur au-dessus).
+   */
+  readonly withMoney = input(false);
+  readonly layout = input<'inline' | 'stack'>('inline');
+  protected readonly mcLabels = computed(() => moneyCreditsLabels());
+
+  protected readonly moneyView = computed(() => {
+    const xaf = this.store.offerPrice(this.source(), this.xaf());
+    const price = this.store.price(this.item(), xaf);
+    const local = this.amount() !== null ? { amount: this.amount()!, currency: this.currency(), decimals: this.decimals() } : null;
+    const final = price.discountXaf > 0 ? price.finalXaf : xaf;
+    return {
+      money: moneyLabel(xaf, local),
+      credits: price.free ? freeLabel() : formatCredits(creditsOf(final)),
+      creditsBefore: price.discountXaf > 0 && creditsOf(final) < creditsOf(xaf) ? formatCredits(creditsOf(xaf)) : null,
+    };
+  });
 
   protected readonly view = computed(() => {
     const xaf = this.store.offerPrice(this.source(), this.xaf());
     const price = this.store.price(this.item(), xaf);
-    const base = this.amount() ?? xaf;
-    const decimals = this.decimals();
+    const money = this.money();
+    const base = money ? this.amount() ?? xaf : xaf;
+    const decimals = money ? this.decimals() : 0;
     const unit = this.unit() ?? currencyUnit(this.currency());
-    const write = (value: number) => (unit ? `${formatAmount(value, decimals)} ${unit}` : formatAmount(value, decimals));
+    const write = (value: number) =>
+      !money ? formatCredits(creditsOf(value)) : unit ? `${formatAmount(value, decimals)} ${unit}` : formatAmount(value, decimals);
     const promotion = price.applied[0] ? this.store.promotions().find((entry) => entry.id === price.applied[0].id) : undefined;
     return {
       discounted: price.discountXaf > 0 && promotion?.display?.strikethrough !== false,

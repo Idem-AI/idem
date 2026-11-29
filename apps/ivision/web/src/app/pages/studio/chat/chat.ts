@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { PromotionsStore } from '@idem/shared-promotions/angular';
+import { PromotionsStore, CreditsPipe, BalanceCreditsPipe } from '@idem/shared-promotions/angular';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
@@ -68,7 +68,7 @@ export function settingsInRequest(text: string): { durationSec?: number; format?
  */
 @Component({
   selector: 'iv-chat',
-  imports: [RouterLink, TranslateModule, IdemLoaderComponent, CreativityGate, Illustration, BrandChoice, BrandHint, ProgressList, VideoResult, VisualResult, MontageResult, AskChoices, CharterResult, BrandCreate, JourneyNext],
+  imports: [RouterLink, TranslateModule, CreditsPipe, BalanceCreditsPipe, IdemLoaderComponent, CreativityGate, Illustration, BrandChoice, BrandHint, ProgressList, VideoResult, VisualResult, MontageResult, AskChoices, CharterResult, BrandCreate, JourneyNext],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chat.html',
 })
@@ -144,6 +144,8 @@ export class ChatPage {
   /** Création gratuite : le prix affiché est celui de l'export HD sans signature. */
   protected readonly price = signal<number | null>(null);
   private readonly promotions = inject(PromotionsStore);
+  /** Prix d'un plan filmé par l'IA, lu sur l'API (coût tiers, inchangé par le plan du 29/11/2026). */
+  protected readonly aiClipXaf = computed(() => this.promotions.offerPrice('communication.ai_clip', 1000));
   /** Le prix de l'export HD, remisé pendant une promotion. */
   protected readonly promoPrice = computed(() => {
     const price = this.promotions.price(this.mode() === 'video' ? 'ivision.export_video' : 'ivision.export_visual', this.price() ?? 0);

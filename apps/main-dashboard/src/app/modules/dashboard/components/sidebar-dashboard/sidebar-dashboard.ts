@@ -20,6 +20,7 @@ import { BillingService } from '../../../billing/services/billing.service';
 import { CurrentProjectService } from '../../../../shared/services/current-project.service';
 import { LanguageSelectorComponent } from '../../../../shared/components/language-selector/language-selector';
 import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle/theme-toggle';
+import { BalanceCreditsPipe } from '@idem/shared-promotions/angular';
 import { canOpenRoute } from '../../../../shared/utils/project-space-routes';
 
 @Component({
@@ -28,6 +29,7 @@ import { canOpenRoute } from '../../../../shared/utils/project-space-routes';
   styleUrls: ['./sidebar-dashboard.css'],
   standalone: true,
   imports: [
+    BalanceCreditsPipe,
     CommonModule,
     RouterModule,
     TranslateModule,

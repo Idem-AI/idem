@@ -37,7 +37,7 @@
               @if (current() === 'ready' || !prices()[previewFormat()]) {
                 {{ 'edit.dl.cta' | translate }}
               } @else {
-                {{ 'edit.dl.ctaPaid' | translate: { cost: prices()[previewFormat()] } }}
+                {{ 'edit.dl.ctaPaid' | translate: { cost: (prices()[previewFormat()] | credits) } }}
               }
             </button>
           }
@@ -174,7 +174,7 @@
                       } @else if (stateOf(f) !== 'working') {
                         <button type="button" class="button-ghost button-sm" [disabled]="!!pending() || broken() > 0" (click)="download(f)">
                           <i class="pi pi-download" aria-hidden="true"></i>
-                          @if (prices()[f]) { {{ 'edit.price' | translate: { cost: prices()[f] } }} } @else { {{ 'edit.dl.cta' | translate }} }
+                          @if (prices()[f]) { {{ 'edit.price' | translate: { cost: (prices()[f] | credits) } }} } @else { {{ 'edit.dl.cta' | translate }} }
                         </button>
                       }
                     </li>
@@ -210,7 +210,7 @@
                     {{ 'edit.exportCta' | translate }}
                   </button>
                   @if (exportPrice() !== null) {
-                    <span class="text-sm text-[var(--color-text-secondary)]">{{ (exportPrice() === 0 ? 'edit.included' : 'edit.price') | translate: { cost: exportPrice() } }}</span>
+                    <span class="text-sm text-[var(--color-text-secondary)]">{{ (exportPrice() === 0 ? 'edit.included' : 'edit.price') | translate: { cost: (exportPrice() | credits) } }}</span>
                   }
                 </div>
               </div>

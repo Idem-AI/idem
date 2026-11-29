@@ -49,6 +49,8 @@
     "contact-page.faq.reseller.question": "I build sites for clients. Can I resell IDEM?",
     "contact-page.faq.reseller.answer": "Agencies and consultants work with us already. Write with the kind of clients you serve and we will set the terms together.",
     "contact-page.error.incomplete": "Name, email, subject and message are needed before we can reply.",
-    "contact-page.error.network": "The message did not go through. Try again, or write straight to contact@idem.africa."
+    "contact-page.error.network": "The message did not go through. Try again, or write straight to contact@idem.africa.",
+    "contact-page.subject.report": "Report a website hosted by IDEM",
+    "contact-page.report.prefill": "Website: {$SITE}\nWhat is wrong with it: "
   }
 }

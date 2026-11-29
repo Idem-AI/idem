@@ -2,6 +2,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { Contact, CreateContactRequest, ContactResponse } from '../models/Contact';
 import { ContactDto } from '../dtos/ContactDto';
 import { EmailService } from './EmailService';
+import logger from '../config/logger';
+import { SiteReport } from '../schemas/siteReport.schema';
 
 export class ContactService {
   private emailService: EmailService;
@@ -36,6 +38,7 @@ export class ContactService {
         company: contactDto.company,
         subject: contactDto.subject,
         message: contactDto.message,
+        site: contactDto.site,
         status: 'new',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -45,6 +48,15 @@ export class ContactService {
 
       // Save to storage (in-memory for demo)
       this.contacts.set(contact.id, contact);
+
+      // Un signalement de site est gardé en base : le panel idem-admin le traite (retrait en moins de 24 h).
+      if (contact.subject === 'report') {
+        try {
+          await SiteReport.create({ reportId: contact.id, site: contact.site ?? null, email: contact.email, name: contact.name, message: contact.message, status: 'new', ipAddress });
+        } catch (error: any) {
+          logger.error(`site_report.save_failed: ${error?.message}`, { event: 'site_report.save_failed', alert: 'critical' });
+        }
+      }
 
       // Send notification email to contact@idem.africa
       try {

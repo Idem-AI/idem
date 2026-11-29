@@ -46,7 +46,7 @@
                   <span class="svc-row-label">{{ row.label }}</span>
                   <span class="svc-row-price">
                     @if (row.xaf) {
-                      <idem-promo-text [text]="row.price" [item]="row.item ?? null" [xaf]="row.xaf" [source]="row.source ?? row.item ?? null" />
+                      <idem-promo-text [text]="row.price" [item]="row.item ?? null" [xaf]="row.xaf" [source]="row.source ?? row.item ?? null" [withMoney]="true" />
                     } @else {
                       <span class="svc-free">{{ row.price }}</span>
                     }
@@ -108,7 +108,7 @@
             <h3 class="more-name">{{ item.name }}</h3>
             <p class="more-label">{{ detailOf(item.label) }}</p>
           </div>
-          <p class="more-price"><idem-promo-text [text]="item.price" [item]="item.item" [xaf]="item.xaf" [source]="item.item" /></p>
+          <p class="more-price"><idem-promo-text [text]="item.price" [item]="item.item" [xaf]="item.xaf" [source]="item.item" [withMoney]="true" /></p>
           <a class="outer-button more-cta" [href]="item.href" i18n="@@pricing-page.more.take">Take this offer</a>
         </li>
       }

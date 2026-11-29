@@ -140,7 +140,11 @@ async function main(): Promise<void> {
     await grantPaid(alice);
     check('forfait Croissance acheté accepté', (await whatsappAccess(alice)).allowed);
     const startFree = await links.requestCode(free, `2376${rand()}`);
-    check('un compte gratuit ne peut pas lier de numéro', !startFree.ok);
+    check('un compte gratuit ne peut pas lier de numéro pour publier', !startFree.ok);
+    // Vérifier son numéro (hébergement gratuit Graine) est ouvert à tous ; publier reste refusé.
+    const verifyFree = await links.requestCode(free, `2376${rand()}`, undefined, { purpose: 'verify' });
+    check('un compte gratuit peut vérifier son numéro', verifyFree.ok, verifyFree);
+    check('…sans gagner le droit de publier', !(await whatsappAccess(free)).allowed);
   }
 
   // ── C. Liaison du numéro ────────────────────────────────────────────────

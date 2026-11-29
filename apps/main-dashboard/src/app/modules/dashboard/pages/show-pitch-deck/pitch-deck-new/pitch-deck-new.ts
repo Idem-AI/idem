@@ -19,6 +19,7 @@ import { IdemLoaderComponent } from '@idem/shared-loader/angular';
 import { CreativityLevel, DEFAULT_CREATIVITY } from '@idem/shared-models';
 import { CreativityGateDirective } from '../../../../../shared/components/creativity-picker/creativity-gate';
 import { CreativityCostPipe } from '../../../../../shared/pipes/creativity-cost.pipe';
+import { CreditsPipe } from '@idem/shared-promotions/angular';
 import { CreativityService } from '../../../../../shared/services/creativity.service';
 
 /** Une carte de type, libellés résolus. */
@@ -49,7 +50,7 @@ const TYPE_ICONS: Record<string, string> = {
  */
 @Component({
   selector: 'app-pitch-deck-new',
-  imports: [TranslateModule, ReactiveFormsModule, IdemLoaderComponent, CreativityGateDirective, CreativityCostPipe],
+  imports: [ CreditsPipe,TranslateModule, ReactiveFormsModule, IdemLoaderComponent, CreativityGateDirective, CreativityCostPipe],
   templateUrl: './pitch-deck-new.html',
   styleUrl: './pitch-deck-new.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

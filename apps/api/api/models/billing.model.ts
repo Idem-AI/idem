@@ -404,7 +404,9 @@ export type CreditEntryReason =
   /** Conversion des anciens crédits en francs, à la bascule du modèle. */
   | 'conversion'
   /** Bonus de recharge ou geste commercial versé au portefeuille. */
-  | 'bonus';
+  | 'bonus'
+  /** Crédits de programme attribués à un bénéficiaire (compte `programme:<id>`). */
+  | 'program_grant';
 
 /**
  * Mouvement de crédits sur le compteur d'UN moteur.

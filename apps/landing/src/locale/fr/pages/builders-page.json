@@ -54,7 +54,7 @@
     "builders-page.showcase.emptyFirst": "Cette liste s’ouvre avec vous",
     "builders-page.showcase.emptyBody": "Gérez votre projet avec IDEM et dites-nous ce qu’il fait pour l’Afrique.",
     "builders-page.cta.title2": "Faites-le grandir ici. Nous le ferons connaître.",
-    "builders-page.benefit.welcome.title": "{$amount} F à l’admission",
+    "builders-page.benefit.welcome.title": "{$amount} à l’admission",
     "builders-page.benefit.welcome.body": "Versés dans votre portefeuille, une fois par compte, pour tous les services IDEM.",
     "builders-page.benefit.topup.title": "+{$percent} % sur chaque recharge",
     "builders-page.benefit.topup.body": "En plus du bonus de palier, tant que vous êtes membre.",

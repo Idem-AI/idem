@@ -29,7 +29,9 @@ import {
   GroundedSourceRaw,
   GroundedSupport,
   promptService,
+  WEB_RESULTS_PER_CALL,
 } from '../prompt.service';
+import { ISIC_SECTIONS } from './sector-classifier';
 import {
   AgentEvent,
   AgentEventPayload,
@@ -89,6 +91,16 @@ export interface ResearchTeamContext {
    * collecte — l'utilisateur ne paie pas deux fois la même recherche.
    */
   reuseOnly?: boolean;
+  /**
+   * PLAFOND DE RECHERCHE WEB de la génération, en résultats (`WEB_RESULT_BUDGETS`). Le greffon facture chaque
+   * résultat : au-delà, les sections relisent la recherche partagée du secteur et du pays, ou s'écrivent sans web.
+   * Absent : pas de plafond.
+   */
+  webResultBudget?: number;
+  /** Section CITI rév. 4 du projet (`classifySector`), pour la recherche partagée par secteur et par pays. */
+  sector?: string | null;
+  /** Pays du projet, pour la recherche partagée par secteur et par pays. */
+  country?: string;
 
   /**
    * La PAGE : le moteur graphique (@idem/graphic-engine) compose la section DANS le document du
@@ -214,7 +226,15 @@ export class ResearchTeamService {
       }),
     });
 
-    const runCtx: ResearchTeamContext = { ...ctx };
+    const runCtx: ResearchTeamContext & { webCalls?: { remaining: number }; sectorResearch?: StoredResearch } = { ...ctx };
+    if (ctx.webResultBudget !== undefined && !ctx.reuseOnly) {
+      runCtx.webCalls = { remaining: Math.floor(ctx.webResultBudget / WEB_RESULTS_PER_CALL) };
+      runCtx.sectorResearch = (await this.sectorResearch(runCtx)) ?? undefined;
+      logger.info(
+        `ResearchTeam run ${runId} : plafond de ${ctx.webResultBudget} résultats web ` +
+          `(${runCtx.webCalls.remaining} appel(s) restant(s) après la recherche sectorielle).`
+      );
+    }
 
     const results: ResearchedSection[] = [];
     // Sources retenues par section, dans l'ordre de citation : c'est cette
@@ -458,6 +478,25 @@ export class ResearchTeamService {
       return { sources: [], digest: this.buildResearchDigest([], []) };
     }
 
+    // PLAFOND DE LA GÉNÉRATION : un appel se réserve AVANT d'être lancé (sections en parallèle).
+    const webCalls = (ctx as { webCalls?: { remaining: number } }).webCalls;
+    if (webCalls) {
+      if (webCalls.remaining <= 0) {
+        const shared = (ctx as { sectorResearch?: StoredResearch }).sectorResearch;
+        logger.info(
+          `ResearchTeam « ${section.name} » : plafond web atteint, ` +
+            (shared ? `recherche du secteur et du pays relue (${shared.sources.length} source(s)).` : 'écrite sans données web.')
+        );
+        await this.emitAgent(emit, runId, 'researcher', agentId, section.name, {
+          kind: 'agent_status',
+          status: 'done',
+          message: shared ? `${shared.sources.length} source(s) du secteur réutilisée(s)` : 'Rédigée à partir des données du projet',
+        });
+        return shared ?? { sources: [], digest: this.buildResearchDigest([], []) };
+      }
+      webCalls.remaining -= 1;
+    }
+
     logger.info(
       `ResearchTeam « ${section.name} » : aucune recherche en cache (clé ${cacheKey}), collecte web.`
     );
@@ -535,6 +574,75 @@ export class ResearchTeamService {
     );
     await cacheService.set(cacheKey, payload, { prefix: 'ai', ttl: RESEARCH_CACHE_TTL });
     return payload;
+  }
+
+  /**
+   * La recherche PARTAGÉE du secteur et du pays : une mission sans aucune donnée du projet (le secteur et le pays
+   * seulement), donc réutilisable par tous les projets du même secteur et du même pays sans rien révéler de l'un à
+   * l'autre. Gardée 30 jours ; elle consomme un appel du plafond seulement quand elle n'existe pas encore.
+   */
+  private async sectorResearch(
+    ctx: ResearchTeamContext & { webCalls?: { remaining: number } }
+  ): Promise<StoredResearch | null> {
+    const sector = ctx.sector ? ISIC_SECTIONS[ctx.sector] : undefined;
+    const country = ctx.country?.trim();
+    if (!sector || !country) return null;
+    const key = `research-sector:${ctx.sector}:${country.toLowerCase()}:${ctx.language}`;
+    const ttl = 30 * 24 * 3600;
+    const cached = await cacheService.get<StoredResearch>(key, { prefix: 'ai', ttl });
+    if (cached && Array.isArray(cached.sources)) return cached;
+    if (!ctx.webCalls || ctx.webCalls.remaining <= 0) return null;
+    ctx.webCalls.remaining -= 1;
+    const briefs = [
+      `Market size and growth of the sector "${sector}" in ${country}`,
+      `Main players, typical prices and margins of the sector "${sector}" in ${country}`,
+      `Customers: purchasing power, payment habits and demand drivers for the sector "${sector}" in ${country}`,
+      `Regulation, taxes and start-up costs for a small business in the sector "${sector}" in ${country}`,
+    ];
+    const messages: AIChatMessage[] = [
+      {
+        role: 'system',
+        content:
+          'You are a rigorous research analyst. Use web search to find FACTUAL and RECENT data. Never state a figure that ' +
+          'does not come from the search results; cite each figure with its year and geographic scope. ' +
+          `Write in ${ctx.language}.`,
+      },
+      {
+        role: 'user',
+        content: `DATA TO FIND:\n${briefs.map((b, i) => `${i + 1}. ${b}`).join('\n')}\n\nWhen a data point cannot be found, write 'Data not found'.`,
+      },
+    ];
+    try {
+      const grounded = await this.promptService.runGroundedResearch(
+        { ...RESEARCH_CONFIG, userId: ctx.userId, language: ctx.language },
+        messages
+      );
+      const sources: ResearchSource[] = [];
+      const ids = new Map<number, string>();
+      for (const src of grounded.sources) {
+        const existing = sources.find((s) => s.url === src.url);
+        const id = existing?.id ?? `s${sources.length + 1}`;
+        if (!existing) sources.push({ id, title: src.title, url: src.url, domain: src.domain, retrievedAt: new Date().toISOString() });
+        ids.set(src.index, id);
+      }
+      const findings: ResearchFinding[] = grounded.supports
+        .map((support) => ({ claim: support.text, sourceIds: support.sourceIndexes.map((i) => ids.get(i)).filter((v): v is string => !!v) }))
+        .filter((finding) => finding.sourceIds.length > 0);
+      const narrative = grounded.text.trim();
+      const payload: StoredResearch = {
+        sources,
+        digest: this.buildResearchDigest(narrative ? [narrative] : [], sources),
+        ...(narrative ? { narrative } : {}),
+        ...(findings.length ? { findings } : {}),
+        briefs,
+        collectedAt: new Date().toISOString(),
+      };
+      await cacheService.set(key, payload, { prefix: 'ai', ttl });
+      return payload;
+    } catch (error) {
+      logger.warn(`Recherche sectorielle impossible : ${error instanceof Error ? error.message : String(error)}`);
+      return null;
+    }
   }
 
   /**

@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { BillingService } from '../../../billing/services/billing.service';
 import { EnginePlanView } from '../../../billing/models/plan.model';
+import { BalanceCreditsPipe, CreditsPipe } from '@idem/shared-promotions/angular';
 import { PaymentView } from '../../../billing/models/billing.model';
 
 /**
@@ -27,7 +28,7 @@ import { PaymentView } from '../../../billing/models/billing.model';
   selector: 'app-account-overview',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'cancelling.set(null)' },
-  imports: [CommonModule, RouterModule, TranslateModule],
+  imports: [CommonModule, RouterModule, TranslateModule, CreditsPipe, BalanceCreditsPipe],
   template: `
     @if (walletXaf() === null) {
       <div class="h-40 animate-pulse rounded-xl bg-[var(--color-surface-2)]"></div>
@@ -36,12 +37,17 @@ import { PaymentView } from '../../../billing/models/billing.model';
       <section class="glass-card mb-4 flex flex-wrap items-center justify-between gap-4 p-5">
         <div class="min-w-0">
           <p class="text-sm text-text-tertiary">{{ 'billing.wallet.balance' | translate }}</p>
-          <p class="mt-1 text-2xl font-bold tabular-nums text-text-primary">{{ walletXaf() | number: '1.0-0' }} F</p>
+          <p class="mt-1 text-2xl font-bold tabular-nums text-text-primary">{{ walletXaf() | balanceCredits }}</p>
           @if (activePass(); as pass) {
             <p class="mt-1 text-sm text-text-secondary">{{ 'billing.passes.' + pass | translate }}</p>
           }
           @if (offer()?.modifications) {
             <p class="text-xs text-text-tertiary">{{ 'billing.wallet.modifications' | translate: { count: offer()!.modifications } }}</p>
+          }
+          @for (program of programs(); track program.programId) {
+            <p class="mt-1 text-sm text-text-secondary">
+              {{ 'billing.wallet.program' | translate: { sponsor: program.sponsor, amount: (program.balanceXaf | balanceCredits), date: (program.endsAt | date: 'longDate') } }}
+            </p>
           }
         </div>
         <a class="inner-button" routerLink="/account/plans">{{ 'billing.wallet.topUpTitle' | translate }}</a>
@@ -75,7 +81,7 @@ import { PaymentView } from '../../../billing/models/billing.model';
                 <p class="text-lg font-semibold text-text-primary">{{ plan.currentName }}</p>
                 <p class="text-sm text-text-tertiary">
                   @if (plan.current && plan.current.priceXaf > 0) {
-                    {{ plan.current.priceXaf | number: '1.0-0' }} F{{ 'account.perMonth' | translate }}
+                    {{ plan.current.priceXaf | credits }}{{ 'account.perMonth' | translate }}
                   } @else {
                     {{ 'account.free' | translate }}
                   }
@@ -227,6 +233,7 @@ export class AccountOverviewPage {
   protected readonly plans = this.billing.plans;
   protected readonly walletXaf = this.billing.walletXaf;
   protected readonly offer = this.billing.offer;
+  protected readonly programs = this.billing.programs;
   protected readonly activePass = this.billing.activePass;
   /** Seuls les abonnements payés ou offerts avant la bascule restent affichés, jusqu'à leur fin. */
   protected readonly legacyPlans = computed(() => this.plans().filter((plan) => plan.state !== 'free'));

@@ -297,7 +297,7 @@
     "history": "Conversations",
     "noHistory": "No conversation yet.",
     "brands": "My brand",
-    "credits": "{{count}} F",
+    "credits": "{{count}}",
     "account": "My account",
     "tabs": "Studio sections",
     "montage": "Edit",
@@ -454,14 +454,14 @@
       "downloadFormat": "Choose the format",
       "downloadReady": "Ready",
       "downloadIncluded": "Included",
-      "downloadPrice": "{{cost}} F",
+      "downloadPrice": "{{cost}}",
       "downloadPreparing": "Preparing the MP4… {{percent}}%",
       "broken": "{{count}} scene(s) do not run: open “Edit” and press “Fix” before downloading.",
       "downloadSigned": "Download (signed)",
       "downloadHd": "Download in HD",
-      "exportHd": "HD export without the mark · {{price}} F",
+      "exportHd": "HD export without the mark · {{price}}",
       "exportHdFree": "HD export without the mark · Free",
-      "exportMissing": "Your wallet is {{missing}} F short.",
+      "exportMissing": "Your wallet is {{missing}} short.",
       "fit": "Fit to screen",
       "actualSize": "Actual size",
       "imageFailed": "The image could not be loaded.",
@@ -476,7 +476,7 @@
     },
     "payment": {
       "cta": "Top up my wallet",
-      "detail": "This shot or export costs {{cost}} F; your IDEM wallet holds {{balance}}. Your request is kept: run it again after topping up.",
+      "detail": "This shot or export costs {{cost}}; your IDEM wallet holds {{balance}}. Your request is kept: run it again after topping up.",
       "short": "Your wallet is not enough for this export."
     },
     "progress": {
@@ -513,15 +513,15 @@
       "photo": "With photo",
       "voice": "Voice-over",
       "voiceHint": "A voice says the message, scene by scene, in the language of your request.",
-      "price": "Free to create · HD export {{cost}} F",
+      "price": "Free to create · HD export {{cost}}",
       "priceFree": "Free creation · free HD export",
       "removeSilences": "Remove silences",
       "music": "Music",
       "readFromText": "Duration and format read from your request.",
       "aiClips": "AI-filmed shots",
-      "aiClipsHint": "5-second shots filmed by AI (1,000 F each), on top of motion design and stock footage. Unused shots are refunded.",
+      "aiClipsHint": "5-second shots filmed by AI (40 credits each), on top of motion design and stock footage. Unused shots are refunded.",
       "aiClipsNone": "No AI-filmed shot",
-      "aiClipsCount": "{{count}} AI-filmed shot(s) · +{{price}} F"
+      "aiClipsCount": "{{count}} AI-filmed shot(s) · +{{price}}"
     },
     "choice": {
       "palettes": "Palette",
@@ -648,7 +648,7 @@
     "quality": "Quality",
     "exportCta": "Export",
     "included": "Included",
-    "price": "{{cost}} F",
+    "price": "{{cost}}",
     "rendering": "Rendering — {{percent}}%",
     "legacyTitle": "Video from the previous engine",
     "legacyBody": "This video was made before the new engine: it can be downloaded from the conversation, but no longer edited. Ask for a new video to change it.",
@@ -665,7 +665,7 @@
       "why": "The preview plays live in your browser; the MP4 is filmed frame by frame on our servers.",
       "progress": "MP4 progress",
       "cta": "Download",
-      "ctaPaid": "Download · {{cost}} credits",
+      "ctaPaid": "Download · {{cost}}",
       "saving": "Downloading…",
       "cancel": "Don’t download",
       "autoHint": "The download will start by itself as soon as the file is ready. You can keep editing the video.",
@@ -750,7 +750,7 @@
       "none": "None (video untouched)"
     },
     "music": "Soft music under the voice",
-    "price": "Free to create · HD export {{cost}} F",
+    "price": "Free to create · HD export {{cost}}",
     "start": "Edit my video",
     "uploading": "Uploading… {{percent}}%",
     "mine": "My edits",
@@ -774,7 +774,7 @@
     "loadError": "This edit could not be loaded.",
     "failed": "The edit did not complete.",
     "failedNoSpeech": "No speech was heard in this video.",
-    "refunded": "Your {{cost}} F have been refunded.",
+    "refunded": "Your {{cost}} have been refunded.",
     "retry": "Try another video",
     "saveFailed": "The change was not saved.",
     "transcript": "What you say",
@@ -975,7 +975,7 @@
       },
       "credits": {
         "title": "Your wallet",
-        "body": "Creating is free and marked “Made with iVision”. The HD export without the mark is paid from your IDEM wallet, and everything is included with iVision Creator (2,000 F/month)."
+        "body": "Creating is free and marked “Made with iVision”. The HD export without the mark is paid from your IDEM wallet, and everything is included with iVision Creator (34 credits a month)."
       },
       "done": {
         "title": "Your turn!",
@@ -1061,12 +1061,13 @@
           "end": "."
         }
       ],
-      "lead": "Visuals and videos are free to create, marked “Made with iVision”. You only pay for the HD file without the mark, from 100 F, by mobile money.",
+      "lead": "Visuals and videos are free to create, marked “Made with iVision”. You only pay for the HD file without the mark, from 2 credits, topped up by mobile money.",
       "secondary": "See the prices"
     },
     "free": {
       "title": "to create, with no time limit",
-      "text": "Visuals, videos, written edits: everything is created for free with your daily credits. The file carries a “Made with iVision” mark."
+      "text": "Visuals, videos, written edits: everything is created for free with your daily credits. The file carries a “Made with iVision” mark.",
+      "zero": "0 credits"
     },
     "offers": {
       "title": "What you pay, and only when you keep it",
@@ -1088,8 +1089,8 @@
         "who": "For those who post every week",
         "name": "iVision Creator",
         "cadence": "a month",
-        "perDay": "{{amount}} F a day",
-        "worth": "{{amount}} F one by one",
+        "perDay": "{{amount}} a week",
+        "worth": "{{amount}} one by one",
         "bullets": [
           "Every HD export without the mark",
           "Up to 60 visuals and 6 videos a month",

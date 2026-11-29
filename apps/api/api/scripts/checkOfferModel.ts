@@ -6,9 +6,10 @@
  *
  *  1. recharge et bonus (5 % dès 5 000 F, 10 % dès 10 000 F) ;
  *  2. conversion paresseuse des anciens crédits business (13 F le crédit) ;
- *  3. le Kit Entreprise : un livrable au prix, le suivant plafonné, tout le Kit débloqué à 2 500 F ;
- *  4. la version Signature (+1 000 F) sur un livrable possédé ;
- *  5. le plafond Croissance : les achats du mois s'arrêtent à 3 000 F et accordent le forfait ;
+ *  3. le Kit Entreprise : le tout premier achat à 1 crédit, puis au prix, le dernier plafonné, tout le Kit
+ *     débloqué au plafond (`KIT_CAP_XAF`) ;
+ *  4. la version Signature (`SIGNATURE_PRICE_XAF`) sur un livrable possédé ;
+ *  5. le plafond Croissance : les achats du mois s'arrêtent au prix du forfait et l'accordent ;
  *  6. le forfait acheté : débit, fin de période, modifications iCode incluses ;
  *  7. le Pass Projet iCode : débit, accès au projet, 30 modifications ;
  *  8. les codes IDEM : un code portefeuille crédite une fois, pas deux ;
@@ -20,7 +21,7 @@ import { randomUUID } from 'crypto';
 import mongoose from 'mongoose';
 import { loadSecrets } from '../config/secrets';
 import mongoDBConnection from '../config/mongodb.config';
-import { COMMUNICATION_PRICES, DELIVERABLES, ICODE, KIT_CAP_XAF, LEGACY_CREDIT_XAF, PASSES, SIGNATURE_PRICE_XAF, monthlyCapKey } from '../models/offer.model';
+import { COMMUNICATION_PRICES, DELIVERABLES, FIRST_PURCHASE_XAF, ICODE, KIT_CAP_XAF, LEGACY_CREDIT_XAF, PASSES, SIGNATURE_PRICE_XAF, monthlyCapKey } from '../models/offer.model';
 
 let failures = 0;
 function check(label: string, ok: boolean, detail?: unknown): void {
@@ -80,21 +81,26 @@ async function main(): Promise<void> {
     const u = user();
     const projectId = `p-${randomUUID()}`;
     await walletService.topUp(u, 4000);
+    // Le tout premier achat d'un compte coûte 1 crédit (P2), quel que soit le livrable.
     const bp = await ownershipService.unlock(u, projectId, 'business_plan');
-    check(`business plan : ${DELIVERABLES.business_plan.priceXaf} F`, bp.ok && bp.chargedXaf === DELIVERABLES.business_plan.priceXaf && !bp.kitComplete, bp);
+    check(`premier achat (business plan) : ${FIRST_PURCHASE_XAF} F`, bp.ok && bp.chargedXaf === FIRST_PURCHASE_XAF && !bp.kitComplete, bp);
+    const logoXaf = Math.min(DELIVERABLES.logo_brand.priceXaf, KIT_CAP_XAF - FIRST_PURCHASE_XAF);
     const logo = await ownershipService.unlock(u, projectId, 'logo_brand');
-    check(`logo : plafonné à ${KIT_CAP_XAF - DELIVERABLES.business_plan.priceXaf} F, Kit complet`, logo.ok && logo.chargedXaf === KIT_CAP_XAF - DELIVERABLES.business_plan.priceXaf && logo.kitComplete, logo);
+    check(`logo : ${logoXaf} F, au prix`, logo.ok && logo.chargedXaf === logoXaf && !logo.kitComplete, logo);
+    const restXaf = KIT_CAP_XAF - FIRST_PURCHASE_XAF - logoXaf;
+    const legal = await ownershipService.unlock(u, projectId, 'legal_kit');
+    check(`kit juridique : plafonné à ${restXaf} F, Kit complet`, legal.ok && legal.chargedXaf === restXaf && legal.kitComplete, legal);
     const status = await ownershipService.status(u, projectId);
     check('tous les livrables du projet sont possédés', status.deliverables.every((d) => d.owned), status.deliverables.map((d) => [d.key, d.owned]));
     check(`Kit payé ${KIT_CAP_XAF} F au total`, status.kit.spentXaf === KIT_CAP_XAF && status.kit.complete, status.kit);
     const deck = await ownershipService.unlock(u, projectId, 'pitch_deck');
     check('un livrable déjà possédé ne se repaie pas', deck.ok && deck.chargedXaf === 0 && deck.alreadyOwned, deck);
-    check('solde final : 4 000 − 2 500 = 1 500 F', (await walletService.balance(u)) === 1500);
+    check(`solde final : 4 000 − ${KIT_CAP_XAF} = ${4000 - KIT_CAP_XAF} F`, (await walletService.balance(u)) === 4000 - KIT_CAP_XAF);
 
     section('4. La version Signature');
     const signature = await ownershipService.unlock(u, projectId, 'business_plan', 'signature');
     check(`Signature : +${SIGNATURE_PRICE_XAF} F`, signature.ok && signature.chargedXaf === SIGNATURE_PRICE_XAF && signature.tier === 'signature', signature);
-    check('solde : 500 F', (await walletService.balance(u)) === 500);
+    check(`solde : ${4000 - KIT_CAP_XAF - SIGNATURE_PRICE_XAF} F`, (await walletService.balance(u)) === 4000 - KIT_CAP_XAF - SIGNATURE_PRICE_XAF);
   }
 
   section('5. Le plafond Croissance du mois');
@@ -113,7 +119,7 @@ async function main(): Promise<void> {
         await passService.grantFromCap(u, 'croissance');
       }
     }
-    check(`12 vidéos à 300 F : ${PASSES.croissance.monthlyXaf} F débités au plus`, charged === PASSES.croissance.monthlyXaf, charged);
+    check(`12 vidéos à ${COMMUNICATION_PRICES.motion_video} F : ${PASSES.croissance.monthlyXaf} F débités au plus`, charged === PASSES.croissance.monthlyXaf, charged);
     await entitlementsService.invalidate(u);
     const offer = (await entitlementsService.resolve(u)).offer;
     check('le plafond atteint accorde le forfait Croissance', offer.croissance && Boolean(offer.passes.croissance), offer.passes);
@@ -124,7 +130,7 @@ async function main(): Promise<void> {
     const u = user();
     await walletService.topUp(u, 3000);
     const bought = await passService.buy(u, 'croissance', 'month');
-    check('Croissance : 3 000 F débités', bought.allowed && bought.chargedXaf === 3000, bought);
+    check(`Croissance : ${PASSES.croissance.monthlyXaf} F débités`, bought.allowed && bought.chargedXaf === PASSES.croissance.monthlyXaf, bought);
     await entitlementsService.invalidate(u);
     const offer = (await entitlementsService.resolve(u)).offer;
     check(`${ICODE.croissanceModificationsPerMonth} modifications iCode incluses`, offer.modifications === ICODE.croissanceModificationsPerMonth, offer.modifications);
@@ -138,7 +144,7 @@ async function main(): Promise<void> {
     const projectId = `p-${randomUUID()}`;
     await walletService.topUp(u, 1000);
     const pass = await offerService.buy(u, { kind: 'icode_project_pass', projectId });
-    check('Pass Projet : 1 000 F', pass.ok && pass.chargedXaf === ICODE.projectPassXaf, pass);
+    check(`Pass Projet : ${ICODE.projectPassXaf} F`, pass.ok && pass.chargedXaf === ICODE.projectPassXaf, pass);
     check('le projet est débloqué', await entitlementsService.hasProjectAccess(u, projectId));
     const offer = (await entitlementsService.resolve(u)).offer;
     check(`${ICODE.projectPassModifications} modifications incluses`, offer.modifications === ICODE.projectPassModifications, offer.modifications);

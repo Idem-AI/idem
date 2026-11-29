@@ -17,7 +17,7 @@ import { randomUUID } from 'crypto';
 import mongoose from 'mongoose';
 import { loadSecrets } from '../config/secrets';
 import mongoDBConnection from '../config/mongodb.config';
-import { DELIVERABLES, ICODE, KIT_CAP_XAF, PASSES, PACKS } from '../models/offer.model';
+import { DELIVERABLES, FIRST_PURCHASE_XAF, ICODE, KIT_CAP_XAF, PASSES, PACKS } from '../models/offer.model';
 
 let failures = 0;
 function check(label: string, ok: boolean, detail?: unknown): void {
@@ -50,6 +50,13 @@ async function main(): Promise<void> {
   const { DEFAULT_QUOTA_LIMITS } = await import('../models/usage-quota.model');
 
   const user = () => `check-${randomUUID()}`;
+  const { DeliverableUnlock } = await import('../schemas/offer.schema');
+  /** Un compte qui a déjà payé un livrable : son prochain achat n'est plus le premier (1 crédit). */
+  const returning = async () => {
+    const u = user();
+    await DeliverableUnlock.create({ userId: u, projectId: `seed-${randomUUID()}`, deliverable: 'business_card', tier: 'final', source: 'purchase', paidXaf: DELIVERABLES.business_card.priceXaf, unlockedAt: new Date() });
+    return u;
+  };
   const project = () => `project-${randomUUID()}`;
   const base = {
     state: 'active',
@@ -92,7 +99,11 @@ async function main(): Promise<void> {
   section('2. Fin de la campagne');
   {
     await promotionService.end(beta.id, 'check', 'fin du contrôle');
-    const u = user();
+    const newcomer = user();
+    await walletService.topUp(newcomer, 3000);
+    const firstBuy = await ownershipService.unlock(newcomer, project(), 'pitch_deck', 'final');
+    check(`premier achat d'un compte : ${FIRST_PURCHASE_XAF} F (1 crédit)`, firstBuy.ok && firstBuy.chargedXaf === FIRST_PURCHASE_XAF, firstBuy);
+    const u = await returning();
     await walletService.topUp(u, 3000);
     const unlock = await ownershipService.unlock(u, project(), 'pitch_deck', 'final');
     check(`le pitch deck coûte de nouveau ${DELIVERABLES.pitch_deck.priceXaf} F`, unlock.ok && unlock.chargedXaf === DELIVERABLES.pitch_deck.priceXaf, unlock);
@@ -137,13 +148,13 @@ async function main(): Promise<void> {
     scope: { all: false, services: ['idem'], items: [], excludeItems: [] },
   });
   {
-    const u = user();
+    const u = await returning();
     const p = project();
     await walletService.topUp(u, 5000);
     const a = await ownershipService.unlock(u, p, 'logo_brand', 'final');
     const b = await ownershipService.unlock(u, p, 'business_plan', 'final');
     const paid = (a.ok ? a.chargedXaf : -1) + (b.ok ? b.chargedXaf : -1);
-    check(`750 F + 500 F : on s'arrête à la moitié du Kit (${KIT_CAP_XAF / 2} F)`, paid === KIT_CAP_XAF / 2, { a, b });
+    check(`${DELIVERABLES.logo_brand.priceXaf / 2} F + ${DELIVERABLES.business_plan.priceXaf / 2} F : on s'arrête à la moitié du Kit (${KIT_CAP_XAF / 2} F)`, paid === KIT_CAP_XAF / 2, { a, b });
     check('et tout le Kit est débloqué', b.ok && b.kitComplete === true, b);
   }
   await promotionService.end(idem.id, 'check');
@@ -215,7 +226,7 @@ async function main(): Promise<void> {
   {
     const budget = await promotionService.create({
       ...base,
-      name: 'Budget 1 500 F',
+      name: `Budget ${DELIVERABLES.legal_kit.priceXaf} F`,
       kind: 'campaign',
       discount: { type: 'free', value: 0 },
       scope: { all: false, services: [], items: ['deliverable.legal_kit'], excludeItems: [] },
@@ -224,7 +235,7 @@ async function main(): Promise<void> {
     const a = user();
     const first = await ownershipService.unlock(a, project(), 'legal_kit', 'final');
     check('premier kit juridique offert', first.ok && first.chargedXaf === 0, first);
-    const b = user();
+    const b = await returning();
     await walletService.topUp(b, 2000);
     const second = await ownershipService.unlock(b, project(), 'legal_kit', 'final');
     check('budget atteint : le suivant paie le prix normal', second.ok && second.chargedXaf === DELIVERABLES.legal_kit.priceXaf, second);

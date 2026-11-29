@@ -4,6 +4,7 @@ import {
   choiceButtons,
   escapeHtml,
   formatDate,
+  formatCredits,
   formatXaf,
   panel,
   paragraph,
@@ -493,84 +494,153 @@ function greetingText(firstName?: string): string {
 export interface MeterLowBalanceParams {
   firstName?: string;
   appName: string;
-  /** Prix du compteur par jour. */
-  perDayXaf: number;
+  /** Prix de la prochaine période, en unités de solde. */
+  renewalXaf: number;
+  /** `month` ou `year`. */
+  period: 'month' | 'year';
+  /** Date de renouvellement. */
+  dueDate: Date;
   walletXaf: number;
-  daysLeft: number;
   topupUrl: string;
 }
 
-/** Le portefeuille ne couvre plus que quelques jours de compteur. */
+/** Le solde ne couvre pas le prochain renouvellement d'un abonnement d'hébergement. */
 export function meterLowBalance(params: MeterLowBalanceParams): RenderedEmail {
+  const per = params.period === 'year' ? 'par an' : 'par mois';
   const body = [
     paragraph(greeting(params.firstName)),
     paragraph(
-      `Votre portefeuille IDEM couvre encore <strong>${params.daysLeft} jour${params.daysLeft > 1 ? 's' : ''}</strong> de fonctionnement pour <strong>${escapeHtml(params.appName)}</strong>.`
+      `L’abonnement de <strong>${escapeHtml(params.appName)}</strong> se renouvelle le <strong>${formatDate(params.dueDate)}</strong>, et votre solde ne le couvre pas encore.`
     ),
-    panel('Compteur', [
+    panel('Abonnement', [
       { label: 'Application', value: escapeHtml(params.appName) },
-      { label: 'Prix par jour', value: formatXaf(params.perDayXaf) },
-      { label: 'Solde du portefeuille', value: formatXaf(params.walletXaf) },
+      { label: 'Prix', value: `${formatCredits(params.renewalXaf)} ${per}` },
+      { label: 'Votre solde', value: formatCredits(params.walletXaf) },
     ]),
-    // Ce qui se passe à zéro, dit tout de suite : une application endormie n'est pas perdue.
-    paragraph('Si le solde s’épuise, l’application s’endort : rien n’est supprimé, et elle se réveille dès la recharge.'),
+    paragraph('Sans recharge, l’application s’endort à cette date : rien n’est supprimé, et elle se réveille dès la recharge.'),
   ].join('');
-
   return {
-    subject: `${params.appName} : encore ${params.daysLeft} jour${params.daysLeft > 1 ? 's' : ''} de compteur`,
+    subject: `${params.appName} : renouvellement le ${formatDate(params.dueDate)}`,
     html: renderEmail({
-      title: 'Votre compteur arrive au bout',
-      subtitle: `${params.appName} — ${formatXaf(params.perDayXaf)} par jour`,
-      preheader: `Solde : ${formatXaf(params.walletXaf)} · rechargez en mobile money.`,
+      title: 'Votre abonnement arrive à échéance',
+      subtitle: `${params.appName} — ${formatCredits(params.renewalXaf)} ${per}`,
+      preheader: `Solde : ${formatCredits(params.walletXaf)} · rechargez en mobile money.`,
       body,
-      cta: { label: 'Recharger mon portefeuille', url: params.topupUrl },
+      cta: { label: 'Recharger mes crédits', url: params.topupUrl },
     }),
     text: toPlainText(
-      'Votre compteur arrive au bout',
+      'Votre abonnement arrive à échéance',
       [
         greetingText(params.firstName),
-        `Votre portefeuille couvre encore ${params.daysLeft} jour(s) de fonctionnement pour ${params.appName} (${formatXaf(params.perDayXaf)} par jour).`,
-        'Si le solde s’épuise, l’application s’endort : rien n’est supprimé, et elle se réveille dès la recharge.',
+        `L’abonnement de ${params.appName} (${formatCredits(params.renewalXaf)} ${per}) se renouvelle le ${formatDate(params.dueDate)}. Votre solde : ${formatCredits(params.walletXaf)}.`,
+        'Sans recharge, l’application s’endort : rien n’est supprimé, et elle se réveille dès la recharge.',
       ],
       { label: 'Recharger', url: params.topupUrl }
     ),
   };
 }
 
+export interface MeterRenewalReminderParams {
+  firstName?: string;
+  appName: string;
+  renewalXaf: number;
+  dueDate: Date;
+  daysLeft: number;
+  manageUrl: string;
+}
+
+/** Règle R6 : un abonnement ANNUEL ne se renouvelle jamais sans rappels (J-30, J-7, J-1). */
+export function meterAnnualRenewalReminder(params: MeterRenewalReminderParams): RenderedEmail {
+  const body = [
+    paragraph(greeting(params.firstName)),
+    paragraph(
+      `L’abonnement annuel de <strong>${escapeHtml(params.appName)}</strong> se renouvelle dans <strong>${params.daysLeft} jour${params.daysLeft > 1 ? 's' : ''}</strong>, le ${formatDate(params.dueDate)}, pour ${formatCredits(params.renewalXaf)}.`
+    ),
+    paragraph('Vous pouvez passer au mois, changer d’offre ou arrêter en un clic. Un abonnement interrompu vous rend les mois non utilisés en crédits.'),
+  ].join('');
+  return {
+    subject: `${params.appName} : renouvellement annuel dans ${params.daysLeft} jour${params.daysLeft > 1 ? 's' : ''}`,
+    html: renderEmail({ title: 'Votre abonnement annuel se renouvelle bientôt', subtitle: params.appName, preheader: 'Rien ne se renouvelle sans vous prévenir.', body, cta: { label: 'Gérer mon abonnement', url: params.manageUrl } }),
+    text: toPlainText('Votre abonnement annuel se renouvelle bientôt', [greetingText(params.firstName), `L’abonnement annuel de ${params.appName} se renouvelle le ${formatDate(params.dueDate)} pour ${formatCredits(params.renewalXaf)}.`], { label: 'Gérer', url: params.manageUrl }),
+  };
+}
+
 export interface MeterAsleepParams {
   firstName?: string;
   appName: string;
-  /** `balance` : solde épuisé ; `trial` : fin des 7 jours offerts en veille. */
-  reason: 'balance' | 'trial';
+  /** `balance` : solde épuisé ; `trial` : fin de l'essai ; `traffic` : plafond de Graine ; `inactive` : 60 jours sans activité. */
+  reason: 'balance' | 'trial' | 'traffic' | 'inactive';
   wakeUrl: string;
 }
 
-/** Une application vient de s'endormir. */
+/** Un site ou une application vient de passer en veille. Le ton dit les faits, sans menace. */
 export function meterAsleep(params: MeterAsleepParams): RenderedEmail {
-  const why =
-    params.reason === 'trial'
-      ? 'Les 7 jours offerts après sa mise en ligne sont terminés.'
-      : 'Le solde de votre portefeuille ne couvrait plus son compteur.';
+  const why = {
+    trial: 'Les jours offerts après sa mise en ligne sont terminés.',
+    balance: 'Votre solde ne couvrait plus son abonnement.',
+    traffic: 'Il a dépassé le trafic compris dans l’hébergement gratuit Graine. Passez à la Vitrine pour le remettre en ligne tout de suite, ou attendez le mois prochain.',
+    inactive: 'Il n’a reçu aucune visite et aucune modification depuis 60 jours.',
+  }[params.reason];
   const body = [
     paragraph(greeting(params.firstName)),
-    paragraph(`<strong>${escapeHtml(params.appName)}</strong> s’est endormie. ${why}`),
-    paragraph('Rien n’est supprimé : son code et ses données restent en place pendant 30 jours. Choisissez un compteur (à partir de 10 F par jour) pour la réveiller.'),
+    paragraph(`<strong>${escapeHtml(params.appName)}</strong> est en veille. ${why}`),
+    paragraph('Rien n’est supprimé : un clic le remet en ligne en quelques secondes.'),
   ].join('');
-
   return {
-    subject: `${params.appName} s’est endormie`,
-    html: renderEmail({
-      title: 'Votre application dort',
-      subtitle: params.appName,
-      preheader: 'Rien n’est supprimé : elle se réveille en un geste.',
-      body,
-      cta: { label: 'Réveiller mon application', url: params.wakeUrl },
-    }),
-    text: toPlainText(
-      'Votre application dort',
-      [greetingText(params.firstName), `${params.appName} s’est endormie. ${why}`, 'Rien n’est supprimé pendant 30 jours.'],
-      { label: 'Réveiller', url: params.wakeUrl }
-    ),
+    subject: `${params.appName} est en veille`,
+    html: renderEmail({ title: 'Votre site est en veille', subtitle: params.appName, preheader: 'Rien n’est supprimé : il se réveille en un clic.', body, cta: { label: 'Remettre en ligne', url: params.wakeUrl } }),
+    text: toPlainText('Votre site est en veille', [greetingText(params.firstName), `${params.appName} est en veille. ${why}`, 'Rien n’est supprimé.'], { label: 'Remettre en ligne', url: params.wakeUrl }),
+  };
+}
+
+export interface GraineTrafficAlertParams {
+  firstName?: string;
+  appName: string;
+  /** Part du plafond consommée (0,8 ou 1). */
+  ratio: number;
+  /** Visites approximatives comprises par mois. */
+  includedVisits: number;
+  vitrineMonthlyXaf: number;
+  upgradeUrl: string;
+}
+
+/** Graine : le trafic approche ou atteint le plafond gratuit. */
+export function graineTrafficAlert(params: GraineTrafficAlertParams): RenderedEmail {
+  const reached = params.ratio >= 1;
+  const lead = reached
+    ? `<strong>${escapeHtml(params.appName)}</strong> a atteint le trafic compris dans l’hébergement gratuit (environ ${params.includedVisits.toLocaleString('fr-FR')} visites ce mois-ci). Il reste en ligne 7 jours.`
+    : `<strong>${escapeHtml(params.appName)}</strong> a utilisé ${Math.round(params.ratio * 100)} % du trafic compris dans l’hébergement gratuit ce mois-ci.`;
+  const body = [
+    paragraph(greeting(params.firstName)),
+    paragraph(lead),
+    paragraph(`La Vitrine (${formatCredits(params.vitrineMonthlyXaf)} par mois) garde le site toujours en ligne, avec votre nom de domaine et un référencement complet.`),
+  ].join('');
+  const subject = reached ? `${params.appName} a atteint son trafic gratuit` : `${params.appName} : ${Math.round(params.ratio * 100)} % du trafic gratuit`;
+  return {
+    subject,
+    html: renderEmail({ title: reached ? 'Votre site a du succès' : 'Votre site attire du monde', subtitle: params.appName, preheader: 'Passez à la Vitrine pour rester en ligne.', body, cta: { label: 'Passer à la Vitrine', url: params.upgradeUrl } }),
+    text: toPlainText(subject, [greetingText(params.firstName), lead.replace(/<[^>]+>/g, '')], { label: 'Passer à la Vitrine', url: params.upgradeUrl }),
+  };
+}
+
+export interface GraineInactivityAlertParams {
+  firstName?: string;
+  appName: string;
+  daysLeft: number;
+  keepUrl: string;
+}
+
+/** Graine : le site n'a reçu ni visite ni modification ; il passera en veille dans quelques jours. */
+export function graineInactivityAlert(params: GraineInactivityAlertParams): RenderedEmail {
+  const body = [
+    paragraph(greeting(params.firstName)),
+    paragraph(`<strong>${escapeHtml(params.appName)}</strong> n’a reçu ni visite ni modification depuis longtemps. Il sera mis en veille dans ${params.daysLeft} jour${params.daysLeft > 1 ? 's' : ''}.`),
+    paragraph('Rien n’est supprimé, et un clic suffit pour le garder en ligne.'),
+  ].join('');
+  return {
+    subject: `${params.appName} sera mis en veille dans ${params.daysLeft} jour${params.daysLeft > 1 ? 's' : ''}`,
+    html: renderEmail({ title: 'Votre site est-il toujours utile ?', subtitle: params.appName, preheader: 'Un clic le garde en ligne.', body, cta: { label: 'Garder mon site en ligne', url: params.keepUrl } }),
+    text: toPlainText('Votre site est-il toujours utile ?', [greetingText(params.firstName), `${params.appName} sera mis en veille dans ${params.daysLeft} jour(s). Rien n’est supprimé.`], { label: 'Garder en ligne', url: params.keepUrl }),
   };
 }
 

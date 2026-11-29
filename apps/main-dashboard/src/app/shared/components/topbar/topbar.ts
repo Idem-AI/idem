@@ -17,6 +17,7 @@ import { BillingService } from '../../../modules/billing/services/billing.servic
 import { CurrentProjectService } from '../../services/current-project.service';
 import { BetaBadgeComponent } from '../beta-badge/beta-badge';
 import { LanguageSelectorComponent } from '../language-selector/language-selector';
+import { BalanceCreditsPipe } from '@idem/shared-promotions/angular';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle';
 
 /**
@@ -38,7 +39,7 @@ import { ThemeToggleComponent } from '../theme-toggle/theme-toggle';
 @Component({
   selector: 'app-topbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [ BalanceCreditsPipe,
     CommonModule,
     RouterModule,
     TranslateModule,
@@ -189,7 +190,7 @@ import { ThemeToggleComponent } from '../theme-toggle/theme-toggle';
               >
                 <span class="sm:hidden">{{ summary.credits | number: '1.0-0' }}</span>
                 <span class="hidden sm:inline">
-                  {{ 'account.creditsShort' | translate: { count: (summary.credits | number: '1.0-0') } }}
+                  {{ 'account.creditsShort' | translate: { count: (summary.credits | balanceCredits) } }}
                 </span>
               </span>
 

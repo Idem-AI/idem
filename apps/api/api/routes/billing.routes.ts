@@ -489,6 +489,7 @@ router.get('/internal/beta/testers', verifyApiKey, (req: Request, res: Response)
   billingController.internalBetaList(req, res)
 );
 
+router.post('/internal/meters/traffic', verifyApiKey, (req: Request, res: Response) => offerController.recordTraffic(req, res));
 router.post('/internal/beta/import', verifyApiKey, (req: Request, res: Response) =>
   billingController.internalBetaImport(req, res)
 );

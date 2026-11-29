@@ -104,7 +104,7 @@
                 <span>
                   {{ 'dashboard.pitchDeckTypes.generate' | translate }}
                   @if (creativityBaseCost() | creativityCost: creativity(); as cost) {
-                    · {{ 'common.creativity.cost' | translate: { cost } }}
+                    · {{ 'common.creativity.cost' | translate: { cost: (cost | credits) } }}
                   }
                 </span>
                 <i class="pi pi-arrow-right text-xs" aria-hidden="true"></i>

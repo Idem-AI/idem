@@ -26,6 +26,7 @@ export class EmailService {
       partnership: 'Partenariat',
       support: 'Support Technique',
       billing: 'Facturation et Prix',
+      report: 'SIGNALEMENT D’UN SITE',
     };
 
     const subjectText = subjectMap[contact.subject as keyof typeof subjectMap] || contact.subject;
@@ -303,6 +304,7 @@ Ce message a été envoyé automatiquement depuis le site web Idem AI.
       partnership: 'votre demande de partenariat',
       support: 'votre demande de support technique',
       billing: 'votre question sur la facturation',
+      report: 'votre signalement',
     };
 
     const subjectText = subjectMap[contact.subject as keyof typeof subjectMap] || 'votre message';

@@ -16,6 +16,7 @@ import {
   signal,
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { CreditsPipe } from '@idem/shared-promotions/angular';
 import { CREATIVITY_LEVELS, CreativityLevel, creativityCost, creativityRank } from '@idem/shared-models';
 
 const BUBBLE_WIDTH = 352;
@@ -34,7 +35,7 @@ const GAP = 10;
  */
 @Component({
   selector: 'app-creativity-bubble',
-  imports: [TranslateModule],
+  imports: [ CreditsPipe,TranslateModule],
   styleUrl: './creativity-picker.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -65,7 +66,7 @@ const GAP = 10;
             <span class="cp-item-line">{{ texts() + '.levels.' + level + '.line' | translate }}</span>
           </span>
           @if (costs(); as c) {
-            <span class="cp-item-cost">{{ c[level] === 0 ? ('common.creativity.included' | translate) : ('common.creativity.cost' | translate: { cost: c[level] }) }}</span>
+            <span class="cp-item-cost">{{ c[level] === 0 ? ('common.creativity.included' | translate) : ('common.creativity.cost' | translate: { cost: (c[level] | credits) }) }}</span>
           }
           <i class="pi pi-arrow-right cp-check" aria-hidden="true"></i>
         </button>

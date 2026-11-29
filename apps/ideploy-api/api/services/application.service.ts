@@ -567,6 +567,26 @@ export async function lifecycleAction(
   return { success: result.exitCode === 0, output: result.stdout + result.stderr };
 }
 
+/**
+ * The state IDEM wants for a metered application (`idem_app_meters`): asleep or active, on a given offer.
+ * A site served by the static fast path keeps its container — only its nginx configuration changes (the
+ * sleep page, or the site with or without the free-offer footer); anything else is stopped or started.
+ */
+export async function applyMeterState(
+  teamId: number,
+  uuid: string,
+  state: { status: 'active' | 'asleep' | 'archived'; tier: string | null }
+): Promise<{ success: boolean; output: string }> {
+  const { app, server, key } = await resolveAppServer(teamId, uuid);
+  const { applyStaticMeterState } = await import('../jobs/static-fast-path');
+  const fast = await applyStaticMeterState(app, server, key, state);
+  if (fast.handled) {
+    if (fast.success) await setStatus(app.id, 'running');
+    return { success: fast.success, output: fast.output };
+  }
+  return lifecycleAction(teamId, uuid, state.status === 'active' ? 'start' : 'stop');
+}
+
 /** Resolve the app's server + key for ops commands. */
 async function resolveAppServer(teamId: number, uuid: string) {
   const app = await getApplication(teamId, uuid);

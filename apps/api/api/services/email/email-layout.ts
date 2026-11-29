@@ -68,6 +68,15 @@ export function formatXaf(amount: number): string {
   return `${Math.round(amount).toLocaleString('fr-FR').replace(/ |\s/g, ' ')} F`;
 }
 
+/**
+ * Montant du solde en CRÉDITS (1 crédit = 25 unités de solde). La plateforme ne montre que des crédits ; la devise
+ * n'apparaît qu'à l'achat de crédits (reçus de recharge).
+ */
+export function formatCredits(units: number): string {
+  const credits = Math.ceil(Math.round(units) / 25);
+  return `${credits.toLocaleString('fr-FR').replace(/ |\s/g, ' ')} crédit${credits > 1 ? 's' : ''}`;
+}
+
 /** Date lisible en français, fuseau de Douala. */
 export function formatDate(date: Date | string): string {
   return new Date(date).toLocaleDateString('fr-FR', {

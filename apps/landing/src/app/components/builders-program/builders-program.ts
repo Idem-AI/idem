@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BUILDERS_PROGRAM } from '@idem/shared-models/builders/program';
+import { formatPriceCredits } from '@idem/shared-promotions';
 import { environment } from '../../../environments/environment';
 import { PageArtComponent } from '../../shared/components/page-art/page-art';
 
@@ -10,7 +11,6 @@ interface Figure {
 }
 
 const percent = (rate: number) => Math.round(rate * 100);
-const francs = (amount: number) => amount.toLocaleString('fr-FR').replace(/\s/g, ' ');
 
 /**
  * Idem Builders, sur la page d'accueil : la porte d'entrée vers `/builders`.
@@ -32,7 +32,7 @@ export class BuildersProgram {
 
   protected readonly figures: Figure[] = [
     {
-      value: `${francs(BUILDERS_PROGRAM.welcomeBonusXaf)} F`,
+      value: formatPriceCredits(BUILDERS_PROGRAM.welcomeBonusXaf),
       label: $localize`:@@buildersProgram.figure.welcome:offered in your wallet when you join`,
     },
     {

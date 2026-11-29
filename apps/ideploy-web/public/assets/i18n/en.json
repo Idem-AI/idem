@@ -39,7 +39,7 @@
         "title": "It is live",
         "body": "Web address and certificate included."
       },
-      "renderUrl": "store.idem.africa",
+      "renderUrl": "store.ideploy.site",
       "renderDone": "Live · 42s"
     },
     "where": {
@@ -176,22 +176,22 @@
       }
     },
     "pricingTeaser": {
-      "title": "Your first app is on us",
-      "subtitle": "The free plan is enough for a real project in production, commercial use included. You pay the day you need more.",
+      "title": "5 static sites free",
+      "subtitle": "Graine hosts your static sites free of charge, commercial use included. You pay when you need your own domain, more traffic or an application.",
       "cta": "Start for free",
       "secondaryCta": "Compare plans",
-      "freePrice": "0 F",
-      "freeLabel": "forever",
+      "freePrice": "0 credits",
+      "freeLabel": "a month, with no time limit",
       "free": {
-        "apps": "2 hosted apps",
-        "deployments": "5 free deployments",
-        "domain": ".idem.africa address + 1 custom domain with HTTPS",
-        "database": "1 database",
+        "apps": "5 static sites per account",
+        "deployments": "Unlimited deployments",
+        "domain": "A .ideploy.site address with HTTPS",
+        "database": "0.5 GB of traffic per site per month",
         "commercial": "Commercial use allowed"
       },
-      "paidNote": "Paid plans from 2,999 F/month.",
+      "paidNote": "Vitrine at 5 credits a month (125 F), or 56 credits a year.",
       "receipt": {
-        "plan": "Free plan · monthly receipt",
+        "plan": "Graine · monthly statement",
         "total": "Total this month",
         "stamp": "Free"
       }
@@ -213,42 +213,39 @@
   },
   "pricing": {
     "heroTitle": "One app,",
-    "heroTitleAccent": "one meter by the day.",
-    "heroSubtitle": "No subscription. Each app has its meter, paid by the day from your IDEM wallet, topped up by mobile money from 100 F.",
-    "heroNote": "No bank card. Unlimited deployments. Change meters whenever you want.",
+    "heroTitleAccent": "one subscription in credits.",
+    "heroSubtitle": "5 static sites hosted free of charge. Beyond that, each application has its own subscription, monthly or yearly, paid in credits topped up with mobile money from 100 F.",
+    "heroNote": "No bank card. Unlimited deployments. Change plans anytime: unused days come back to you as credits.",
     "mostPopular": "Recommended",
     "perMonth": "/month",
-    "managedSubtitle": "Add an option to an application when you need it, remove it when you no longer do. It is paid by the day, like the meter.",
+    "managedSubtitle": "Add an option to an application when you need it, remove it when you don't. It is paid with the subscription, monthly or yearly.",
     "overagesSubtitle": "Indicative prices recorded in September 2026, converted at 575 F per dollar.",
     "colResource": "Resource",
     "byosBody": "Already have a server? Connect it: iDeploy handles deployments, SSL, monitoring and backups. Your code and data stay exportable at any time.",
     "ctaTitle": "Your site online tonight, for free.",
-    "ctaSubtitle": "A .idem.africa address and SSL included. You only pay when your site must stay on.",
+    "ctaSubtitle": "A .ideploy.site address and SSL included. 5 static sites free; you only pay for a domain name, more traffic or an application.",
     "getStartedFree": "Get started for free",
-    "perDay": "/day",
     "meters": {
-      "choose": "Choose this meter",
-      "veille": {
-        "name": "Standby",
-        "monthly": "free",
-        "tagline": "Your site online without paying anything: it wakes up on the first visit.",
-        "f1": "Site on yourproject.idem.africa",
-        "f2": "Woken up on visit",
-        "f3": "Automatic SSL certificate",
-        "f4": "Free for 7 days after creation, then asleep until you choose a meter"
+      "choose": "Choose this plan",
+      "graine": {
+        "name": "Graine",
+        "monthly": "5 sites per account",
+        "tagline": "Your static site online without paying anything.",
+        "f1": "A .ideploy.site address, automatic SSL",
+        "f2": "0.5 GB of traffic a month, about 500 visits",
+        "f3": "Alerts at 80% and 100%, then 7 days before sleep",
+        "f4": "Sleep after 60 days without visits or changes; nothing is deleted"
       },
       "vitrine": {
         "name": "Showcase",
-        "monthly": "≈ 300 F per month",
-        "tagline": "Your showcase site always on, for the price of a text message a day.",
-        "f1": "Site always on",
+        "tagline": "Your site always online, with your own domain and full SEO.",
+        "f1": "Always online, never asleep",
         "f2": "Your domain name, SSL included",
         "f3": "Included in the IDEM Growth plan",
         "f4": "3 months included in the Launch Pack"
       },
       "application": {
         "name": "Application",
-        "monthly": "≈ 1,500 F per month",
         "tagline": "Your application and its database, in production.",
         "f1": "Application + database",
         "f2": "Unlimited deployments",
@@ -257,12 +254,11 @@
       },
       "application_plus": {
         "name": "Application+",
-        "monthly": "≈ 4,500 F per month",
         "tagline": "For a product that is really growing.",
         "f1": "2 GB of memory",
         "f2": "Daily backups",
         "f3": "Unlimited deployments",
-        "f4": "Daily options as needed"
+        "f4": "Monthly options as needed"
       }
     },
     "options": {
@@ -290,24 +286,23 @@
       "domain": ".africa domain name (first year)",
       "unlimited": "unlimited"
     },
-    "seeMeters": "See the meters",
-    "metersTitle": "Choose the meter for each app",
-    "metersHint": "Start for free on Standby. Move to a paid meter when your site must stay on.",
+    "seeMeters": "See the plans",
+    "metersTitle": "Choose a plan for each application",
+    "metersHint": "Start free with Graine. Move to Vitrine for your own domain, more traffic and full SEO.",
     "stepsTitle": "How you pay",
-    "step1T": "Top up your wallet",
-    "step1D": "By mobile money, from 100 F. 5% bonus from 5,000 F, 10% from 10,000 F.",
-    "step2T": "The meter runs by the day",
-    "step2D": "Each day, the meter price is taken from your balance. Change meters to the day.",
+    "step1T": "Top up your credits",
+    "step1D": "With mobile money, from 100 F. 1 credit is worth 25 F. 5% bonus from 5,000 F, 10% from 10,000 F.",
+    "step2T": "Monthly or yearly",
+    "step2D": "The subscription is paid at the start of each period; a year costs 11 months. No yearly renewal without reminders 30, 7 and 1 day before.",
     "step3T": "Nothing is deleted",
-    "step3D": "An e-mail 3 days before your balance runs out. Without a top-up, the app falls asleep, then wakes up as soon as you top up.",
-    "optionsTitle": "Options by the day",
+    "step3D": "An email before the due date. Without a top-up, the application goes to sleep, then wakes up as soon as you top up.",
+    "optionsTitle": "Monthly options",
     "compareTitle": "Compared with other hosts",
     "perYear": "/yr",
-    "monthlyApprox": "≈ {{amount}} F a month",
     "tonight": {
       "online": {
-        "title": "Online, on free Standby",
-        "text": "It wakes up on the first visit. A meter paid by the day only if it must stay on.",
+        "title": "Online, on free Graine",
+        "text": "A static site stays free. An application or an always-on site takes a monthly or yearly subscription, in credits.",
         "when": "Tonight"
       },
       "connect": {
@@ -318,12 +313,14 @@
       "note": "No bank card. Paid by mobile money when you want.",
       "address": {
         "title": "Your address and SSL, included",
-        "text": "Your site answers right away on yourproject.idem.africa, over https.",
+        "text": "Your site answers right away on yourproject.ideploy.site, over https.",
         "when": "Right after"
       },
-      "url": "yourproject.idem.africa",
+      "url": "yourproject.ideploy.site",
       "live": "Online"
-    }
+    },
+    "free": "Free",
+    "yearlyApprox": "or {{amount}} a year (1 month free)"
   },
   "dashboard": {
     "searchProjects": "Search Projects…",
@@ -2312,33 +2309,30 @@
   },
   "meters": {
     "insteadOf": "instead of {{price}}",
-    "title": "Meters",
-    "subtitle": "Each application has its own meter, paid daily from your IDEM wallet. Nothing to subscribe to: change meters whenever you like.",
-    "wallet": "IDEM wallet",
+    "title": "Hosting",
+    "subtitle": "5 static sites are hosted free of charge (Graine). Beyond that, each application has its own subscription, monthly or yearly, paid in credits.",
+    "wallet": "Your credits",
     "nothingToPay": "No paid application right now.",
-    "daysCovered": "Your balance covers {{days}} day(s) at the current rate ({{perDay}} F per day).",
+    "daysCovered": "Your balance covers about {{days}} day(s) at the current rate.",
     "topUp": "Top up",
     "apps": "Your applications",
-    "noApps": "No application yet. Put one online: it starts on Standby, for free.",
+    "noApps": "No application yet. Put a site online: a static site is hosted free of charge.",
     "status": {
-      "active": "Running",
-      "asleep": "Asleep — wake it up to put it back online",
+      "active": "Online",
+      "asleep": "Asleep",
       "archived": "Archived"
     },
-    "freeUntil": "Free standby until {{date}}",
     "coveredBy": {
       "wallet": "paid from the wallet",
       "pass": "included in your plan",
-      "prepaid": "prepaid day",
+      "prepaid": "covered by your pack",
       "free": "free"
     },
-    "perDay": "per day",
-    "day": "day",
     "year": "year",
     "firstYear": "first year",
-    "tier": "Meter",
-    "wake": "Wake up",
-    "options": "Daily options",
+    "tier": "Plan",
+    "wake": "Bring back online",
+    "options": "Options",
     "domainTitle": "Your domain name",
     "orderDomain": "Buy a name",
     "domainStatus": {
@@ -2349,9 +2343,35 @@
       "transferring": "being transferred",
       "failed": "failed"
     },
-    "missing": "Your wallet is {{missing}} F short: top it up to continue.",
-    "loading": "Loading meters…",
-    "chip": "{{amount}} F"
+    "missing": "You need {{missing}} more: top up your credits to continue.",
+    "loading": "Loading…",
+    "chip": "{{amount}}",
+    "perMonth": "a month",
+    "perYear": "a year",
+    "period": "Billing",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "yearlyHint": "that is {{monthly}} a month, 1 month free",
+    "paidUntil": "paid until {{date}}",
+    "graineTraffic": "Free traffic this month: {{percent}}%",
+    "graineHint": "Free hosting: 0.5 GB of traffic a month (about 500 visits), a .ideploy.site address, a “Made with IDEM” mention. Move to Vitrine for your own domain and full SEO.",
+    "graineFull": "Your 5 free sites are in use.",
+    "asleepReason": {
+      "traffic": "This month's free traffic is used up: move to Vitrine, or the site comes back next month.",
+      "inactive": "No visit or change for 60 days. Nothing is deleted.",
+      "balance": "The balance no longer covered the subscription.",
+      "trial": "The free days are over: choose a subscription."
+    },
+    "report": "Report this site",
+    "phone": {
+      "title": "Host 5 websites for free",
+      "lead": "Verify your number: IDEM sends you a code on WhatsApp. One number serves one account; verifying does not sign you up for any messages.",
+      "number": "Your number, with the country code",
+      "send": "Get the code",
+      "code": "The code received on WhatsApp",
+      "confirm": "Verify",
+      "change": "Change number"
+    }
   },
   "cli": {
     "authorize": {

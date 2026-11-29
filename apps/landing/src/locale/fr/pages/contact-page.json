@@ -49,6 +49,8 @@
     "contact-page.faq.reseller.question": "Je fais des sites pour des clients. Puis-je revendre IDEM ?",
     "contact-page.faq.reseller.answer": "Des agences et des consultants travaillent déjà avec nous. Écrivez-nous en décrivant vos clients et nous fixerons les conditions ensemble.",
     "contact-page.error.incomplete": "Il manque le nom, l'e-mail, le sujet ou le message pour que nous puissions répondre.",
-    "contact-page.error.network": "Le message n'est pas parti. Réessayez, ou écrivez directement à contact@idem.africa."
+    "contact-page.error.network": "Le message n'est pas parti. Réessayez, ou écrivez directement à contact@idem.africa.",
+    "contact-page.subject.report": "Signaler un site hébergé par IDEM",
+    "contact-page.report.prefill": "Site : {$SITE}\nCe qui ne va pas : "
   }
 }

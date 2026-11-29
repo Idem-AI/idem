@@ -18,7 +18,7 @@
     <!-- 0 F pour créer, d'abord -->
     <section ivWrap>
       <div class="free">
-        <p class="free-zero">0&#8239;F</p>
+        <p class="free-zero">{{ 'pricing.free.zero' | translate }}</p>
         <div class="min-w-0 flex-1">
           <p class="free-title">{{ 'pricing.free.title' | translate }}</p>
           <p class="free-text">{{ 'pricing.free.text' | translate }}</p>
@@ -45,7 +45,7 @@
               @if (offer.key === 'creator' && !creatorPromoted() && creatorWorthXaf() > creatorXaf()) {
                 <p class="offer-anchor"><del>{{ 'pricing.offers.creator.worth' | translate: { amount: amount(creatorWorthXaf()) } }}</del></p>
               }
-              <p class="offer-amount"><idem-promo-price [item]="offer.source" [source]="offer.source" [xaf]="offer.fallbackXaf" unit="F" /></p>
+              <p class="offer-amount"><idem-promo-price [item]="offer.source" [source]="offer.source" [xaf]="offer.fallbackXaf" [withMoney]="true" layout="stack" /></p>
               <p class="offer-cadence">
                 @if (offer.key === 'creator') {
                   {{ 'pricing.offers.creator.cadence' | translate }}

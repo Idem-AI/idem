@@ -218,7 +218,7 @@
       }
 
       @if (payment(); as p) {
-        <p class="text-sm text-[var(--color-text-secondary)]" role="alert">{{ 'chat.payment.detail' | translate: { cost: p.cost ?? '?', balance: p.balance ?? '?' } }}</p>
+        <p class="text-sm text-[var(--color-text-secondary)]" role="alert">{{ 'chat.payment.detail' | translate: { cost: p.cost != null ? (p.cost | credits) : '?', balance: p.balance != null ? (p.balance | balanceCredits) : '?' } }}</p>
       }
       @if (error(); as e) {
         <div class="flex items-center gap-3 text-sm" role="alert">
@@ -322,7 +322,7 @@
             <label class="sr-only" for="iv-clips">{{ 'chat.options.aiClips' | translate }}</label>
             <select id="iv-clips" class="!w-auto !py-1.5 !text-sm" [title]="'chat.options.aiClipsHint' | translate" (change)="aiClips.set(+$any($event.target).value)">
               @for (n of aiClipChoices; track n) {
-                <option [value]="n" [selected]="n === aiClips()">{{ (n === 0 ? 'chat.options.aiClipsNone' : 'chat.options.aiClipsCount') | translate: { count: n, price: n * 1000 } }}</option>
+                <option [value]="n" [selected]="n === aiClips()">{{ (n === 0 ? 'chat.options.aiClipsNone' : 'chat.options.aiClipsCount') | translate: { count: n, price: (n * aiClipXaf() | credits) } }}</option>
               }
             </select>
             @if (readFromText()) {
@@ -342,9 +342,9 @@
           <span class="ml-auto flex items-center gap-2">
             @if (price() !== null) {
               <span class="text-xs tabular-nums text-[var(--color-text-tertiary)]">
-                {{ (promoPrice().free ? 'chat.options.priceFree' : 'chat.options.price') | translate: { cost: promoPrice().final } }}
+                {{ (promoPrice().free ? 'chat.options.priceFree' : 'chat.options.price') | translate: { cost: (promoPrice().final | credits) } }}
                 @if (promoPrice().discounted) {
-                  <del class="opacity-70"><span class="sr-only">Prix normal : </span>{{ promoPrice().original }} F</del>
+                  <del class="opacity-70"><span class="sr-only">Prix normal : </span>{{ promoPrice().original | credits }}</del>
                 }
               </span>
             }

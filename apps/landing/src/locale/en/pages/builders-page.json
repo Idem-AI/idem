@@ -54,7 +54,7 @@
     "builders-page.showcase.emptyFirst": "This list opens with you",
     "builders-page.showcase.emptyBody": "Run your project with IDEM and tell us what it does for Africa.",
     "builders-page.cta.title2": "Grow it here. We will make it known.",
-    "builders-page.benefit.welcome.title": "{$amount} F when you are accepted",
+    "builders-page.benefit.welcome.title": "{$amount} when you are accepted",
     "builders-page.benefit.welcome.body": "Paid into your wallet once per account, for any IDEM service.",
     "builders-page.benefit.topup.title": "+{$percent}% on every top-up",
     "builders-page.benefit.topup.body": "Added on top of the tier bonus, for as long as you are a member.",

@@ -1,5 +1,6 @@
 import logger from '../../config/logger';
 import {
+  FIRST_PURCHASE_XAF,
   DELIVERABLES,
   DELIVERABLE_KEYS,
   DeliverableKey,
@@ -132,9 +133,12 @@ export class OwnershipService {
     let kitComplete = false;
 
     if (!existing) {
+      // P2 : la toute PREMIÈRE version finale d'un compte coûte 1 crédit (« le premier franc est le plus dur »).
+      const firstEver = !(await DeliverableUnlock.exists({ userId, source: 'purchase' }));
       const spend = await walletService.spend(userId, {
         priceXaf: offer.priceXaf,
-        label: `${offer.label} — version finale`,
+        ...(firstEver ? { maxDueXaf: FIRST_PURCHASE_XAF } : {}),
+        label: `${offer.label} — version finale${firstEver ? ' (premier achat)' : ''}`,
         action: `unlock_${deliverable}`,
         projectId,
         cap: { key: kitCapKey(projectId), capXaf: KIT_CAP_XAF },

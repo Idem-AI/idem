@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, interval, takeUntil } from 'rxjs';
 import { BillingService } from '../../services/billing.service';
+import { CreditsPipe } from '@idem/shared-promotions/angular';
 import {
   BuyOfferRequest,
   FINAL_PAYMENT_STATUSES,
@@ -103,7 +104,7 @@ const QUOTE_FALLBACK_COUNTRY = 'CMR';
   selector: 'app-checkout',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, CreditsPipe],
   template: `
     <div class="pay">
       <!-- Ce qu'on achète. Reste affiché pendant toute l'opération : l'abonné
@@ -129,12 +130,12 @@ const QUOTE_FALLBACK_COUNTRY = 'CMR';
             <dl class="pay__details">
               <div class="pay__detail">
                 <dt>{{ 'billing.checkout.walletCredited' | translate }}</dt>
-                <dd>{{ offer.amountXaf + (offer.bonusXaf ?? 0) | number: '1.0-0' }} F</dd>
+                <dd>{{ offer.amountXaf + (offer.bonusXaf ?? 0) | credits }}</dd>
               </div>
               @if (offer.bonusXaf) {
                 <div class="pay__detail">
                   <dt>{{ 'billing.checkout.bonus' | translate }}</dt>
-                  <dd>+ {{ offer.bonusXaf | number: '1.0-0' }} F</dd>
+                  <dd>+ {{ offer.bonusXaf | credits }}</dd>
                 </div>
               }
             </dl>

@@ -60,6 +60,7 @@
     "check:whatsapp": "ts-node --transpile-only -P tsconfig.json api/scripts/checkWhatsapp.ts",
     "check:offer": "ts-node --transpile-only -P tsconfig.json api/scripts/checkOfferModel.ts",
     "check:promotions": "ts-node --transpile-only -P tsconfig.json api/scripts/checkPromotions.ts",
+    "check:programs": "ts-node --transpile-only -P tsconfig.json api/scripts/checkPrograms.ts",
     "billing:migrate-offer": "ts-node --transpile-only -P tsconfig.json api/scripts/migrateOfferModel.ts",
     "docs:logo": "ts-node --transpile-only -P tsconfig.json api/scripts/docsLogoGenerators.ts",
     "calibrate:logo": "ts-node --transpile-only -P tsconfig.json api/scripts/calibrateLogo.ts",

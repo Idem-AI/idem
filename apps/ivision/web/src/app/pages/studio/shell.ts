@@ -17,9 +17,10 @@ import { BrandMark } from '../../shared/components/brand-mark';
  * La coque de l'atelier : à gauche les conversations du mode courant (images OU vidéos), les
  * marques, les crédits ; sur téléphone, une barre d'onglets en bas et un tiroir de conversations.
  */
+import { BalanceCreditsPipe } from '@idem/shared-promotions/angular';
 @Component({
   selector: 'iv-studio-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslateModule, IdemLoaderComponent, BrandMark],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslateModule, BalanceCreditsPipe, IdemLoaderComponent, BrandMark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
 })

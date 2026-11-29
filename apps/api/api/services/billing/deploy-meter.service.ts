@@ -1,18 +1,23 @@
 import pool from '../../config/ideploy-pg.config';
 import logger from '../../config/logger';
 import {
+  GRAINE,
   METERS,
   METER_ALERT_DAYS,
   METER_OPTIONS,
+  METER_PERIOD_DAYS,
   METER_SLEEP_GRACE_DAYS,
   MeterOption,
+  MeterPeriod,
   MeterTier,
   meterDailyXaf,
+  meterPeriodXaf,
 } from '../../models/offer.model';
 import { DeployMeter, DeployMeterDocument } from '../../schemas/offer.schema';
 import { User } from '../../schemas/user.schema';
 import { transactionalEmailService } from '../email/email.service';
-import { meterAsleep, meterLowBalance } from '../email/templates';
+import { isPhoneVerified } from '../whatsapp/phone-verification';
+import { graineInactivityAlert, graineTrafficAlert, meterAnnualRenewalReminder, meterAsleep, meterLowBalance } from '../email/templates';
 import { listApplicationsForEmail } from '../ideploy-pg.service';
 import { creditLedgerService } from './credit-ledger.service';
 import { entitlementsService } from './entitlements.service';
@@ -22,17 +27,19 @@ import { isActiveBuilder } from '../builders/builder-status';
 import { builderHostingPriceXaf } from '../../../../../packages/shared-models/src/builders/program';
 
 /**
- * iDeploy au compteur : chaque application a un compteur prépayé, débité une fois par jour depuis
- * le portefeuille IDEM — comme un compteur d'électricité prépayé.
+ * iDeploy : l'hébergement au mois ou à l'année (plan du 29/11/2026).
  *
- *  - **Veille** (0 F) : le site reste en ligne 7 jours après sa mise en ligne, puis s'endort ;
- *  - **Vitrine** (10 F/j), **Application** (50 F/j), **Application+** (150 F/j), options au jour ;
- *  - **Boutique** (0 F/j) : IDEM se paie par une commission sur les ventes encaissées.
+ *  - **Graine** (gratuit) : 5 sites statiques par compte, 0,5 Go de trafic par site et par mois ; alertes à 80 et
+ *    100 %, 7 jours de grâce, veille immédiate à 150 % ; veille après 60 jours sans visite humaine ni modification.
+ *  - **Vitrine**, **Application**, **Application+** et leurs options : un prix par mois et un prix par an (11
+ *    mensualités), débités depuis le solde au début de chaque période (`paidUntil`). L'annuel ne se renouvelle
+ *    jamais sans rappels (J-30, J-7, J-1) ; changer d'offre rend les jours non utilisés en crédits.
+ *  - **Veille** : une application sans abonnement, endormie après ses jours offerts, réveillée par un abonnement.
+ *  - **Boutique** (0) : IDEM se paie par une commission sur les ventes encaissées.
  *
- * Ce qui couvre un jour, dans l'ordre : l'accès bêta, le forfait (Croissance : une Vitrine ;
- * Entreprise : une Application), les jours de Vitrine prépayés (Pack Lancement), puis le
- * portefeuille. Solde épuisé : l'application s'endort — jamais supprimée — et se réveille à la
- * recharge. IDEM écrit l'état voulu dans `idem_app_meters` ; iDeploy arrête ou relance.
+ * Ce qui couvre une période, dans l'ordre : l'accès bêta, le forfait (Croissance : une Vitrine ; Entreprise : une
+ * Application), les jours de Vitrine prépayés (Pack Lancement), puis le solde. Solde épuisé : l'application
+ * s'endort, jamais supprimée, et se réveille à la recharge. IDEM écrit l'état voulu dans `idem_app_meters`.
  */
 
 const DAY_MS = 86_400_000;
@@ -54,7 +61,16 @@ export interface MeterView {
   tier: MeterTier;
   options: MeterOption[];
   status: 'active' | 'asleep' | 'archived';
+  /** Prix de la période en cours (mois ou an), en unités. */
+  periodXaf: number;
+  period: MeterPeriod;
+  /** Équivalent journalier (jours couverts). */
   perDayXaf: number;
+  paidUntil?: Date;
+  asleepReason?: string;
+  isStatic?: boolean;
+  /** Graine : part du trafic gratuit consommée ce mois. */
+  trafficRatio?: number;
   autoRecharge: boolean;
   coveredBy?: string;
   sleepingSince?: Date;
@@ -71,13 +87,19 @@ export class DeployMeterService {
     const known = new Set(meters.map((m) => m.appUuid));
     const fresh = apps.filter((app) => !known.has(app.uuid));
     if (fresh.length) {
+      let graines = meters.filter((m) => m.tier === 'graine' && m.status !== 'archived').length;
+      const verified = await isPhoneVerified(userId);
       for (const app of fresh) {
+        // Un site statique part en Graine (gratuit, 5 par compte VÉRIFIÉ par téléphone) ; sinon en Veille.
+        const isStatic = isStaticBuildPack(app.build_pack);
+        const tier: MeterTier = isStatic && verified && graines < GRAINE.sitesPerAccount ? 'graine' : 'veille';
+        if (tier === 'graine') graines += 1;
         await DeployMeter.updateOne(
           { appUuid: app.uuid },
-          { $setOnInsert: { userId, appUuid: app.uuid, appName: app.name, tier: 'veille', options: [], status: 'active', autoRecharge: false } },
+          { $setOnInsert: { userId, appUuid: app.uuid, appName: app.name, tier, isStatic, options: [], status: 'active', autoRecharge: false, period: 'month', lastModifiedAt: new Date() } },
           { upsert: true }
         );
-        await this.writeState(app.uuid, 'active', 'veille');
+        await this.writeState(app.uuid, 'active', tier);
       }
       // Le plan iDeploy « au compteur » lève la limite d'applications des anciens plans.
       if (email) await ideploySyncService.enqueue({ userId, email, plan: 'metered', expiresAt: null, clearExpiry: true, reference: 'meters' }).catch(() => undefined);
@@ -91,22 +113,99 @@ export class DeployMeterService {
     return { meters: views, walletXaf, daysCovered: daily > 0 ? Math.floor(walletXaf / daily) : null };
   }
 
+  /**
+   * Graine : le trafic d'un site, relevé par iDeploy (octets servis depuis le dernier relevé) et la dernière visite
+   * humaine (robots exclus). Déclenche les alertes, la grâce de 7 jours et la veille à 150 %.
+   */
+  async recordTraffic(appUuid: string, input: { bytes: number; lastHumanVisitAt?: Date; modifiedAt?: Date }, now = new Date()): Promise<void> {
+    const meter = await DeployMeter.findOne({ appUuid });
+    if (!meter) return;
+    const month = now.toISOString().slice(0, 7);
+    if (meter.trafficMonth !== month) {
+      // Nouveau mois : le compteur repart, la grâce aussi. Deux mois de suite au-delà du plafond : Vitrine obligatoire.
+      const wasOver = (meter.trafficBytes ?? 0) > GRAINE.monthlyBytesPerSite;
+      meter.overLimitMonths = wasOver ? (meter.overLimitMonths ?? 0) + 1 : 0;
+      meter.trafficMonth = month;
+      meter.trafficBytes = 0;
+      meter.trafficAlerts = [];
+      meter.set('overLimitSince', undefined);
+      if (meter.tier === 'graine' && meter.status === 'asleep' && meter.asleepReason === 'traffic' && (meter.overLimitMonths ?? 0) < GRAINE.overLimitMonthsBeforeVitrine) {
+        meter.status = 'active';
+        meter.set('sleepingSince', undefined);
+        meter.set('asleepReason', undefined);
+        await this.writeState(meter.appUuid, 'active', meter.tier);
+      }
+    }
+    meter.trafficBytes = (meter.trafficBytes ?? 0) + Math.max(0, Math.round(input.bytes));
+    if (input.lastHumanVisitAt && (!meter.lastHumanVisitAt || input.lastHumanVisitAt > meter.lastHumanVisitAt)) {
+      meter.lastHumanVisitAt = input.lastHumanVisitAt;
+      meter.inactivityAlerts = [];
+    }
+    if (input.modifiedAt && (!meter.lastModifiedAt || input.modifiedAt > meter.lastModifiedAt)) {
+      meter.lastModifiedAt = input.modifiedAt;
+      meter.inactivityAlerts = [];
+    }
+
+    if (meter.tier === 'graine' && meter.status === 'active') {
+      const ratio = (meter.trafficBytes ?? 0) / GRAINE.monthlyBytesPerSite;
+      const alerts = meter.trafficAlerts ?? [];
+      for (const step of [GRAINE.alertRatio, 1]) {
+        if (ratio >= step && !alerts.includes(step)) {
+          alerts.push(step);
+          await this.notify(meter.userId, (firstName) =>
+            graineTrafficAlert({ firstName, appName: meter.appName ?? 'Votre site', ratio: step, includedVisits: Math.round(GRAINE.monthlyBytesPerSite / (1024 * 1024)), vitrineMonthlyXaf: METERS.vitrine.monthlyXaf, upgradeUrl: `${DEPLOY_URL}/applications/${meter.appUuid}` }),
+            'graine_traffic', meter.appUuid);
+        }
+      }
+      meter.trafficAlerts = alerts;
+      if (ratio >= 1 && !meter.overLimitSince) meter.overLimitSince = now;
+      const graceOver = meter.overLimitSince && now.getTime() - meter.overLimitSince.getTime() > GRAINE.graceDays * DAY_MS;
+      if (ratio >= GRAINE.hardStopRatio || (ratio >= 1 && graceOver)) {
+        await meter.save();
+        await this.sleep(meter, 'traffic');
+        return;
+      }
+    }
+    await meter.save();
+  }
+
   /** Change le compteur d'une application (palier, options, recharge automatique). */
   async configure(
     userId: string,
     appUuid: string,
-    input: { tier?: MeterTier; options?: MeterOption[]; autoRecharge?: boolean }
+    input: { tier?: MeterTier; options?: MeterOption[]; autoRecharge?: boolean; period?: MeterPeriod }
   ): Promise<{ ok: true; meter: MeterView } | { ok: false; error: string; message: string; missingXaf?: number }> {
     const meter = await DeployMeter.findOne({ userId, appUuid });
     if (!meter) return { ok: false, error: 'meter_not_found', message: 'Application introuvable.' };
 
+    const before = { tier: meter.tier, options: [...(meter.options ?? [])], period: meter.period ?? 'month' };
     if (input.tier) {
-      if (!(input.tier in METERS)) return { ok: false, error: 'invalid_tier', message: 'Compteur inconnu.' };
+      if (!(input.tier in METERS)) return { ok: false, error: 'invalid_tier', message: 'Offre inconnue.' };
+      if (input.tier === 'graine') {
+        if (!meter.isStatic) return { ok: false, error: 'graine_static_only', message: 'L’hébergement gratuit est réservé aux sites statiques.' };
+        if (!(await isPhoneVerified(userId))) {
+          return { ok: false, error: 'graine_phone_required', message: 'L’hébergement gratuit demande un numéro de téléphone vérifié (un compte par numéro).' };
+        }
+        const used = await DeployMeter.countDocuments({ userId, tier: 'graine', status: { $ne: 'archived' }, appUuid: { $ne: appUuid } });
+        if (used >= GRAINE.sitesPerAccount) return { ok: false, error: 'graine_limit', message: `L’hébergement gratuit couvre ${GRAINE.sitesPerAccount} sites par compte.` };
+        if ((meter.overLimitMonths ?? 0) >= GRAINE.overLimitMonthsBeforeVitrine) {
+          return { ok: false, error: 'graine_over_limit', message: 'Ce site a dépassé son trafic gratuit deux mois de suite : la Vitrine le remet en ligne.' };
+        }
+      }
       meter.tier = input.tier;
-      if (input.tier === 'veille') meter.set('lastChargedDay', undefined);
+      if (input.tier === 'veille' || input.tier === 'graine') meter.set('lastChargedDay', undefined);
     }
     if (input.options) meter.options = input.options.filter((option) => option in METER_OPTIONS);
+    if (input.period) meter.period = input.period;
     if (input.autoRecharge !== undefined) meter.autoRecharge = input.autoRecharge;
+
+    // Changer d'offre en cours de période : les jours non utilisés reviennent en crédits (règle R6), et la nouvelle
+    // période est payée tout de suite.
+    const changed = before.tier !== meter.tier || before.period !== meter.period || before.options.join() !== (meter.options ?? []).join();
+    if (changed && meter.paidUntil && meter.paidUntil > new Date() && meter.lastCoveredBy === 'wallet') {
+      await this.refundUnused(meter, before);
+      meter.set('paidUntil', undefined);
+    }
     await meter.save();
 
     // Un compteur payant choisi sur une application endormie la réveille, si le jour est couvert.
@@ -123,13 +222,31 @@ export class DeployMeterService {
   async wake(userId: string, appUuid: string): Promise<{ ok: true; meter: MeterView } | { ok: false; error: string; message: string; missingXaf?: number }> {
     const meter = await DeployMeter.findOne({ userId, appUuid });
     if (!meter) return { ok: false, error: 'meter_not_found', message: 'Application introuvable.' };
+    // Mis en veille par l'équipe après un signalement (idem-admin) : seule l'équipe le remet en ligne.
+    if (meter.asleepReason === 'report') {
+      return { ok: false, error: 'reported', message: 'Ce site a été mis en veille après un signalement. Écrivez à IDEM depuis la page de contact pour le faire réexaminer.' };
+    }
     if (meter.tier === 'veille') {
-      return { ok: false, error: 'tier_required', message: 'Choisissez un compteur (à partir de 10 F par jour) pour réveiller l’application.' };
+      return { ok: false, error: 'tier_required', message: `Choisissez un abonnement (à partir de ${Math.ceil(METERS.vitrine.monthlyXaf / 25)} crédits par mois) pour réveiller l’application.` };
+    }
+    if (meter.tier === 'graine') {
+      // Une Graine se réveille d'un clic après l'inactivité ; après le trafic, seulement le mois suivant (ou en Vitrine).
+      if (meter.asleepReason === 'traffic') {
+        return { ok: false, error: 'graine_over_limit', message: 'Le trafic gratuit de ce mois est épuisé : passez à la Vitrine, ou le site revient le mois prochain.' };
+      }
+      meter.status = 'active';
+      meter.set('sleepingSince', undefined);
+      meter.set('asleepReason', undefined);
+      meter.lastModifiedAt = new Date();
+      meter.inactivityAlerts = [];
+      await meter.save();
+      await this.writeState(appUuid, 'active', meter.tier);
+      return { ok: true, meter: this.view(meter.toObject()) };
     }
 
     const covered = await this.chargeDay(meter, new Date());
     if (!covered.ok) {
-      return { ok: false, error: 'insufficient_balance', message: `Il vous manque ${covered.missingXaf} F pour une journée de compteur.`, missingXaf: covered.missingXaf };
+      return { ok: false, error: 'insufficient_balance', message: `Il vous manque ${Math.ceil(covered.missingXaf / 25)} crédits pour cet abonnement.`, missingXaf: covered.missingXaf };
     }
     meter.status = 'active';
     meter.set('sleepingSince', undefined);
@@ -144,7 +261,7 @@ export class DeployMeterService {
    * d'elles-mêmes, tant que le portefeuille couvre leur journée. Les archivées restent archivées.
    */
   async wakeAfterTopUp(userId: string): Promise<number> {
-    const asleep = await DeployMeter.find({ userId, status: 'asleep', tier: { $ne: 'veille' } }).sort({ sleepingSince: -1 }).select('appUuid').lean();
+    const asleep = await DeployMeter.find({ userId, status: 'asleep', tier: { $ne: 'veille' }, asleepReason: { $ne: 'report' } }).sort({ sleepingSince: -1 }).select('appUuid').lean();
     let woke = 0;
     for (const meter of asleep) {
       const result = await this.wake(userId, meter.appUuid).catch(() => null);
@@ -167,6 +284,15 @@ export class DeployMeterService {
     const due = await DeployMeter.find({ status: 'active', $or: [{ lastChargedDay: { $exists: false } }, { lastChargedDay: { $ne: today } }] }).limit(5000);
     for (const meter of due) {
       try {
+        if (meter.tier === 'graine') {
+          await this.checkInactivity(meter, now);
+          if (meter.status === 'active') {
+            meter.lastChargedDay = today;
+            meter.lastCoveredBy = 'free';
+            await meter.save();
+          }
+          continue;
+        }
         if (meter.tier === 'veille') {
           const freeUntil = new Date(meter.createdAt.getTime() + VEILLE_TRIAL_DAYS * DAY_MS);
           // La bêta et un abonnement iDeploy d'avant le portefeuille gardent l'application allumée.
@@ -185,7 +311,7 @@ export class DeployMeterService {
         const result = await this.chargeDay(meter, now);
         if (result.ok) {
           charged += 1;
-          await this.alertIfLow(meter);
+          await this.alertIfLow(meter, now);
         } else {
           await this.sleep(meter, 'balance');
           slept += 1;
@@ -218,11 +344,15 @@ export class DeployMeterService {
   }
 
 
-  /** Couvre une journée de compteur : bêta, forfait, jours prépayés, puis portefeuille. */
+  /**
+   * Couvre la journée : bêta, forfait ou jours de Vitrine prépayés (jour par jour), sinon la PÉRIODE payée au solde
+   * (`paidUntil`) ; à l'échéance, la période suivante est débitée au mois ou à l'année.
+   */
   private async chargeDay(meter: DeployMeterDocument, now: Date): Promise<{ ok: true } | { ok: false; missingXaf: number }> {
     const today = dayKey(now);
-    const price = meterDailyXaf(meter.tier, meter.options);
-    const optionsXaf = meterDailyXaf('veille', meter.options);
+    const period: MeterPeriod = meter.period ?? 'month';
+    const price = meterPeriodXaf(meter.tier, meter.options, period);
+    const optionsXaf = meterPeriodXaf('veille', meter.options, period);
     const entitlements = await entitlementsService.resolve(meter.userId);
 
     const done = async (by: DeployMeterDocument['lastCoveredBy']) => {
@@ -234,8 +364,10 @@ export class DeployMeterService {
 
     if (price === 0) return done('free');
     if (await this.keptAwake(meter)) return done('pass');
+    // La période déjà payée couvre la journée.
+    if (meter.paidUntil && meter.paidUntil > now) return done('wallet');
 
-    // Le forfait couvre le palier (les options restent à payer).
+    // Le forfait couvre le palier (les options restent à payer, à la période).
     let due = price;
     let tierCoveredBy: 'pass' | 'prepaid' | null = null;
     if (await this.coveredByPass(meter, entitlements)) {
@@ -243,7 +375,7 @@ export class DeployMeterService {
       tierCoveredBy = 'pass';
     }
 
-    // Les jours de Vitrine prépayés couvrent une Vitrine.
+    // Les jours de Vitrine prépayés couvrent une Vitrine, jour par jour.
     if (!tierCoveredBy && meter.tier === 'vitrine') {
       const prepaid = await creditLedgerService.debit(meter.userId, 'vitrine_days', 1, { action: 'meter_vitrine', element: meter.appUuid, note: `Vitrine ${meter.appName ?? meter.appUuid} — jour prépayé` });
       if (prepaid.allowed) {
@@ -254,23 +386,56 @@ export class DeployMeterService {
 
     if (due === 0) return done(tierCoveredBy ?? 'pass');
 
-    // Idem Builders : le palier payé au portefeuille coûte moins cher. Les
-    // options (veille…) restent au prix plein — c'est l'hébergement que le
-    // programme veut rendre abordable.
+    // Idem Builders : le palier payé au solde coûte moins cher ; les options restent au prix plein.
     if (!tierCoveredBy && (await isActiveBuilder(meter.userId))) {
       due = builderHostingPriceXaf(price - optionsXaf) + optionsXaf;
     }
 
+    const until = new Date(now.getTime() + METER_PERIOD_DAYS[period] * DAY_MS);
     const spend = await walletService.spend(meter.userId, {
       priceXaf: due,
-      label: `Compteur ${METERS[meter.tier].label} — ${meter.appName ?? meter.appUuid} (${today})`,
-      action: 'meter_day',
+      label: `${METERS[meter.tier].label} ${period === 'year' ? '1 an' : '1 mois'} — ${meter.appName ?? meter.appUuid} (${today})`,
+      action: period === 'year' ? 'meter_year' : 'meter_month',
       element: meter.appUuid,
       feature: 'ideploy',
     });
     if (!spend.allowed) return { ok: false, missingXaf: spend.missingXaf };
+    meter.paidUntil = until;
+    meter.set('lastPaidXaf', due);
+    meter.set('renewalReminders', []);
     await entitlementsService.invalidate(meter.userId);
     return done('wallet');
+  }
+
+  /** Rend en crédits les jours non utilisés de la période payée (changement d'offre, arrêt). */
+  private async refundUnused(meter: DeployMeterDocument, before: { tier: MeterTier; options: MeterOption[]; period: MeterPeriod }): Promise<void> {
+    if (!meter.paidUntil) return;
+    const paid = Number(meter.get('lastPaidXaf') ?? meterPeriodXaf(before.tier, before.options, before.period));
+    const total = METER_PERIOD_DAYS[before.period] * DAY_MS;
+    const left = Math.max(0, meter.paidUntil.getTime() - Date.now());
+    const units = Math.floor((paid * left) / total / 25) * 25;
+    if (units <= 0) return;
+    await walletService.credit(meter.userId, units, 'refund', { action: 'meter_prorata', element: meter.appUuid, note: `${METERS[before.tier].label} — jours non utilisés rendus` });
+  }
+
+  /** Graine : veille après 60 jours sans visite humaine ni modification, avec alertes à J-14 et J-3. */
+  private async checkInactivity(meter: DeployMeterDocument, now: Date): Promise<void> {
+    if (meter.status !== 'active') return;
+    const last = Math.max(meter.lastHumanVisitAt?.getTime() ?? 0, meter.lastModifiedAt?.getTime() ?? 0, meter.createdAt.getTime());
+    const daysIdle = Math.floor((now.getTime() - last) / DAY_MS);
+    const daysLeft = GRAINE.inactiveDays - daysIdle;
+    if (daysLeft <= 0) {
+      await this.sleep(meter, 'inactive');
+      return;
+    }
+    const sent = meter.inactivityAlerts ?? [];
+    const step = GRAINE.inactivityAlertDays.find((d) => daysLeft <= d && !sent.includes(d));
+    if (step === undefined) return;
+    meter.inactivityAlerts = [...sent, step];
+    await meter.save();
+    await this.notify(meter.userId, (firstName) =>
+      graineInactivityAlert({ firstName, appName: meter.appName ?? 'Votre site', daysLeft, keepUrl: `${DEPLOY_URL}/applications/${meter.appUuid}` }),
+      'graine_inactive', meter.appUuid);
   }
 
   /** Croissance couvre une Vitrine, Entreprise une Application (la plus ancienne de chaque palier). */
@@ -284,9 +449,10 @@ export class DeployMeterService {
     return first?.appUuid === meter.appUuid;
   }
 
-  private async sleep(meter: DeployMeterDocument, reason: 'balance' | 'trial'): Promise<void> {
+  private async sleep(meter: DeployMeterDocument, reason: 'balance' | 'trial' | 'traffic' | 'inactive'): Promise<void> {
     meter.status = 'asleep';
     meter.sleepingSince = new Date();
+    meter.asleepReason = reason;
     await meter.save();
     await this.writeState(meter.appUuid, 'asleep', meter.tier);
     await this.notify(meter.userId, (firstName) =>
@@ -296,20 +462,36 @@ export class DeployMeterService {
     );
   }
 
-  /** Alerte quand le portefeuille ne couvre plus que quelques jours de compteurs. */
-  private async alertIfLow(meter: DeployMeterDocument): Promise<void> {
-    if (meter.alertSentAt && Date.now() - meter.alertSentAt.getTime() < METER_ALERT_DAYS * DAY_MS) return;
-    const actives = await DeployMeter.find({ userId: meter.userId, status: 'active' }).lean();
-    const daily = actives.reduce((sum, m) => sum + meterDailyXaf(m.tier, m.options), 0);
-    if (daily <= 0) return;
-    const walletXaf = await walletService.balance(meter.userId);
-    const daysLeft = Math.floor(walletXaf / daily);
-    if (daysLeft > METER_ALERT_DAYS) return;
+  /**
+   * Avant l'échéance d'une période : rappels de l'annuel à J-30, J-7 et J-1 (règle R6) ; alerte quand le solde ne
+   * couvre pas le renouvellement (à J-3).
+   */
+  private async alertIfLow(meter: DeployMeterDocument, now = new Date()): Promise<void> {
+    if (!meter.paidUntil || meter.lastCoveredBy !== 'wallet') return;
+    const period: MeterPeriod = meter.period ?? 'month';
+    const daysLeft = Math.ceil((meter.paidUntil.getTime() - now.getTime()) / DAY_MS);
+    const renewalXaf = meterPeriodXaf(meter.tier, meter.options, period);
 
-    meter.alertSentAt = new Date();
+    if (period === 'year') {
+      const sent: number[] = (meter.get('renewalReminders') as number[] | undefined) ?? [];
+      const step = [30, 7, 1].find((d) => daysLeft <= d && !sent.includes(d));
+      if (step !== undefined) {
+        meter.set('renewalReminders', [...sent, step]);
+        await meter.save();
+        await this.notify(meter.userId, (firstName) =>
+          meterAnnualRenewalReminder({ firstName, appName: meter.appName ?? 'Votre application', renewalXaf, dueDate: meter.paidUntil!, daysLeft, manageUrl: `${DEPLOY_URL}/applications/${meter.appUuid}` }),
+          'meter_annual_reminder', meter.appUuid);
+      }
+    }
+
+    if (daysLeft > METER_ALERT_DAYS) return;
+    if (meter.alertSentAt && now.getTime() - meter.alertSentAt.getTime() < METER_ALERT_DAYS * DAY_MS) return;
+    const walletXaf = await walletService.balance(meter.userId);
+    if (walletXaf >= renewalXaf) return;
+    meter.alertSentAt = now;
     await meter.save();
     await this.notify(meter.userId, (firstName) =>
-      meterLowBalance({ firstName, appName: meter.appName ?? 'Votre application', perDayXaf: daily, walletXaf, daysLeft, topupUrl: `${CONSOLE_URL}/account/wallet` }),
+      meterLowBalance({ firstName, appName: meter.appName ?? 'Votre application', renewalXaf, period, dueDate: meter.paidUntil!, walletXaf, topupUrl: `${CONSOLE_URL}/account/wallet` }),
       'meter_low_balance',
       meter.appUuid
     );
@@ -341,8 +523,15 @@ export class DeployMeterService {
     }
   }
 
-  private view(meter: { appUuid: string; appName?: string; tier: MeterTier; options: MeterOption[]; status: MeterView['status']; autoRecharge: boolean; lastCoveredBy?: string; sleepingSince?: Date; createdAt?: Date }, app?: { name: string; status: string; fqdn: string | null }): MeterView {
+  private view(meter: { appUuid: string; appName?: string; tier: MeterTier; options: MeterOption[]; status: MeterView['status']; autoRecharge: boolean; lastCoveredBy?: string; sleepingSince?: Date; createdAt?: Date; period?: MeterPeriod; paidUntil?: Date; asleepReason?: string; isStatic?: boolean; trafficBytes?: number }, app?: { name: string; status: string; fqdn: string | null }): MeterView {
+    const period: MeterPeriod = meter.period ?? 'month';
     return {
+      period,
+      periodXaf: meterPeriodXaf(meter.tier, meter.options ?? [], period),
+      paidUntil: meter.paidUntil,
+      asleepReason: meter.asleepReason,
+      isStatic: meter.isStatic,
+      ...(meter.tier === 'graine' ? { trafficRatio: (meter.trafficBytes ?? 0) / GRAINE.monthlyBytesPerSite } : {}),
       appUuid: meter.appUuid,
       appName: app?.name ?? meter.appName ?? meter.appUuid,
       appStatus: app?.status,
@@ -357,6 +546,11 @@ export class DeployMeterService {
       freeUntil: meter.tier === 'veille' && meter.createdAt ? new Date(new Date(meter.createdAt).getTime() + VEILLE_TRIAL_DAYS * DAY_MS) : undefined,
     };
   }
+}
+
+/** Pack de construction statique d'iDeploy : un site sans serveur, servi par le serveur web partagé. */
+export function isStaticBuildPack(buildPack: string | null | undefined): boolean {
+  return buildPack === 'static';
 }
 
 export const deployMeterService = new DeployMeterService();

@@ -19,9 +19,9 @@ interface Offer {
 }
 
 const OFFERS: Offer[] = [
-  { key: 'visual', source: 'ivision.export_visual', fallbackXaf: 100 },
-  { key: 'creator', source: 'pass.createur', fallbackXaf: 2000, recommended: true },
-  { key: 'video', source: 'ivision.export_video', fallbackXaf: 300 },
+  { key: 'visual', source: 'ivision.export_visual', fallbackXaf: 50 },
+  { key: 'creator', source: 'pass.createur', fallbackXaf: 850, recommended: true },
+  { key: 'video', source: 'ivision.export_video', fallbackXaf: 125 },
 ];
 
 /** Ce que couvre iVision Créateur chaque mois (usage loyal, voir `offer.model.ts`). */
@@ -38,6 +38,7 @@ const CREATOR_VIDEOS = 6;
  *  - les garanties avant le paiement.
  * Les prix viennent de l'API IDEM (grille réglée dans le panel) ; la bêta les barre.
  */
+import { formatPriceCredits } from '@idem/shared-promotions';
 @Component({
   selector: 'iv-pricing',
   imports: [
@@ -62,19 +63,21 @@ export class PricingPage {
   protected readonly offers = OFFERS;
   protected readonly buyCreatorUrl = `${environment.services.dashboard.url}/account/plans?buy=pass-createur`;
 
-  private readonly visualXaf = computed(() => this.store.offerPrice('ivision.export_visual', 100));
-  private readonly videoXaf = computed(() => this.store.offerPrice('ivision.export_video', 300));
-  protected readonly creatorXaf = computed(() => this.store.offerPrice('pass.createur', 2000));
+  private readonly visualXaf = computed(() => this.store.offerPrice('ivision.export_visual', 50));
+  private readonly videoXaf = computed(() => this.store.offerPrice('ivision.export_video', 125));
+  protected readonly creatorXaf = computed(() => this.store.offerPrice('pass.createur', 850));
   /** Ce que coûteraient à l'unité les exports couverts par le pass (l'ancre barrée). */
   protected readonly creatorWorthXaf = computed(() => CREATOR_VISUALS * this.visualXaf() + CREATOR_VIDEOS * this.videoXaf());
-  protected readonly creatorPerDay = computed(() => Math.round(this.creatorXaf() / 30));
+  /** Ramené à la semaine (le mois / 4,3) : un prix au jour ne tombe plus sur un crédit entier. */
+  protected readonly creatorPerDay = computed(() => Math.round(this.creatorXaf() / 4.3));
   /** Pendant une promotion qui rend l'offre gratuite, l'ancre et le prix au jour se taisent. */
   protected readonly creatorPromoted = computed(() => this.store.price('pass.createur', this.creatorXaf()).discountXaf > 0);
 
   protected readonly faq = ['free', 'mark', 'pay', 'stop', 'failed'] as const;
   protected readonly guarantees = ['free', 'failed', 'stop'] as const;
 
+  /** Un prix en crédits (1 crédit = 25 F en zone CFA). */
   protected amount(value: number): string {
-    return value.toLocaleString(this.language.current() === 'en' ? 'en-US' : 'fr-FR');
+    return formatPriceCredits(value, this.language.current() === 'en' ? 'en-US' : 'fr-FR');
   }
 }

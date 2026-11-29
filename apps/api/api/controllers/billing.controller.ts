@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { programService } from '../services/billing/program.service';
 import logger from '../config/logger';
 import { CustomRequest } from '../interfaces/express.interface';
 import {
@@ -131,9 +132,12 @@ export class BillingController {
       ]);
 
       const offer = (await entitlementsService.resolve(userId)).offer;
+      // Crédits offerts par un programme (« Offert par POESAM ») : à part du portefeuille, consommés avant lui.
+      const programs = await programService.balances(userId).catch(() => []);
 
       res.json({
         credits: balances,
+        programs,
         // Le modèle au portefeuille : solde en francs, forfaits, droits prépayés.
         offer,
         walletXaf: offer.walletXaf,
@@ -517,7 +521,14 @@ export class BillingController {
         return;
       }
 
-      const spend = await walletService.spend(userId, { priceXaf, label, action: `icode_${action}`, projectId, feature: 'appgen' });
+      // Plus d'unités incluses : un BLOC de modifications s'achète au solde (2 crédits les 5). L'action consomme ses
+      // unités, le reste du bloc reste au compteur des modifications.
+      const blocks = Math.ceil(units / ICODE.modificationBlock);
+      const blockXaf = blocks * ICODE.modificationBlock * ICODE.modificationXaf;
+      const spend = await walletService.spend(userId, { priceXaf: blockXaf, label: `${blocks * ICODE.modificationBlock} modifications iCode`, action: `icode_${action}`, projectId, feature: 'appgen' });
+      if (spend.allowed && blocks * ICODE.modificationBlock > units) {
+        await creditLedgerService.grant(userId, 'appgen', blocks * ICODE.modificationBlock - units, 'pack_grant', { action: 'icode_block', projectId, note: 'Reste du bloc de modifications' });
+      }
       await entitlementsService.invalidate(userId);
       if (!spend.allowed) {
         await usageQuotaService.release(quota.reservation);
@@ -526,12 +537,12 @@ export class BillingController {
             action,
             engine: 'appgen',
             label,
-            priceXaf,
+            priceXaf: blockXaf,
             balanceXaf: spend.balanceXaf,
             missingXaf: spend.missingXaf,
             projectId,
           })),
-          message: `Une modification coûte ${priceXaf} F. Rechargez votre portefeuille ou prenez le pack de ${ICODE.pack100Modifications} modifications (${ICODE.pack100Xaf} F).`,
+          message: `${ICODE.modificationBlock} modifications coûtent ${Math.ceil((ICODE.modificationBlock * ICODE.modificationXaf) / 25)} crédits. Rechargez vos crédits ou prenez le pack de ${ICODE.pack100Modifications} modifications (${Math.ceil(ICODE.pack100Xaf / 25)} crédits).`,
           offers: [
             { kind: 'icode_pack_100', label: `Pack ${ICODE.pack100Modifications} modifications`, priceXaf: ICODE.pack100Xaf },
           ],

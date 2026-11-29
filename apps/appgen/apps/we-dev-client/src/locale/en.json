@@ -1367,11 +1367,10 @@
       "tagline": "iCode is part of the"
     },
     "pricing": {
-      "title": "Generating is free. Keeping your app costs 1,000 F.",
+      "title": "Generating is free. Keeping your app costs {{amount}}.",
       "lede": "Describe your idea and watch your app run in the browser, at no cost. When you like it, the Project Pass makes it yours.",
       "pass": {
         "name": "Project Pass",
-        "price": "1,000 F",
         "once": "one time, per project",
         "body": "Your app is yours: its code, on GitHub or as a ZIP, and one-click deployment. With 30 changes to keep improving it.",
         "cta": "Get started",
@@ -1393,46 +1392,43 @@
           "price": "Free"
         },
         "change": {
-          "name": "One change",
-          "note": "The price of a text message. A failed change is not charged.",
-          "price": "25 F",
-          "frame": "The price of a text message"
+          "name": "{{count}} edits",
+          "note": "Sold by {{count}}. A failed edit is not charged.",
+          "frame": "The price of a text message for 5 changes"
         },
         "premium": {
           "name": "One change with the most powerful model",
-          "note": "For the hard changes",
-          "price": "75 F",
-          "frame": "Counts as 3 changes ({{amount}} F)"
+          "note": "For hard changes",
+          "price": "3 edits",
+          "frame": "Taken from your edits"
         },
         "pack100": {
           "name": "100 changes pack",
-          "note": "20 F per change, across all your projects",
-          "price": "2,000 F",
-          "frame": "{{amount}} F per change: -{{saving}}%"
+          "note": "Across all your projects",
+          "frame": "-{{saving}}% per edit"
         },
         "growth": {
           "name": "IDEM Growth",
           "note": "20 changes a month, your site always online, and communication",
-          "price": "3,000 F / month",
-          "frame": "{{amount}} F a day, no commitment"
+          "frame": "Or {{amount}} a week, no commitment"
         },
         "launch": {
           "name": "Launch Pack",
           "note": "The Project Pass, the Business Kit and 3 months of website online",
-          "price": "5,000 F",
-          "frame": "Instead of {{worth}} F: you save {{saving}} F"
+          "frame": "Instead of {{worth}}: {{saving}} credits saved"
         }
       },
-      "wallet": "Everything is paid from your IDEM wallet, topped up by mobile money from 100 F. The same balance pays for iCode, hosting and your documents.",
+      "wallet": "Everything is paid in credits from your IDEM wallet, topped up with mobile money from 100 F. The same credits pay for iCode, hosting and your documents.",
       "free": {
         "title": "To generate your app and watch it run",
-        "body": "First generation and unlimited preview in the browser, with no bank card and no time limit."
+        "body": "First generation and unlimited preview in the browser, with no bank card and no time limit.",
+        "price": "0 credits"
       },
       "guaranteesTitle": "What protects you",
       "guarantees": [
         {
           "title": "A failed change is not charged",
-          "text": "If a change fails, the amount goes back to your wallet automatically."
+          "text": "If an edit fails, its credits come back to your wallet on their own."
         },
         {
           "title": "Your code is yours",
@@ -1442,7 +1438,8 @@
           "title": "No bank card, no subscription",
           "text": "You top up by mobile money, from 100 F, and only pay for what you use."
         }
-      ]
+      ],
+      "perMonth": "/ month"
     }
   },
   "composer": {
@@ -1466,23 +1463,24 @@
     "free": "Creating an account is free and takes under a minute."
   },
   "billing": {
-    "credits": "iCode credits",
+    "credits": "credits",
     "creditsTitle": "{{used}} of {{total}} credits used",
     "locked": {
       "title": "This project is not unlocked yet",
-      "body": "Generating is free. Downloading the code, pushing it to GitHub or deploying it requires the Project Pass (1,000 F, 30 changes included).",
+      "body": "Generating is free. Downloading the code, pushing it to GitHub or deploying it requires the Project Pass ({{amount}}, 30 edits included).",
       "cta": "Unlock this project",
       "missingProject": "Open this project from your IDEM dashboard to unlock it.",
       "unlocked": "Project unlocked: 30 changes included."
     },
     "noCredits": {
       "title": "Not enough in your wallet",
-      "body": "You are {{missing}} F short for this change.",
+      "body": "You are {{missing}} short for this edit.",
       "cta": "Top up"
     },
     "modifications": "{{count}} iCode changes included",
     "modificationsShort": "{{count}} changes",
-    "wallet": "IDEM wallet: {{amount}} F (one change: 25 F)"
+    "wallet": "IDEM wallet: {{amount}} (5 edits: 2 credits)",
+    "walletShort": "{{amount}}"
   },
   "history": {
     "title": "Your sites and conversations",

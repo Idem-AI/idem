@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
-import { PromotionsStore } from '@idem/shared-promotions/angular';
+import { PromotionsStore, CreditsPipe } from '@idem/shared-promotions/angular';
 import { Router } from '@angular/router';
 import { EditTarget, FontHints, IdemDocumentPreviewComponent } from '@idem/shared-document-editor/angular';
 import { VISUAL_PAGES } from '../visual-edit/visual-adapter';
@@ -30,7 +30,7 @@ const SIZES: Record<string, [number, number]> = {
  */
 @Component({
   selector: 'iv-visual-result',
-  imports: [TranslateModule, IdemLoaderComponent, IdemDocumentPreviewComponent, Illustration],
+  imports: [TranslateModule, CreditsPipe, IdemLoaderComponent, IdemDocumentPreviewComponent, Illustration],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .viewer {
@@ -147,9 +147,9 @@ const SIZES: Record<string, [number, number]> = {
             @if (exporting()) {
               <idem-loader size="xs" />
             }
-            {{ (exportPrice().free ? 'chat.result.exportHdFree' : 'chat.result.exportHd') | translate: { price: exportPrice().final } }}
+            {{ (exportPrice().free ? 'chat.result.exportHdFree' : 'chat.result.exportHd') | translate: { price: (exportPrice().final | credits) } }}
             @if (exportPrice().discounted) {
-              <del class="opacity-70"><span class="sr-only">Prix normal : </span>{{ exportPrice().original }} F</del>
+              <del class="opacity-70"><span class="sr-only">Prix normal : </span>{{ exportPrice().original | credits }}</del>
             }
           </button>
         }
@@ -199,7 +199,7 @@ const SIZES: Record<string, [number, number]> = {
       </div>
       @if (exportRefused(); as missing) {
         <p class="text-xs text-[var(--color-text-secondary)]" role="alert">
-          {{ 'chat.result.exportMissing' | translate: { missing } }}
+          {{ 'chat.result.exportMissing' | translate: { missing: (missing | credits) } }}
           <a class="underline" [href]="state.topUpUrl(missing)">{{ 'chat.payment.cta' | translate }}</a>
         </p>
       }

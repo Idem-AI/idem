@@ -448,7 +448,7 @@ export class CreditLedgerService {
               -amount,
               updated.balance,
               'rollover_expiry',
-              { note: 'Crédits reportés arrivés à expiration' }
+              { note: String(group.engine).startsWith('programme:') ? 'Crédits de programme arrivés à la fin de la convention' : 'Crédits reportés arrivés à expiration' }
             );
             credits += amount;
           }
@@ -499,6 +499,15 @@ export class CreditLedgerService {
   async spentUnderCap(userId: string, account: LedgerAccount, capKey: string): Promise<number> {
     const [row] = await CreditLedgerEntry.aggregate([
       { $match: { userId, engine: account, capKey } },
+      { $group: { _id: null, total: { $sum: '$delta' } } },
+    ]);
+    return Math.max(0, -(row?.total ?? 0));
+  }
+
+  /** Ce qui a été payé sous un plafond, par le portefeuille et les crédits de programme. */
+  async spentUnderCapPaid(userId: string, capKey: string): Promise<number> {
+    const [row] = await CreditLedgerEntry.aggregate([
+      { $match: { userId, capKey, $or: [{ engine: 'wallet' }, { engine: /^programme:/ }] } },
       { $group: { _id: null, total: { $sum: '$delta' } } },
     ]);
     return Math.max(0, -(row?.total ?? 0));

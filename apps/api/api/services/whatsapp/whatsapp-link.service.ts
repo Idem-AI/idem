@@ -36,9 +36,13 @@ export class WhatsappLinkService {
    * saisie du code DANS IDEM, pas l'envoi, qui prouve qu'il a bien ce téléphone en main — personne ne
    * peut lier le numéro d'un tiers sans lire les messages de ce tiers.
    */
-  async requestCode(userId: string, rawPhone: string, defaultProjectId?: string): Promise<RequestCodeOutcome> {
-    const access = await whatsappAccess(userId);
-    if (!access.allowed) return { ok: false, reason: 'not_entitled' };
+  async requestCode(userId: string, rawPhone: string, defaultProjectId?: string, options: { purpose?: 'publish' | 'verify' } = {}): Promise<RequestCodeOutcome> {
+    // Vérifier son numéro est ouvert à tous (hébergement gratuit Graine : un compte par numéro). Publier reste
+    // réservé aux forfaits : `whatsappAccess` est contrôlé à chaque proposition, message et publication.
+    if (options.purpose !== 'verify') {
+      const access = await whatsappAccess(userId);
+      if (!access.allowed) return { ok: false, reason: 'not_entitled' };
+    }
 
     const phoneDigits = normalizePhone(rawPhone);
     if (!phoneDigits) return { ok: false, reason: 'invalid_phone' };
