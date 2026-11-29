@@ -2,7 +2,7 @@
   "locale": "fr",
   "translations": {
     "pricing-page.hero.title": "Payez seulement {$START_TAG_SPAN}ce que vous gardez{$CLOSE_TAG_SPAN}.",
-    "pricing-page.hero.description": "Créez gratuitement votre business plan, votre logo, votre site et le reste. Quand le résultat vous plaît, gardez la version finale dès 8 crédits, rechargés en mobile money.",
+    "pricing-page.hero.description": "Créez gratuitement votre business plan, votre logo, votre site et le reste. Quand le résultat vous plaît, gardez la version finale à partir de 200 F, payée en mobile money.",
     "pricing-page.hero.cta": "Commencer gratuitement",
     "pricing-page.hero.secondary": "Voir les offres",
     "pricing-page.hero.note": "Sans carte bancaire. 7 jours d’IDEM Croissance offerts à l’inscription.",

@@ -33,7 +33,7 @@ export function pageSeoText(id: LandingPageId, locale: 'fr' | 'en'): PageSeoText
     case 'pricing':
       return {
         title: $localize`:@@seo.pricing.title:IDEM pricing — Packs to launch a profitable business`,
-        description: $localize`:@@seo.pricing.description:Create for free, pay only for what you keep, by Mobile Money: Business Kit 40 credits, Launch Pack 80 credits, IDEM Growth 50 credits a month, 5 static websites hosted free.`,
+        description: $localize`:@@seo.pricing.description:Create for free, pay only for what you keep, by Mobile Money: Business Kit 1,000 F, Launch Pack 2,000 F, IDEM Growth 1,250 F a month, 5 static websites hosted free.`,
         crumb: $localize`:@@seo.pricing.crumb:Pricing`,
         imageAlt: $localize`:@@seo.pricing.imageAlt:IDEM pricing — Cowrie shells, the historic currency of West Africa.`,
       };

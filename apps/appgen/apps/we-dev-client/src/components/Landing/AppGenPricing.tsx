@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 import Button, { ButtonLink } from '@/components/ui/Button';
 import { ProjectPassIllustration } from '@/components/ui/Illustrations';
 import { PaySection, PayStrip, PromoBanner, PromoPrice, useOffers, usePromotions } from '@idem/shared-promotions/react';
-import { creditsOf, formatCredits, offerPriceXaf, type OffersCatalog } from '@idem/shared-promotions';
+import { creditsIncludedLabel, moneyLabel, offerPriceXaf, type OffersCatalog } from '@idem/shared-promotions';
 
 const IDEM_API = process.env.REACT_APP_IDEM_API_BASE_URL || 'http://localhost:3001';
 const DASHBOARD_URL = process.env.REACT_APP_IDEM_MAIN_APP_URL || 'http://localhost:4200';
@@ -77,7 +77,8 @@ export function AppGenPricing({ onGetStarted }: AppGenPricingProps) {
     return Array.isArray(value) ? (value as T[]) : [];
   };
 
-  const credits = (units: number) => formatCredits(creditsOf(units), locale);
+  // Page publique : le prix en devise d'abord ; les crédits vont dans la liste de ce que l'on reçoit.
+  const money = (units: number) => moneyLabel(units, null, locale);
 
   const passXaf = price(offers, 'icode.project_pass', 400);
   const changeXaf = price(offers, 'icode.modification', 10);
@@ -95,17 +96,18 @@ export function AppGenPricing({ onGetStarted }: AppGenPricingProps) {
     change: t('landing.pricing.usage.change.frame'),
     premium: t('landing.pricing.usage.premium.frame'),
     pack100: packSaving > 0 ? t('landing.pricing.usage.pack100.frame', { saving: packSaving }) : '',
-    growth: t('landing.pricing.usage.growth.frame', { amount: credits(weekXaf) }),
+    growth: t('landing.pricing.usage.growth.frame', { amount: money(weekXaf) }),
     launch:
-      creditsOf(launchWorth) > creditsOf(launchXaf)
-        ? t('landing.pricing.usage.launch.frame', { worth: credits(launchWorth), saving: fmt(creditsOf(launchWorth) - creditsOf(launchXaf)) })
+      launchWorth > launchXaf
+        ? t('landing.pricing.usage.launch.frame', { worth: money(launchWorth), saving: money(launchWorth - launchXaf) })
         : '',
   };
 
   const rows = [...USAGE_ROWS].sort((a, b) => rowXaf(offers, a) - rowXaf(offers, b));
-  const passFeatures = list<string>('landing.pricing.pass.features');
+  // Les crédits du Pass, en tête de ce que l'on reçoit : jamais barrés, même pendant la bêta.
+  const passFeatures = [creditsIncludedLabel(passXaf, locale), ...list<string>('landing.pricing.pass.features')];
   const guarantees = list<{ title: string; text: string }>('landing.pricing.guarantees');
-  const title = t('landing.pricing.title', { amount: credits(passXaf) });
+  const title = t('landing.pricing.title', { amount: money(passXaf) });
 
   return (
     <section id="pricing" className="px-6 py-28">
@@ -130,7 +132,7 @@ export function AppGenPricing({ onGetStarted }: AppGenPricingProps) {
             <h3 className="text-xl font-semibold">{t('landing.pricing.pass.name')}</h3>
             <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
               <span className="text-[clamp(3rem,7vw,4.5rem)] font-bold leading-none tabular-nums text-text-primary">
-                <PromoPrice promotions={promotions} item="icode.project_pass" xaf={passXaf} withMoney layout="stack" />
+                <PromoPrice promotions={promotions} item="icode.project_pass" xaf={passXaf} withMoney layout="stack" showCredits={false} />
               </span>
               <span className="text-base text-text-tertiary">{t('landing.pricing.pass.once')}</span>
             </p>

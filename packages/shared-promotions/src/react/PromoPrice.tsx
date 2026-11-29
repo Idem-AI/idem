@@ -17,53 +17,50 @@ export interface PromoPriceProps {
   className?: string;
   /** Afficher la devise au lieu des crédits (achat de crédits seulement). */
   money?: boolean;
-  /** Pages publiques : la valeur en devise barrée, puis les crédits à payer (`stack` : la valeur au-dessus). */
+  /** Pages publiques : le prix en devise d'abord ; `inline` le fait suivre des crédits, `stack` (carte) les laisse à la liste. */
   withMoney?: boolean;
   layout?: 'inline' | 'stack';
+  showCredits?: boolean;
 }
 
+const srOnly = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } as const;
 const tertiary = 'var(--color-text-tertiary, currentColor)';
 
-/** La valeur en devise barrée, puis les crédits à payer — même rendu que `<idem-promo-price [withMoney]>`. */
-function MoneyCredits({ xaf, finalXaf, free, layout, badge, className }: { xaf: number; finalXaf: number; free: boolean; layout: 'inline' | 'stack'; badge?: string; className?: string }) {
+/** Pages publiques : le prix en devise d'abord, seul barré par une promotion — même rendu que `<idem-promo-price [withMoney]>`. */
+function MoneyCredits({ xaf, finalXaf, free, discounted, layout, showCredits, badge, className }: { xaf: number; finalXaf: number; free: boolean; discounted: boolean; layout: 'inline' | 'stack'; showCredits: boolean; badge?: string; className?: string }) {
   const labels = moneyCreditsLabels();
-  const was = finalXaf < xaf && creditsOf(finalXaf) < creditsOf(xaf) ? formatCredits(creditsOf(xaf)) : null;
-  const stack = layout === 'stack';
   return (
-    <span className={className} style={{ display: 'inline-flex', flexDirection: stack ? 'column' : 'row', alignItems: stack ? 'inherit' : 'baseline', flexWrap: 'wrap', gap: stack ? '0.1em' : '0.45em' }}>
-      <del style={{ fontSize: stack ? '0.42em' : '0.58em', fontWeight: 500, color: tertiary }}>
+    <span className={className} style={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.45em' }}>
+      {discounted ? (
+        <del style={{ fontSize: '0.62em', fontWeight: 500, color: tertiary }}>
+          <span style={srOnly}>{srLabels().normal} </span>
+          {moneyLabel(xaf)}
+        </del>
+      ) : null}
+      <span style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
         <span style={srOnly}>{labels.money} </span>
-        {moneyLabel(xaf)}
-      </del>
-      <span style={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.45em' }}>
-        {was ? (
-          <del style={{ fontSize: '0.62em', fontWeight: 500, color: tertiary }}>
-            <span style={srOnly}>{srLabels().normal} </span>
-            {was}
-          </del>
-        ) : null}
-        <span style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-          <span style={srOnly}>{labels.credits} </span>
-          {free ? freeLabel() : formatCredits(creditsOf(finalXaf))}
-        </span>
-        {badge ? (
-          <span style={{ fontSize: '0.5em', fontWeight: 600, padding: '0.15em 0.55em', borderRadius: 999, alignSelf: 'center', background: 'color-mix(in srgb, currentColor 10%, transparent)' }}>{badge}</span>
-        ) : null}
+        {discounted && free ? freeLabel() : moneyLabel(discounted ? finalXaf : xaf)}
       </span>
+      {badge ? (
+        <span style={{ fontSize: '0.5em', fontWeight: 600, padding: '0.15em 0.55em', borderRadius: 999, alignSelf: 'center', background: 'color-mix(in srgb, currentColor 10%, transparent)' }}>{badge}</span>
+      ) : null}
+      {layout === 'inline' && showCredits ? (
+        <span style={{ fontSize: '0.8em', fontWeight: 400, color: tertiary, whiteSpace: 'nowrap' }}>
+          <span style={srOnly}>{labels.credits} </span>· {formatCredits(creditsOf(xaf))}
+        </span>
+      ) : null}
     </span>
   );
 }
 
-const srOnly = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } as const;
-
 /** Un prix, barré quand une promotion le réduit — même rendu que `<idem-promo-price>`. */
-export function PromoPrice({ promotions, item, xaf, amount = null, currency = 'XAF', decimals = 0, unit = null, showBadge = true, className, money = false, withMoney = false, layout = 'inline' }: PromoPriceProps) {
+export function PromoPrice({ promotions, item, xaf, amount = null, currency = 'XAF', decimals = 0, unit = null, showBadge = true, className, money = false, withMoney = false, layout = 'inline', showCredits = true }: PromoPriceProps) {
   const price = priceWithPromotions(promotions, item, xaf);
   if (withMoney) {
     const promo = price.applied[0] ? promotions.find((entry) => entry.id === price.applied[0].id) : undefined;
     const discounted = price.discountXaf > 0 && promo?.display?.strikethrough !== false;
     return (
-      <MoneyCredits xaf={xaf} finalXaf={discounted ? price.finalXaf : xaf} free={discounted && price.free} layout={layout} className={className} badge={showBadge && discounted && promo ? promotionTexts(promo, pageLang()).badge : undefined} />
+      <MoneyCredits xaf={xaf} finalXaf={discounted ? price.finalXaf : xaf} free={price.free} discounted={discounted} layout={layout} showCredits={showCredits} className={className} badge={showBadge && discounted && promo ? promotionTexts(promo, pageLang()).badge : undefined} />
     );
   }
   // Par défaut en CRÉDITS : la devise est réservée à l'achat de crédits (`money`).

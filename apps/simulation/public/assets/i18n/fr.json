@@ -814,7 +814,7 @@
     "hero": {
       "title": "Testez votre projet",
       "titleAccent": "avant d'y mettre un franc.",
-      "lead": "La première analyse est gratuite. La simulation met votre projet à l'épreuve de nombreuses situations réelles, dès 24 crédits avec un projet IDEM, payés en mobile money.",
+      "lead": "La première analyse est gratuite. La simulation met votre projet à l'épreuve de nombreuses situations réelles, dès 600 F avec un projet IDEM, payés par mobile money.",
       "cta": "Tester mon projet",
       "secondary": "Voir les prix"
     },
@@ -822,7 +822,7 @@
       "title": "pour la première analyse",
       "text": "Téléversez votre business plan ou partez d'un projet IDEM : vous voyez tout de suite ce qui tient et ce qui fragilise votre projet.",
       "cta": "Commencer gratuitement",
-      "zero": "0 crédit"
+      "zero": "0 F"
     },
     "offers": {
       "title": "Ce que vous payez, quand vous voulez aller plus loin",

@@ -2,7 +2,7 @@
   "locale": "en",
   "translations": {
     "pricing-page.hero.title": "Pay only for {$START_TAG_SPAN}what you keep{$CLOSE_TAG_SPAN}.",
-    "pricing-page.hero.description": "Create your business plan, logo, website and more for free. When you like the result, keep the final version from 8 credits, topped up by mobile money.",
+    "pricing-page.hero.description": "Create your business plan, logo, website and more for free. When you like the result, keep the final version from 200 F, paid by mobile money.",
     "pricing-page.hero.cta": "Start for free",
     "pricing-page.hero.secondary": "See the offers",
     "pricing-page.hero.note": "No bank card. 7 days of IDEM Growth offered at signup.",

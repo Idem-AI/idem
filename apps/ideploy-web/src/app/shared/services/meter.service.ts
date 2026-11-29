@@ -35,8 +35,6 @@ export interface MetersView {
   walletXaf: number;
   /** Jours que le portefeuille couvre au rythme actuel (`null` : rien ne se paie). */
   daysCovered: number | null;
-  /** Numéro vérifié : condition de l'hébergement gratuit Graine (un compte par numéro). */
-  phoneVerified?: boolean;
 }
 
 export interface MeterCatalog {

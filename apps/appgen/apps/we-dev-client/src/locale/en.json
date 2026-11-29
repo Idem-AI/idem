@@ -1415,14 +1415,14 @@
         "launch": {
           "name": "Launch Pack",
           "note": "The Project Pass, the Business Kit and 3 months of website online",
-          "frame": "Instead of {{worth}}: {{saving}} credits saved"
+          "frame": "Instead of {{worth}}: you save {{saving}}"
         }
       },
       "wallet": "Everything is paid in credits from your IDEM wallet, topped up with mobile money from 100 F. The same credits pay for iCode, hosting and your documents.",
       "free": {
         "title": "To generate your app and watch it run",
         "body": "First generation and unlimited preview in the browser, with no bank card and no time limit.",
-        "price": "0 credits"
+        "price": "0 F"
       },
       "guaranteesTitle": "What protects you",
       "guarantees": [

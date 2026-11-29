@@ -38,7 +38,7 @@ import { LanguageService } from '../../core/language.service';
           <span class="block"><span class="i-underline">{{ 'home.hero.title2' | translate }}</span></span>
         </h1>
         <p class="mt-8 max-w-md text-lg leading-relaxed text-[var(--color-text-secondary)] sm:text-xl">{{ 'home.hero.lead' | translate }}</p>
-        <idm-domain-search #search class="mt-10" [initial]="initialQuery" [catalog]="catalog() ?? []" (queryChange)="typed.set($event)" (chosen)="choose($event)" />
+        <idm-domain-search #search class="mt-10" [publicPrices]="true" [initial]="initialQuery" [catalog]="catalog() ?? []" (queryChange)="typed.set($event)" (chosen)="choose($event)" />
         <!-- Payé en mobile money : dit dès le premier écran. -->
         <idem-pay-strip class="mt-8" [lang]="language.current()" />
       </div>

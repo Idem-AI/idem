@@ -5,7 +5,7 @@ import { OfferIllustrationComponent } from '../../shared/components/offer-illust
 import { PaySectionComponent, PayStripComponent, PromoTextComponent, PromotionsStore } from '@idem/shared-promotions/angular';
 import { PageArtComponent } from '../../shared/components/page-art/page-art';
 import { LivePhrase, livePhrase, livePhraseValue } from '../../shared/live-phrases';
-import { formatPriceCredits, offerPriceXaf } from '@idem/shared-promotions';
+import { moneyLabel, offerPriceXaf } from '@idem/shared-promotions';
 
 interface PriceRow {
   label: string;
@@ -84,9 +84,9 @@ export class PricingPage {
     { id: 'sim', label: $localize`:@@pricing-page.detail.sim:Simulation`, note: $localize`:@@pricing-page.detail.simNote:A free first analysis, then a full test of your business before you launch.`, rows: [{ label: $localize`:@@pricing-page.row.spre:First analysis`, price: $localize`:@@pricing-page.free:Free` }, { label: $localize`:@@pricing-page.row.srun:Full simulation`, price: '600 F', item: 'isimulate.run', xaf: 600 }, { label: $localize`:@@pricing-page.row.sreport:Report for your bank`, price: '800 F', item: 'isimulate.report', xaf: 800 }], href: this.urls['simulation'], what: $localize`:@@pricing-page.svc.sim.what:Test your business against real scenarios before you spend a franc.`, cta: $localize`:@@pricing-page.svc.sim.cta:Test my project`, art: { kind: 'page', name: 'awale' } },
   ];
   private readonly store = inject(PromotionsStore);
-  /** Un prix en crédits (1 crédit = 25 F en zone CFA). */
+  /** Pages publiques : le prix en devise d'abord. */
   private amount(value: number): string {
-    return formatPriceCredits(value);
+    return moneyLabel(value);
   }
 
   /** Les plus petits montants réels, lus sur l'API : la version finale la moins chère, une modification. */

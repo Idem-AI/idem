@@ -1061,13 +1061,13 @@
           "end": "."
         }
       ],
-      "lead": "Visuals and videos are free to create, marked “Made with iVision”. You only pay for the HD file without the mark, from 2 credits, topped up by mobile money.",
+      "lead": "Visuals and videos are free to create, marked “Made with iVision”. You only pay for the HD file without the mark, from 50 F, by mobile money.",
       "secondary": "See the prices"
     },
     "free": {
       "title": "to create, with no time limit",
       "text": "Visuals, videos, written edits: everything is created for free with your daily credits. The file carries a “Made with iVision” mark.",
-      "zero": "0 credits"
+      "zero": "0 F"
     },
     "offers": {
       "title": "What you pay, and only when you keep it",

@@ -180,7 +180,7 @@
       "subtitle": "Graine héberge gratuitement vos sites statiques, usage commercial compris. Vous payez le jour où il vous faut un nom de domaine, plus de trafic ou une application.",
       "cta": "Commencer gratuitement",
       "secondaryCta": "Comparer les forfaits",
-      "freePrice": "0 crédit",
+      "freePrice": "0 F",
       "freeLabel": "par mois, sans limite de durée",
       "free": {
         "apps": "5 sites statiques par compte",
@@ -189,7 +189,7 @@
         "database": "0,5 Go de trafic par site et par mois",
         "commercial": "Usage commercial autorisé"
       },
-      "paidNote": "Vitrine à 5 crédits par mois (125 F), ou 56 crédits par an.",
+      "paidNote": "Vitrine à 125 F par mois, ou 1 400 F par an.",
       "receipt": {
         "plan": "Graine · relevé du mois",
         "total": "Total du mois",
@@ -320,7 +320,8 @@
       "live": "En ligne"
     },
     "free": "Gratuit",
-    "yearlyApprox": "ou {{amount}} par an (1 mois offert)"
+    "yearlyApprox": "ou {{amount}} par an (1 mois offert)",
+    "creditsLine": "Soit {{amount}} par mois, payés en crédits"
   },
   "dashboard": {
     "searchProjects": "Rechercher des projets…",
@@ -2362,16 +2363,7 @@
       "balance": "Le solde ne couvrait plus l’abonnement.",
       "trial": "Les jours offerts sont terminés : choisissez un abonnement."
     },
-    "report": "Signaler ce site",
-    "phone": {
-      "title": "Hébergez 5 sites gratuitement",
-      "lead": "Vérifiez votre numéro : IDEM vous envoie un code par WhatsApp. Un numéro sert à un seul compte ; vérifier ne vous inscrit à aucun message.",
-      "number": "Votre numéro, avec l’indicatif du pays",
-      "send": "Recevoir le code",
-      "code": "Le code reçu sur WhatsApp",
-      "confirm": "Vérifier",
-      "change": "Changer de numéro"
-    }
+    "report": "Signaler ce site"
   },
   "cli": {
     "authorize": {

@@ -9,7 +9,6 @@ import { DomainPurchaseComponent } from '@idem/shared-idomain/angular';
 import { BalanceCreditsPipe, CreditsPipe, PromoBannerComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
 import { creditsOf, formatCredits, freeLabel } from '@idem/shared-promotions';
 import { IllustrationComponent } from '../../../shared/components/illustration/illustration';
-import { PhoneVerifyCardComponent } from './phone-verify-card';
 
 /**
  * L'hébergement : 5 sites statiques gratuits (Graine), puis un abonnement par application, au mois ou à l'année,
@@ -20,7 +19,7 @@ import { PhoneVerifyCardComponent } from './phone-verify-card';
  */
 @Component({
   selector: 'app-subscription-page',
-  imports: [TranslateModule, FormsModule, DatePipe, IdemLoaderComponent, IllustrationComponent, DomainPurchaseComponent, PromoPriceComponent, PromoBannerComponent, CreditsPipe, BalanceCreditsPipe, PhoneVerifyCardComponent],
+  imports: [TranslateModule, FormsModule, DatePipe, IdemLoaderComponent, IllustrationComponent, DomainPurchaseComponent, PromoPriceComponent, PromoBannerComponent, CreditsPipe, BalanceCreditsPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="mb-1 text-2xl font-bold">{{ 'meters.title' | translate }}</h1>
@@ -32,9 +31,6 @@ import { PhoneVerifyCardComponent } from './phone-verify-card';
 
     @if (view(); as v) {
       <idem-promo-banner class="mb-6 block" />
-      @if (v.phoneVerified === false && hasStaticSite()) {
-        <app-phone-verify-card (verified)="reload()" />
-      }
       <!-- 1. Le solde -->
       <section class="glass-card mb-6 flex flex-wrap items-center gap-6 p-5">
         <app-illustration name="cowries" [width]="96" />
@@ -226,9 +222,7 @@ export class SubscriptionPageComponent implements OnInit {
     return Math.min(100, Math.round((meter.trafficRatio ?? 0) * 100));
   }
 
-  protected readonly view = signal<{ meters: AppMeter[]; walletXaf: number; daysCovered: number | null; phoneVerified?: boolean } | null>(null);
-  /** Un site statique au moins : l'hébergement gratuit le concerne. */
-  protected readonly hasStaticSite = computed(() => (this.view()?.meters ?? []).some((m) => m.isStatic === true));
+  protected readonly view = signal<{ meters: AppMeter[]; walletXaf: number; daysCovered: number | null } | null>(null);
   protected readonly catalog = signal<MeterCatalog | null>(null);
   protected readonly orders = signal<UserDomain[]>([]);
   /** La fenêtre d'achat d'un nom (iDomain, sans quitter iDeploy). */

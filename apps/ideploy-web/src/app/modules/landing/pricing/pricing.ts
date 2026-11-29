@@ -6,7 +6,7 @@ import { LandingNavComponent } from '../shared/landing-nav';
 import { LandingFooterComponent } from '../shared/landing-footer';
 import { AuthService } from '../../../shared/services/auth.service';
 import { IllustrationComponent } from '../../../shared/components/illustration/illustration';
-import { creditsOf, formatCredits } from '@idem/shared-promotions';
+import { creditsOf, formatCredits, moneyLabel } from '@idem/shared-promotions';
 import { environment } from '../../../../environments/environment';
 
 type MeterTier = 'graine' | 'vitrine' | 'application' | 'application_plus';
@@ -315,7 +315,7 @@ interface Meter {
                   @if (monthXaf(meter) === 0) {
                     <span class="text-4xl font-black">{{ 'pricing.free' | translate }}</span>
                   } @else {
-                    <span class="text-4xl font-black tabular-nums"><idem-promo-price item="ideploy.meter" [xaf]="monthXaf(meter)" [showBadge]="false" [withMoney]="true" layout="stack" /></span>
+                    <span class="text-4xl font-black tabular-nums"><idem-promo-price item="ideploy.meter" [xaf]="monthXaf(meter)" [showBadge]="false" [withMoney]="true" layout="stack" [showCredits]="false" /></span>
                     <span class="text-sm text-text-secondary">{{ 'pricing.perMonth' | translate }}</span>
                   }
                 </p>
@@ -323,11 +323,18 @@ interface Meter {
                   @if (monthXaf(meter) === 0) {
                     {{ 'pricing.meters.' + meter.tier + '.monthly' | translate }}
                   } @else {
-                    {{ 'pricing.yearlyApprox' | translate: { amount: credits(yearXaf(meter)) } }}
+                    {{ 'pricing.yearlyApprox' | translate: { amount: money(yearXaf(meter)) } }}
                   }
                 </p>
                 <p class="mt-4 text-sm leading-relaxed text-text-secondary">{{ 'pricing.meters.' + meter.tier + '.tagline' | translate }}</p>
                 <ul class="mb-7 mt-5 flex grow flex-col gap-2.5">
+                  @if (monthXaf(meter) > 0) {
+                    <!-- Les crédits de l'offre, dans la liste de ce que l'on reçoit : jamais barrés, même pendant la bêta. -->
+                    <li class="flex items-start gap-2.5 text-sm">
+                      <i class="pi pi-check mt-1 text-[10px] text-primary-500" aria-hidden="true"></i>
+                      <span>{{ 'pricing.creditsLine' | translate: { amount: credits(monthXaf(meter)) } }}</span>
+                    </li>
+                  }
                   @for (n of features; track n) {
                     <li class="flex items-start gap-2.5 text-sm">
                       <i class="pi pi-check mt-1 text-[10px] text-primary-500" aria-hidden="true"></i>
@@ -510,6 +517,11 @@ export class PricingComponent implements OnInit {
     return value.toLocaleString('fr-FR');
   }
 
+  /** Pages publiques : le prix en devise d'abord. */
+  protected money(units: number): string {
+    return moneyLabel(units, null, this.translate.currentLang);
+  }
+
   /** Options à la journée, sur n'importe quel compteur payant (prix de secours ; l'API fait foi). */
   private readonly options = [
     { key: 'backups', code: 'backups', xaf: 450 },
@@ -534,10 +546,10 @@ export class PricingComponent implements OnInit {
    * n'existe pas) : notre colonne est calculée sur nos prix réels, au mois.
    */
   protected readonly comparison = computed(() => {
-    // Une page de prix publique compare à des prix de marché : notre colonne donne les crédits ET leur valeur en F.
+    // Une page de prix publique compare à des prix de marché : le prix en F d'abord, ses crédits à côté.
     const vitrine = this.promotions.offerPrice('meter:vitrine', 125);
     const application = this.promotions.offerPrice('meter:application', 625);
-    const withMoney = (units: number) => `${this.credits(units)} (${this.amount(units)} F)`;
+    const withMoney = (units: number) => `${this.amount(units)} F (${this.credits(units)})`;
     return [
       { resource: 'pricing.compare.showcase', unit: 'pricing.perMonth', values: [this.translate.instant('pricing.free') + ' · ' + withMoney(vitrine), '11 500 F', '2 900 F'] },
       { resource: 'pricing.compare.app', unit: 'pricing.perMonth', values: [withMoney(application), '11 500 F', '~2 900 F'] },

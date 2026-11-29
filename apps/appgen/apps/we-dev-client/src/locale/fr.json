@@ -1415,14 +1415,14 @@
         "launch": {
           "name": "Pack Lancement",
           "note": "Le Pass Projet, le Kit Entreprise et 3 mois de site en ligne",
-          "frame": "Au lieu de {{worth}} : {{saving}} crédits économisés"
+          "frame": "Au lieu de {{worth}} : vous économisez {{saving}}"
         }
       },
       "wallet": "Tout se paie en crédits depuis votre portefeuille IDEM, rechargé en mobile money dès 100 F. Les mêmes crédits servent à iCode, à l’hébergement et à vos documents.",
       "free": {
         "title": "Pour générer votre application et la voir tourner",
         "body": "Première génération et aperçu illimité dans le navigateur, sans carte bancaire et sans limite de durée.",
-        "price": "0 crédit"
+        "price": "0 F"
       },
       "guaranteesTitle": "Ce qui vous protège",
       "guarantees": [

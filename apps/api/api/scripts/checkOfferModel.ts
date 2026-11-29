@@ -169,6 +169,23 @@ async function main(): Promise<void> {
     check('rien n’a été débité', (await walletService.balance(u)) === 100);
   }
 
+  section('10. Bonus à 12 mois, par lots (D23)');
+  {
+    const u = user();
+    const top = await walletService.topUp(u, 10000); // +1 000 F de bonus, valable 12 mois
+    check('10 000 F rechargés, 1 000 F de bonus', top.balanceXaf === 11000 && top.bonusXaf === 1000, top);
+    await walletService.spend(u, { priceXaf: 500, label: 'Contrôle', action: 'motion_video' });
+    const later = new Date(Date.now() + 13 * 30 * 86_400_000);
+    const v = user();
+    await walletService.topUp(v, 10000);
+    await walletService.spend(v, { priceXaf: 1000, label: 'Contrôle', action: 'motion_video' });
+    await creditLedgerService.expireWalletLots(later);
+    const ub = await walletService.balance(u);
+    check('la dépense a pris le bonus d’abord : seuls ses 500 F restants expirent, l’achat reste entier (10 000 F)', ub === 10000, ub);
+    const vb = await walletService.balance(v);
+    check('bonus entièrement dépensé : rien n’expire (10 000 F)', vb === 10000, vb);
+  }
+
   await mongoose.connection.dropDatabase();
   await mongoDBConnection.disconnect();
   console.log(failures ? `\n✗ ${failures} vérification(s) en échec.` : '\n✓ Modèle au portefeuille : recharges, Kit, forfaits, iCode et codes conformes.');

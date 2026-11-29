@@ -5,6 +5,7 @@ import { isActiveBuilder } from '../builders/builder-status';
 import { builderTopupBonusXaf } from '../../../../../packages/shared-models/src/builders/program';
 import { promotionService } from './promotion.service';
 import { programService } from './program.service';
+import { bonusExpiry } from './credit-lots.service';
 
 /**
  * Le portefeuille en francs : un solde, pour tous les services.
@@ -130,6 +131,8 @@ export class WalletService {
     if (tierBonusXaf > 0) {
       balanceXaf = await creditLedgerService.grant(userId, WALLET_ACCOUNT, tierBonusXaf, 'bonus', {
         ...context,
+        // Bonus et promotions : 12 mois (D23) ; les crédits achetés n'expirent jamais.
+        expiresAt: bonusExpiry(),
         note: `Bonus de recharge (+${tierBonusXaf} F)`,
       });
     }
@@ -138,6 +141,8 @@ export class WalletService {
     if (promo.bonusXaf > 0) {
       balanceXaf = await creditLedgerService.grant(userId, WALLET_ACCOUNT, promo.bonusXaf, 'bonus', {
         ...context,
+        // Bonus et promotions : 12 mois (D23) ; les crédits achetés n'expirent jamais.
+        expiresAt: bonusExpiry(),
         note: `Bonus ${promo.promotion?.name ?? 'promotion'} (+${promo.bonusXaf} F)`,
       });
     }
@@ -147,6 +152,8 @@ export class WalletService {
     if (builderBonusXaf > 0) {
       balanceXaf = await creditLedgerService.grant(userId, WALLET_ACCOUNT, builderBonusXaf, 'bonus', {
         ...context,
+        // Bonus et promotions : 12 mois (D23) ; les crédits achetés n'expirent jamais.
+        expiresAt: bonusExpiry(),
         note: `Bonus Idem Builders (+${builderBonusXaf} F)`,
       });
     }

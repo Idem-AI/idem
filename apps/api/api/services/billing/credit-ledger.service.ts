@@ -4,6 +4,7 @@ import { BILLING_ENGINES, BillingEngine, CreditEntryReason } from '../../models/
 import type { LedgerAccount } from '../../models/offer.model';
 import { CreditLedgerEntry } from '../../schemas/billing.schema';
 import { CreditBalance } from '../../schemas/payment.schema';
+import { addLot, consumeLots, dueLots, lotOrigin } from './credit-lots.service';
 
 /**
  * Compteurs de crédits : le solde d'abord, l'historique ensuite.
@@ -144,6 +145,8 @@ export class CreditLedgerService {
     const balanceAfter = updated?.balance ?? amount;
 
     await this.appendEntry(userId, engine, amount, balanceAfter, reason, context);
+    // Le portefeuille garde chaque entrée comme un lot daté (D23) : son échéance vient de `expiresAt`.
+    if (engine === 'wallet') await addLot(userId, amount, lotOrigin(reason), context.expiresAt);
 
     logger.info('billing.credits_granted', {
       event: 'billing.credits_granted',
@@ -205,6 +208,7 @@ export class CreditLedgerService {
       'consumption',
       context
     );
+    if (engine === 'wallet') await consumeLots(userId, cost);
 
     creditsDebitedTotal.inc(
       { engine, action: context.action ?? 'unknown', service: 'idem-api' },
@@ -245,6 +249,8 @@ export class CreditLedgerService {
     ).lean();
 
     const balanceAfter = updated?.balance ?? amount;
+    // Une restitution revient comme un lot sans échéance : rendre un bonus expirable serait à l'avantage d'IDEM.
+    if (engine === 'wallet') await addLot(userId, amount, 'refund');
 
     await this.appendEntry(userId, engine, amount, balanceAfter, 'refund', {
       ...context,
@@ -399,8 +405,12 @@ export class CreditLedgerService {
     now = new Date(),
     limit = 500
   ): Promise<{ accounts: number; credits: number }> {
+    // Le portefeuille expire par lots (`expireWalletLots`) : seul ce qui reste d'un bonus expire.
+    await this.expireWalletLots(now).catch((error: any) => logger.error(`billing.lot_expiry_failed: ${error.message}`, { event: 'billing.lot_expiry_failed' }));
+
     const due = await CreditLedgerEntry.find({
       delta: { $gt: 0 },
+      engine: { $ne: 'wallet' },
       expiresAt: { $lte: now },
       expiredAt: { $exists: false },
     })
@@ -502,6 +512,29 @@ export class CreditLedgerService {
       { $group: { _id: null, total: { $sum: '$delta' } } },
     ]);
     return Math.max(0, -(row?.total ?? 0));
+  }
+
+  /**
+   * Retire du portefeuille ce qui reste des lots arrivés à échéance (bonus, promotions : 12 mois). Jamais plus que le
+   * solde, jamais un crédit acheté.
+   */
+  async expireWalletLots(now = new Date()): Promise<number> {
+    let expired = 0;
+    for (const lot of await dueLots(now)) {
+      const balance = await this.getBalance(lot.userId, 'wallet');
+      const amount = Math.min(balance, lot.remaining);
+      if (amount > 0) {
+        const updated = await CreditBalance.findOneAndUpdate({ userId: lot.userId, engine: 'wallet', balance: { $gte: amount } }, { $inc: { balance: -amount } }, { new: true }).lean();
+        if (!updated) continue;
+        await this.appendEntry(lot.userId, 'wallet', -amount, updated.balance, 'rollover_expiry', { note: `Bonus du ${lot.createdAt?.toISOString().slice(0, 10)} arrivé à échéance (12 mois)` });
+        expired += amount;
+      }
+      lot.remaining = 0;
+      lot.expiredAt = now;
+      await lot.save();
+    }
+    if (expired) logger.info('billing.wallet_lots_expired', { event: 'billing.wallet_lots_expired', expired });
+    return expired;
   }
 
   /** Ce qui a été payé sous un plafond, par le portefeuille et les crédits de programme. */

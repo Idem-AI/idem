@@ -7,7 +7,7 @@
   <div class="free-strip">
     <app-offer-illustration kind="sprout" class="free-art" />
     <div class="free-copy">
-      <p class="free-title"><span class="free-zero" i18n="@@offer-picker.free.zero">0 credits</span>{{ ' ' }}<span i18n="@@offer-picker.free.title">to start, with no time limit</span></p>
+      <p class="free-title"><span class="free-zero">0&#8239;F</span>{{ ' ' }}<span i18n="@@offer-picker.free.title">to start, with no time limit</span></p>
       <p class="free-text">{{ freeText() }}</p>
     </div>
     <a class="outer-button free-cta" [href]="startUrl" i18n="@@offer-picker.free.cta">Start for free</a>
@@ -40,7 +40,7 @@
             <p class="offer-cadence">{{ perMonth(offer.priceXaf) }}, {{ offer.cadence }}</p>
           } @else {
             <p class="offer-amount-line">
-              <span class="offer-amount"><idem-promo-price [item]="offer.item" [xaf]="offer.priceXaf" [withMoney]="true" layout="stack" /></span>
+              <span class="offer-amount"><idem-promo-price [item]="offer.item" [xaf]="offer.priceXaf" [withMoney]="true" layout="stack" [showCredits]="false" /></span>
             </p>
             <p class="offer-cadence">{{ offer.cadence }}</p>
           }
@@ -50,6 +50,7 @@
         </div>
 
         <ul class="offer-list">
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ creditsIncluded(offer.priceXaf) }}</li>
           @for (line of offer.bullets; track line) {
             <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ line }}</li>
           }
@@ -63,7 +64,7 @@
   </div>
 
   <!-- Les prix barrés sont la valeur en francs ; on paie en crédits. -->
-  <p class="picker-rate" i18n="@@offer-picker.rate">Prices struck through show the value in francs. You pay in credits, topped up by mobile money: 1 credit = 25 F.</p>
+  <p class="picker-rate" i18n="@@offer-picker.rate">Each offer includes credits, topped up by mobile money: 1 credit = 25 F.</p>
 
   @if (summary()) {
     <a class="picker-all" routerLink="/pricing" i18n="@@offer-picker.all">See every price, service by service</a>

@@ -46,11 +46,16 @@
             @if (offer.anchor) {
               <p class="offer-anchor"><del>{{ 'pricePage.offers.anchor' | translate: { amount: amount(offer.publicXaf) } }}</del></p>
             }
-            <p class="offer-amount"><idem-promo-price [item]="offer.item" [xaf]="offer.xaf" [withMoney]="true" layout="stack" /></p>
+            <p class="offer-amount"><idem-promo-price [item]="offer.item" [xaf]="offer.xaf" [withMoney]="true" layout="stack" [showCredits]="false" /></p>
             <p class="offer-cadence">{{ 'pricePage.offers.' + offer.key + '.cadence' | translate }}</p>
           </div>
 
           <ul class="offer-list">
+            <!-- Les crédits de l'offre, dans la liste de ce que l'on reçoit : jamais barrés, même pendant la bêta. -->
+            <li>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>{{ included(offer.xaf) }}</span>
+                </li>
             @for (line of ('pricePage.offers.' + offer.key + '.bullets' | translate); track $index) {
               <li>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>

@@ -29,26 +29,24 @@ import { PromotionsStore } from './promotions.store';
     .badge { font-size: 0.5em; font-weight: 600; letter-spacing: 0.02em; padding: 0.15em 0.55em; border-radius: 999px;
       color: var(--color-primary-600, currentColor); background: color-mix(in srgb, var(--color-primary-500, currentColor) 12%, transparent); align-self: center; }
     .mc { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0.45em; }
-    .mc-stack { display: inline-flex; flex-direction: column; align-items: inherit; gap: 0.1em; }
-    .mc-money { font-size: 0.58em; font-weight: 500; color: var(--color-text-tertiary, currentColor); text-decoration-thickness: 0.08em; }
-    .mc-stack .mc-money { font-size: 0.42em; letter-spacing: 0.01em; }
-    .mc-was { font-size: 0.62em; font-weight: 500; color: var(--color-text-tertiary, currentColor); }
-    .mc-credits { font-weight: 700; color: inherit; white-space: nowrap; }
+    .mc-was { font-size: 0.62em; font-weight: 500; color: var(--color-text-tertiary, currentColor); text-decoration-thickness: 0.08em; }
+    .mc-price { font-weight: 700; color: inherit; white-space: nowrap; }
+    .mc-hint { font-size: 0.8em; font-weight: 400; color: var(--color-text-tertiary, currentColor); white-space: nowrap; }
   `,
   template: `
     @if (withMoney()) {
-      <!-- Pages publiques : la valeur en devise, barrée, puis les crédits à payer. -->
-      <span [class]="layout() === 'stack' ? 'mc-stack' : 'mc'">
-        <del class="mc-money"><span class="vh">{{ mcLabels().money }} </span>{{ moneyView().money }}</del>
-        <span class="mc">
-          @if (moneyView().creditsBefore; as was) {
-            <del class="mc-was"><span class="vh">{{ labels().normal }} </span>{{ was }}</del>
-          }
-          <span class="mc-credits"><span class="vh">{{ mcLabels().credits }} </span>{{ moneyView().credits }}</span>
-          @if (showBadge() && view().badge && view().discounted) {
-            <span class="badge">{{ view().badge }}</span>
-          }
-        </span>
+      <!-- Pages publiques : le prix en devise d'abord ; une promotion ne barre que lui, jamais les crédits. -->
+      <span class="mc">
+        @if (moneyView().moneyBefore; as was) {
+          <del class="mc-was"><span class="vh">{{ labels().normal }} </span>{{ was }}</del>
+        }
+        <span class="mc-price"><span class="vh">{{ mcLabels().money }} </span>{{ moneyView().money }}</span>
+        @if (showBadge() && view().badge && view().discounted) {
+          <span class="badge">{{ view().badge }}</span>
+        }
+        @if (layout() === 'inline' && showCredits()) {
+          <span class="mc-hint"><span class="vh">{{ mcLabels().credits }} </span>· {{ moneyView().credits }}</span>
+        }
       </span>
     } @else if (view().discounted) {
       <del><span class="vh">{{ labels().normal }} </span>{{ view().original }}</del>
@@ -85,22 +83,27 @@ export class PromoPriceComponent {
    */
   readonly source = input<string | null>(null);
   /**
-   * Pages publiques : la valeur en devise barrée, puis le nombre de crédits à payer (`layout` : `inline` sur une
-   * ligne, `stack` pour une carte d'offre, la valeur au-dessus).
+   * Pages publiques : le prix en devise d'abord, seul barré par une promotion. `inline` (ligne de tarif) le fait
+   * suivre des crédits en discret ; `stack` (carte d'offre) les laisse à la liste « N crédits inclus ».
    */
   readonly withMoney = input(false);
   readonly layout = input<'inline' | 'stack'>('inline');
+  readonly showCredits = input(true);
   protected readonly mcLabels = computed(() => moneyCreditsLabels());
 
   protected readonly moneyView = computed(() => {
     const xaf = this.store.offerPrice(this.source(), this.xaf());
     const price = this.store.price(this.item(), xaf);
     const local = this.amount() !== null ? { amount: this.amount()!, currency: this.currency(), decimals: this.decimals() } : null;
-    const final = price.discountXaf > 0 ? price.finalXaf : xaf;
+    const promotion = price.applied[0] ? this.store.promotions().find((entry) => entry.id === price.applied[0].id) : undefined;
+    const discounted = price.discountXaf > 0 && promotion?.display?.strikethrough !== false;
+    const ratio = xaf > 0 ? price.finalXaf / xaf : 1;
+    const finalLocal = local ? { ...local, amount: local.amount * ratio } : null;
     return {
-      money: moneyLabel(xaf, local),
-      credits: price.free ? freeLabel() : formatCredits(creditsOf(final)),
-      creditsBefore: price.discountXaf > 0 && creditsOf(final) < creditsOf(xaf) ? formatCredits(creditsOf(xaf)) : null,
+      money: discounted && price.free ? freeLabel() : moneyLabel(discounted ? price.finalXaf : xaf, discounted ? finalLocal : local),
+      moneyBefore: discounted ? moneyLabel(xaf, local) : null,
+      // Les crédits de l'offre (prix normal) : jamais barrés.
+      credits: formatCredits(creditsOf(xaf)),
     };
   });
 

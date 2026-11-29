@@ -180,7 +180,7 @@
       "subtitle": "Graine hosts your static sites free of charge, commercial use included. You pay when you need your own domain, more traffic or an application.",
       "cta": "Start for free",
       "secondaryCta": "Compare plans",
-      "freePrice": "0 credits",
+      "freePrice": "0 F",
       "freeLabel": "a month, with no time limit",
       "free": {
         "apps": "5 static sites per account",
@@ -189,7 +189,7 @@
         "database": "0.5 GB of traffic per site per month",
         "commercial": "Commercial use allowed"
       },
-      "paidNote": "Vitrine at 5 credits a month (125 F), or 56 credits a year.",
+      "paidNote": "Vitrine at 125 F a month, or 1,400 F a year.",
       "receipt": {
         "plan": "Graine · monthly statement",
         "total": "Total this month",
@@ -320,7 +320,8 @@
       "live": "Online"
     },
     "free": "Free",
-    "yearlyApprox": "or {{amount}} a year (1 month free)"
+    "yearlyApprox": "or {{amount}} a year (1 month free)",
+    "creditsLine": "That is {{amount}} a month, paid in credits"
   },
   "dashboard": {
     "searchProjects": "Search Projects…",
@@ -2362,16 +2363,7 @@
       "balance": "The balance no longer covered the subscription.",
       "trial": "The free days are over: choose a subscription."
     },
-    "report": "Report this site",
-    "phone": {
-      "title": "Host 5 websites for free",
-      "lead": "Verify your number: IDEM sends you a code on WhatsApp. One number serves one account; verifying does not sign you up for any messages.",
-      "number": "Your number, with the country code",
-      "send": "Get the code",
-      "code": "The code received on WhatsApp",
-      "confirm": "Verify",
-      "change": "Change number"
-    }
+    "report": "Report this site"
   },
   "cli": {
     "authorize": {

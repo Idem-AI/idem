@@ -1,5 +1,4 @@
 import { Request, Response } from 'express';
-import { isPhoneVerified } from '../services/whatsapp/phone-verification';
 import logger from '../config/logger';
 import { CustomRequest } from '../interfaces/express.interface';
 import { paymentRequiredBody } from '../middleware/billing.middleware';
@@ -236,9 +235,7 @@ export class OfferController {
 
   listMeters = async (req: CustomRequest, res: Response): Promise<void> => {
     try {
-      const [list, phoneVerified] = await Promise.all([deployMeterService.list(req.user!.uid, req.user!.email), isPhoneVerified(req.user!.uid)]);
-      // `phoneVerified` : l'hébergement gratuit Graine demande un numéro vérifié (un compte par numéro).
-      res.json({ ...list, phoneVerified });
+      res.json(await deployMeterService.list(req.user!.uid, req.user!.email));
     } catch (error) {
       fail(res, error, 'Impossible de charger vos compteurs.');
     }

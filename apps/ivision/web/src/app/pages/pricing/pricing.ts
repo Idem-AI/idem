@@ -38,7 +38,7 @@ const CREATOR_VIDEOS = 6;
  *  - les garanties avant le paiement.
  * Les prix viennent de l'API IDEM (grille réglée dans le panel) ; la bêta les barre.
  */
-import { formatPriceCredits } from '@idem/shared-promotions';
+import { creditsIncludedLabel, moneyLabel } from '@idem/shared-promotions';
 @Component({
   selector: 'iv-pricing',
   imports: [
@@ -76,8 +76,17 @@ export class PricingPage {
   protected readonly faq = ['free', 'mark', 'pay', 'stop', 'failed'] as const;
   protected readonly guarantees = ['free', 'failed', 'stop'] as const;
 
-  /** Un prix en crédits (1 crédit = 25 F en zone CFA). */
+  /** Pages publiques : le prix en devise d'abord. */
   protected amount(value: number): string {
-    return formatPriceCredits(value, this.language.current() === 'en' ? 'en-US' : 'fr-FR');
+    return moneyLabel(value, null, this.language.current());
+  }
+
+  /** « 34 crédits inclus » : ce que l'on reçoit, jamais barré. */
+  protected included(value: number): string {
+    return creditsIncludedLabel(value, this.language.current());
+  }
+
+  protected priceOf(offer: { source: string; fallbackXaf: number }): number {
+    return this.store.offerPrice(offer.source, offer.fallbackXaf);
   }
 }

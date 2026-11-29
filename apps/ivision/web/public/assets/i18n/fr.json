@@ -1059,13 +1059,13 @@
           "end": "."
         }
       ],
-      "lead": "Visuels et vidéos se créent gratuitement, marqués « Fait avec iVision ». Vous ne payez que le fichier HD sans la marque, dès 2 crédits, rechargés en mobile money.",
+      "lead": "Visuels et vidéos se créent gratuitement, marqués « Fait avec iVision ». Vous ne payez que le fichier HD sans la marque, dès 50 F, par mobile money.",
       "secondary": "Voir les prix"
     },
     "free": {
       "title": "pour créer, sans limite de durée",
       "text": "Visuels, vidéos, retouches écrites : tout se crée gratuitement avec vos crédits du jour. Le fichier porte la mention « Fait avec iVision ».",
-      "zero": "0 crédit"
+      "zero": "0 F"
     },
     "offers": {
       "title": "Ce que vous payez, et seulement quand vous gardez",

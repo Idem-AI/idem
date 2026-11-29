@@ -80,8 +80,7 @@ export class WhatsappController {
       res.status(503).json({ error: 'whatsapp_unavailable', message: 'WhatsApp n’est pas encore activé sur IDEM.' });
       return;
     }
-    const purpose = req.body?.purpose === 'verify' ? 'verify' : 'publish';
-    const result = await whatsappLinkService.requestCode(userId, phone, projectId, { purpose });
+    const result = await whatsappLinkService.requestCode(userId, phone, projectId);
     if (!result.ok) {
       const messages: Record<typeof result.reason, string> = {
         invalid_phone: 'Ce numéro ne semble pas valide.',

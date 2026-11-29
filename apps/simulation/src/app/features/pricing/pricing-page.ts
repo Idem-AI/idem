@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatPriceCredits } from '@idem/shared-promotions';
+import { creditsIncludedLabel, moneyLabel } from '@idem/shared-promotions';
 import { PaySectionComponent, PayStripComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
 
 import { LanguageService } from '@core/i18n/language.service';
@@ -54,8 +54,13 @@ export class PricingPage {
   protected readonly guarantees = ['free', 'failed', 'stop'] as const;
   protected readonly faq = ['free', 'project', 'report', 'pay', 'beta'] as const;
 
-  /** Un prix en crédits (1 crédit = 25 unités du solde). */
+  /** Pages publiques : le prix en devise d'abord. */
   protected amount(value: number): string {
-    return formatPriceCredits(value, this.language.language() === 'en' ? 'en-US' : 'fr-FR');
+    return moneyLabel(value, null, this.language.language());
+  }
+
+  /** « 24 crédits inclus » : ce que l'on reçoit, jamais barré. */
+  protected included(value: number): string {
+    return creditsIncludedLabel(value, this.language.language());
   }
 }

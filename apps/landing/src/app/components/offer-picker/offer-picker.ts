@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { OfferIllustrationComponent, OfferIllustrationKind } from '../../shared/components/offer-illustration/offer-illustration';
 import { PromoBannerComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
-import { formatPriceCredits, offerPriceXaf } from '@idem/shared-promotions';
+import { creditsIncludedLabel, moneyLabel, offerPriceXaf } from '@idem/shared-promotions';
 import { livePhraseValue } from '../../shared/live-phrases';
 
 /** Une offre payante, telle qu'on la montre. */
@@ -155,9 +155,14 @@ export class OfferPickerComponent {
   /** La version finale la moins chère, pour la bande « gratuit ». */
   protected readonly minFinal = computed(() => livePhraseValue(this.store.offers(), 'minFinal') ?? 200);
 
-  /** Un prix en crédits (1 crédit = 25 F en zone CFA) : la devise n'apparaît qu'à l'achat de crédits. */
+  /** Pages publiques : le prix en devise d'abord (« 1 250 F »). */
   protected amount(value: number): string {
-    return formatPriceCredits(value);
+    return moneyLabel(value);
+  }
+
+  /** « 50 crédits inclus » : ce que l'on reçoit en souscrivant, jamais barré (même pendant la bêta). */
+  protected creditsIncluded(value: number): string {
+    return creditsIncludedLabel(value);
   }
 
   protected saving(value: number): string {

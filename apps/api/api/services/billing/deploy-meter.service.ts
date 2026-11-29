@@ -16,7 +16,6 @@ import {
 import { DeployMeter, DeployMeterDocument } from '../../schemas/offer.schema';
 import { User } from '../../schemas/user.schema';
 import { transactionalEmailService } from '../email/email.service';
-import { isPhoneVerified } from '../whatsapp/phone-verification';
 import { graineInactivityAlert, graineTrafficAlert, meterAnnualRenewalReminder, meterAsleep, meterLowBalance } from '../email/templates';
 import { listApplicationsForEmail } from '../ideploy-pg.service';
 import { creditLedgerService } from './credit-ledger.service';
@@ -88,11 +87,10 @@ export class DeployMeterService {
     const fresh = apps.filter((app) => !known.has(app.uuid));
     if (fresh.length) {
       let graines = meters.filter((m) => m.tier === 'graine' && m.status !== 'archived').length;
-      const verified = await isPhoneVerified(userId);
       for (const app of fresh) {
-        // Un site statique part en Graine (gratuit, 5 par compte VÉRIFIÉ par téléphone) ; sinon en Veille.
+        // Un site statique part en Graine (gratuit, 5 par compte IDEM ; les alertes partent par e-mail) ; sinon en Veille.
         const isStatic = isStaticBuildPack(app.build_pack);
-        const tier: MeterTier = isStatic && verified && graines < GRAINE.sitesPerAccount ? 'graine' : 'veille';
+        const tier: MeterTier = isStatic && graines < GRAINE.sitesPerAccount ? 'graine' : 'veille';
         if (tier === 'graine') graines += 1;
         await DeployMeter.updateOne(
           { appUuid: app.uuid },
@@ -183,9 +181,6 @@ export class DeployMeterService {
       if (!(input.tier in METERS)) return { ok: false, error: 'invalid_tier', message: 'Offre inconnue.' };
       if (input.tier === 'graine') {
         if (!meter.isStatic) return { ok: false, error: 'graine_static_only', message: 'L’hébergement gratuit est réservé aux sites statiques.' };
-        if (!(await isPhoneVerified(userId))) {
-          return { ok: false, error: 'graine_phone_required', message: 'L’hébergement gratuit demande un numéro de téléphone vérifié (un compte par numéro).' };
-        }
         const used = await DeployMeter.countDocuments({ userId, tier: 'graine', status: { $ne: 'archived' }, appUuid: { $ne: appUuid } });
         if (used >= GRAINE.sitesPerAccount) return { ok: false, error: 'graine_limit', message: `L’hébergement gratuit couvre ${GRAINE.sitesPerAccount} sites par compte.` };
         if ((meter.overLimitMonths ?? 0) >= GRAINE.overLimitMonthsBeforeVitrine) {

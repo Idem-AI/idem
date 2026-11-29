@@ -94,19 +94,20 @@ export function srLabels(locale?: string): { normal: string; promo: string } {
 }
 
 /**
- * Pages publiques (plan du 29/11/2026, demande du 29/11) : le prix en devise, barré, puis le nombre de crédits
- * à payer, mis en avant — le visiteur voit ce que vaut l'offre ET ce qu'il paiera. Sur la plateforme, seuls les
- * crédits restent affichés.
+ * Pages publiques (demandes du 29 et du 30/11/2026) : le PRIX EN DEVISE est mis en avant ; une promotion ne barre
+ * que lui (« ~~1 250 F~~ Gratuit »). Les crédits ne sont jamais barrés : sur une carte d'offre, ils vont dans la
+ * liste de ce que l'on reçoit (« 50 crédits inclus ») ; sur une ligne de tarif, ils suivent le prix, en discret.
+ * Sur la plateforme, seuls les crédits restent affichés.
  */
 export interface MoneyCreditsParts {
   /** Texte avant le montant (« Business plan · »). */
   before: string;
-  /** Le prix en devise, tel qu'il s'écrit (« 2 000 F »), barré à l'affichage. */
+  /** Le prix en devise à payer (« 2 000 F », ou « Gratuit » pendant une promotion qui l'offre). */
   money: string;
-  /** Les crédits à payer (« 80 crédits »). */
+  /** Le prix en devise avant promotion, barré ; `null` sans promotion. */
+  moneyBefore: string | null;
+  /** Les crédits correspondant à l'offre (prix normal), jamais barrés (« 80 crédits »). */
   credits: string;
-  /** Les crédits avant promotion, quand une promotion les réduit (barrés aussi). */
-  creditsBefore: string | null;
   /** Texte après le montant (« par mois »). */
   after: string;
 }
@@ -121,20 +122,28 @@ export function moneyLabel(units: number, local?: { amount: number; currency: st
   return `${formatAmount(units, 0, numberLocale)} F`;
 }
 
-export function moneyCreditsParts(text: string, units: number, finalUnits: number, locale?: string): MoneyCreditsParts {
+export function moneyCreditsParts(text: string, units: number, finalUnits: number, locale?: string, free = false): MoneyCreditsParts {
   const match = text.match(AMOUNT_WITH_UNIT);
   const at = match?.index ?? text.length;
+  const discounted = finalUnits < units;
   return {
     before: match ? text.slice(0, at) : '',
-    money: moneyLabel(units, null, locale),
-    credits: formatPriceCredits(finalUnits, locale),
-    creditsBefore: finalUnits < units && creditsOf(finalUnits) < creditsOf(units) ? formatPriceCredits(units, locale) : null,
+    money: free ? freeLabel(locale) : moneyLabel(finalUnits, null, locale),
+    moneyBefore: discounted ? moneyLabel(units, null, locale) : null,
+    credits: formatPriceCredits(units, locale),
     after: match ? text.slice(at + match[0].length) : ` ${text}`.trimEnd(),
   };
+}
+
+/** « 50 crédits inclus » : la ligne qu'une carte d'offre ajoute à la liste de ce que l'on reçoit. */
+export function creditsIncludedLabel(units: number, locale?: string): string {
+  const lang = (locale ?? (typeof document !== 'undefined' ? document.documentElement.lang : '') ?? 'fr').toLowerCase();
+  const credits = formatPriceCredits(units, locale);
+  return lang.startsWith('en') ? `${credits} included` : `${credits} inclus`;
 }
 
 /** Ce que lit un lecteur d'écran devant les deux prix d'une page publique. */
 export function moneyCreditsLabels(locale?: string): { money: string; credits: string } {
   const lang = (locale ?? (typeof document !== 'undefined' ? document.documentElement.lang : '') ?? 'fr').toLowerCase();
-  return lang.startsWith('en') ? { money: 'Value:', credits: 'You pay:' } : { money: 'Valeur :', credits: 'Vous payez :' };
+  return lang.startsWith('en') ? { money: 'Price:', credits: 'In credits:' } : { money: 'Prix :', credits: 'En crédits :' };
 }
