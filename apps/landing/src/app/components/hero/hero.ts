@@ -22,7 +22,7 @@ interface Chapter {
 }
 
 /** The film is cut on these seconds (see scratch/hero-film, the HyperFrames source). */
-const FILM_LENGTH = 33;
+const FILM_LENGTH = 79.5;
 
 /** Gestures that count as user activation for the autoplay policy. */
 const GESTURES = ['pointerdown', 'keydown', 'touchstart'] as const;
@@ -53,14 +53,18 @@ export class Hero implements AfterViewInit, OnDestroy {
   protected readonly dashboardUrl = environment.services.dashboard.url;
 
   protected readonly chapters: readonly Chapter[] = [
-    { id: 'brand', start: 0, icon: 'pi-palette', label: $localize`:@@hero.demo.brand:Brand guidelines` },
-    { id: 'plan', start: 4.6, icon: 'pi-chart-bar', label: $localize`:@@hero.demo.plan:Business plan` },
-    { id: 'motion', start: 9.6, icon: 'pi-video', label: $localize`:@@hero.demo.motion:Promo video` },
-    { id: 'visuals', start: 16.4, icon: 'pi-images', label: $localize`:@@hero.demo.visuals:Social visuals` },
-    { id: 'site', start: 20.9, icon: 'pi-desktop', label: $localize`:@@hero.demo.site:Website` },
-    { id: 'online', start: 24.4, icon: 'pi-globe', label: $localize`:@@hero.demo.online:Online in one click` },
+    { id: 'idea', start: 0, icon: 'pi-pencil', label: $localize`:@@hero.demo.idea:Your idea` },
+    { id: 'brand', start: 5, icon: 'pi-palette', label: $localize`:@@hero.demo.brand:Brand guidelines` },
+    { id: 'plan', start: 16, icon: 'pi-chart-bar', label: $localize`:@@hero.demo.plan:Business plan` },
+    { id: 'motion', start: 27, icon: 'pi-video', label: $localize`:@@hero.demo.motion:Promo video` },
+    { id: 'visuals', start: 36.5, icon: 'pi-images', label: $localize`:@@hero.demo.visuals:Social visuals` },
+    { id: 'whatsapp', start: 47, icon: 'pi-whatsapp', label: $localize`:@@hero.demo.whatsapp:Published from WhatsApp` },
+    { id: 'site', start: 54.5, icon: 'pi-desktop', label: $localize`:@@hero.demo.site:Website` },
+    { id: 'online', start: 61.9, icon: 'pi-globe', label: $localize`:@@hero.demo.online:Online in one click` },
   ];
 
+  /** The film's transition cards are written in the page's language: one file per locale. */
+  protected readonly filmFile = $localize`:@@hero.demo.filmFile:assets/videos/idem-demo`;
   protected readonly playLabel = $localize`:@@hero.demo.play:Play the demo`;
   protected readonly pauseLabel = $localize`:@@hero.demo.pause:Pause the demo`;
 
@@ -93,6 +97,11 @@ export class Hero implements AfterViewInit, OnDestroy {
     film.muted = true;
     film.playsInline = true;
     film.setAttribute('muted', '');
+    // The <source> addresses are bound (one film per language): when they land
+    // after the element chose its source, the browser does not fetch on its own.
+    if (film.readyState === HTMLMediaElement.HAVE_NOTHING && film.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+      film.load();
+    }
 
     this.zone.runOutsideAngular(() => {
       film.addEventListener('play', this.onPlay);
