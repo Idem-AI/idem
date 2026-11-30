@@ -137,17 +137,28 @@ jobs:
     steps:
       - name: Pull and restart on the production server
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
+        env:
+          # The job's own registry credentials, the same as the build job uses.
+          GHCR_LOGIN: ${{ secrets.GHCR_USER || github.actor }}
+          GHCR_PASS: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           # Workers get up to 10 minutes to finish their jobs before they are replaced.
           command_timeout: 20m
+          envs: GHCR_LOGIN,GHCR_PASS
           script: |
             set -e
             IMAGE="ghcr.io/idem-ai/${{ inputs.image }}:${{ needs.build.outputs.tag }}"
             SERVICES="${{ inputs.service }}"
             cd /root/application
+
+            # A private, temporary Docker config: another pipeline logging in or
+            # out on this server must not decide whether this one can pull.
+            export DOCKER_CONFIG="$(mktemp -d)"
+            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+            echo "$GHCR_PASS" | docker login ghcr.io -u "$GHCR_LOGIN" --password-stdin
             COMPOSE="docker compose -f docker-compose.prod.yml"
 
             for SERVICE in $SERVICES; do
