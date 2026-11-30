@@ -64,15 +64,15 @@
             playsinline
             loop
             preload="auto"
-            [poster]="film + '-poster.webp'"
+            [poster]="filmFile + '-poster.webp'"
             width="1280"
             height="720"
             i18n-aria-label="@@hero.demo.film"
             aria-label="IDEM at work on Turo: the idea typed in one sentence, brand guidelines, business plan, promo video, social visuals approved from WhatsApp, website, then the site put online at myapp.com"
           >
-            <!-- AV1 1280x720 24 i/s (1,2 Mo, 82,5 s, sans son, une version par langue) là où il se lit, H.264 854x480 (1,35 Mo) partout ailleurs. -->
-            <source [src]="film + '.av1.mp4'" type="video/mp4; codecs=av01.0.05M.08" />
-            <source [src]="film + '.mp4'" type="video/mp4" />
+            <!-- AV1 1280x720 24 i/s (79,5 s, sans son, une version par langue) là où il se lit, H.264 854x480 partout ailleurs. -->
+            <source [src]="filmFile + '.av1.mp4'" type="video/mp4; codecs=av01.0.05M.08" />
+            <source [src]="filmFile + '.mp4'" type="video/mp4" />
           </video>
 
           <button
