@@ -55,6 +55,12 @@ import { CODE_MODEL, OPENROUTER_DEFAULT_ROLES, OPENROUTER_MEDIA, findOpenRouterM
  */
 export const CREDIT_VALUE_XAF = { floor: 0.85, reference: 0.97 } as const;
 
+/**
+ * PLAFONDS DE RECHERCHE WEB par génération, en résultats facturés (levier 1 du plan du 29/11/2026). Sans eux, un
+ * business plan lançait 112 résultats en moyenne et jusqu'à 648, et le Kit à 40 crédits passait à perte au pire cas.
+ */
+export const WEB_RESULT_BUDGETS = { business_plan: 24, simulation: 12 } as const;
+
 /** Marge brute visée sur le coût TYPIQUE, à la valeur de référence (R2). */
 export const TARGET_TYPICAL_MARGIN = 0.75;
 
@@ -155,11 +161,10 @@ export const GENERATION_ENVELOPES: Record<string, GenerationEnvelope> = {
       { step: 'Réparation technique (cran +1)', model: 'ladder:code+1', calls: r(1, 6), input: r(16000, 18000), output: r(5000, 12000) },
       { step: 'Couverture (sur-titre et promesse)', model: 'cfg:coverBrief', calls: r(1, 1), input: r(3000, 3000), output: r(1200, 1500) },
     ],
-    media: [{ step: 'Résultats de recherche web', unit: 'web_result', count: r(112, 648) }],
+    media: [{ step: 'Résultats de recherche web', unit: 'web_result', count: r(WEB_RESULT_BUDGETS.business_plan, WEB_RESULT_BUDGETS.business_plan) }],
     note:
-      'La recherche web pèse la moitié du coût typique (jusqu’à 3 recherches de 12 résultats par section). ' +
-      'Leviers : 6 résultats par recherche, 2 recherches par section, réutilisation des recherches déjà payées (secteur × pays), ' +
-      'rédacteur sur un modèle ouvert (DeepSeek V4 Flash : sortie ~20× moins chère que Gemini 3.8 Flash).',
+      `Recherche web plafonnée à ${WEB_RESULT_BUDGETS.business_plan} résultats par plan (WEB_RESULT_BUDGETS) : une recherche ` +
+      'partagée du secteur et du pays (CITI rév. 4), puis les sections les plus utiles ; les autres relisent la recherche partagée.',
   },
   'business.business_plan_relayout': {
     label: 'Business plan — nouvelle mise en page',
@@ -218,7 +223,7 @@ export const GENERATION_ENVELOPES: Record<string, GenerationEnvelope> = {
       { step: 'Réparation technique (cran +1)', model: 'ladder:code+1', calls: r(1, 3), input: r(12000, 16000), output: r(5000, 10000) },
     ],
     media: [
-      { step: 'Mises en situation (Gemini Image)', unit: 'image_gemini', count: r(2, 2) },
+      { step: 'Mises en situation (FLUX.2)', unit: 'image', count: r(2, 2) },
       { step: 'Motifs et visuels (FLUX.2)', unit: 'image', count: r(2, 6) },
     ],
     note: 'Le logo tourne au cran Ultra quel que soit le cran choisi ; le cran ne joue que sur les pages de la charte.',
@@ -319,8 +324,8 @@ export const GENERATION_ENVELOPES: Record<string, GenerationEnvelope> = {
       { step: 'Rédaction du visuel', model: 'cfg:communication.imageBrief', calls: r(1, 1), input: r(5000, 7000), output: r(800, 1200) },
       { step: 'Écriture de la page (HTML)', model: 'ladder:code', calls: r(1, 1), input: r(8000, 10000), output: r(3000, 6000) },
     ],
-    media: [{ step: 'Image générée (Gemini Image)', unit: 'image_gemini', count: r(1, 1) }],
-    note: 'À 100 F, une image générée par un modèle coûteux mange le prix au plancher : rester sur FLUX.2 (20× moins cher).',
+    media: [{ step: 'Image générée (FLUX.2)', unit: 'image', count: r(1, 1) }],
+    note: 'Une image générée par un modèle coûteux mangerait le prix au plancher : FLUX.2 (20× moins cher que Gemini Image).',
   },
   'business.carousel': {
     label: 'Carrousel (jusqu’à 10 vues)',
@@ -634,7 +639,7 @@ export const GENERATION_ENVELOPES: Record<string, GenerationEnvelope> = {
       { step: 'Scénarios', model: 'cfg:simulation.scenarios', calls: r(2, 6), input: r(10000, 16000), output: r(4000, 8192) },
       { step: 'Analyse et recommandations', model: 'cfg:simulation.analysis', calls: r(2, 3), input: r(12000, 20000), output: r(3000, 8192) },
     ],
-    media: [{ step: 'Résultats de recherche web', unit: 'web_result', count: r(25, 60) }],
+    media: [{ step: 'Résultats de recherche web', unit: 'web_result', count: r(0, WEB_RESULT_BUDGETS.simulation) }],
     note: 'Facturée à l’acte depuis le portefeuille (1 500 à 9 500 F) : la marge se lit sur le prix de l’offre.',
   },
   'free.simulation_extra': {
@@ -840,9 +845,16 @@ export function generationBudget(key: string, level: CreativityLevel, chargedCre
   }
 
   const softUsd = (credits * CREDIT_VALUE_XAF.floor) / rate;
-  const hardUsd = Math.max((credits * CREDIT_VALUE_XAF.reference) / rate, maxUsd * 2);
+  // Une modification iCode coûte 10 F : son budget dur est son prix au plancher (~8 F), arrêtée et remboursée
+  // au-delà (plan du 29/11/2026). Les autres actions gardent la marge de « deux fois le coût plafond ».
+  const hardUsd = PRICE_BOUND_KEYS.has(key)
+    ? softUsd
+    : Math.max((credits * CREDIT_VALUE_XAF.reference) / rate, maxUsd * 2);
   return { key, level, softUsd, hardUsd };
 }
+
+/** Actions dont le budget dur est leur prix au plancher : petits prix, aucune marge pour une boucle. */
+const PRICE_BOUND_KEYS = new Set(['appgen.message']);
 
 /** Clé d'enveloppe d'une action facturée. */
 export function envelopeKey(engine: BillingEngine | 'free', action: string): string {

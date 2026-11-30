@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { CatalogEntry, Quote, SearchResult } from '../../core/models';
 import { XafPipe } from '../xaf.pipe';
+import { MoneyPipe } from '../money.pipe';
 
 /** Pause de frappe avant de vérifier (assez courte pour paraître instantané, assez longue pour ne pas interroger à chaque lettre). */
 const TYPING_PAUSE_MS = 450;
@@ -28,7 +29,7 @@ const VISIBLE_STEP = 10;
  */
 @Component({
   selector: 'idm-domain-search',
-  imports: [FormsModule, TranslateModule, IdemLoaderComponent, XafPipe],
+  imports: [FormsModule, TranslateModule, IdemLoaderComponent, XafPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -51,7 +52,7 @@ const VISIBLE_STEP = 10;
           <li>
             <button type="button" class="idm-chip" (click)="pickTld(c.tld)">
               <span class="font-semibold">.{{ c.tld }}</span>
-              <span class="text-[var(--color-text-secondary)]">{{ c.registerXaf | xaf }}</span>
+              <span class="text-[var(--color-text-secondary)]">{{ publicPrices() ? (c.registerXaf | money) : (c.registerXaf | xaf) }}</span>
             </button>
           </li>
         }
@@ -83,7 +84,7 @@ const VISIBLE_STEP = 10;
                   <span>{{ label(q) }}</span><span class="text-[var(--color-text-secondary)]">.{{ q.tld }}</span>
                 </p>
                 @if (q.state === 'available' && q.renewalXaf) {
-                  <p class="mt-0.5 text-xs text-[var(--color-text-secondary)]">{{ 'search.renewal' | translate: { price: (q.renewalXaf | xaf) } }}@if (q.promotion) { · {{ 'search.promotion' | translate }} }</p>
+                  <p class="mt-0.5 text-xs text-[var(--color-text-secondary)]">{{ 'search.renewal' | translate: { price: (publicPrices() ? (q.renewalXaf | money) : (q.renewalXaf | xaf)) } }}@if (q.promotion) { · {{ 'search.promotion' | translate }} }</p>
                 }
               </div>
               <span class="idm-badge" [class.is-free]="q.state === 'available'" [class.mr-auto]="first && isExact(q)">
@@ -91,7 +92,7 @@ const VISIBLE_STEP = 10;
                 {{ ('search.state.' + q.state) | translate }}
               </span>
               @if (q.state === 'available') {
-                <span class="w-24 shrink-0 text-right font-bold">{{ q.priceXaf | xaf }}</span>
+                <span class="w-24 shrink-0 text-right font-bold">{{ publicPrices() ? (q.priceXaf | money) : (q.priceXaf | xaf) }}</span>
                 <button type="button" class="shrink-0" [class]="first && isExact(q) ? 'inner-button' : 'outer-button button-sm'" (click)="chosen.emit(q)">{{ 'search.take' | translate }}</button>
               } @else if (q.state === 'taken' && allowConnect()) {
                 <button type="button" class="button-ghost button-sm shrink-0" (click)="connectOwned.emit(q.domain)">{{ 'search.itsMine' | translate }}</button>
@@ -210,6 +211,8 @@ export class DomainSearch {
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   /** Montrer « C'est le mien » sur un nom pris (parcours de connexion d'une application). */
   readonly allowConnect = input(false);
+  /** Page publique : prix en francs ; dans le compte, en crédits. */
+  readonly publicPrices = input(false);
   readonly initial = input<string>('');
   /** Les extensions en vente (prix affichés sous le champ, sans appel réseau). */
   readonly catalog = input<CatalogEntry[]>([]);

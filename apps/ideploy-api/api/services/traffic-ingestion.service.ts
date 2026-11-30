@@ -24,6 +24,7 @@ import { executeRemoteCommand } from '../ssh/ssh';
 import { listMonitoredServers } from './server-health.service';
 import { PrivateKeyRow, ServerRow } from '../models/ideploy.types';
 import { proxyPath } from '../utils/paths';
+import { reportUsage } from './meter-usage-report.service';
 
 /** Most read per server and per pass; the rest is read on the next pass. */
 const MAX_READ_BYTES = 4_000_000;
@@ -50,6 +51,8 @@ export interface AccessLogEntry {
   method: string;
   path: string;
   host: string;
+  /** Octets envoyés au visiteur (le trafic compté pour les offres gratuites). */
+  bytes: number;
 }
 
 /** Application routers are named `<entrypoint>-<n>-<uuid>@docker` (docker/labels.ts). */
@@ -83,6 +86,7 @@ export function parseAccessLogLine(line: string): AccessLogEntry | null {
     method: String(raw.RequestMethod ?? ''),
     path: String(raw.RequestPath ?? ''),
     host: String(raw.RequestHost ?? ''),
+    bytes: Number(raw.DownstreamContentSize ?? 0) || 0,
   };
 }
 
@@ -161,6 +165,8 @@ export async function ingestServer(server: ServerRow, key: PrivateKeyRow): Promi
 
   if (entries.length === 0) return { requests: 0, blocked: 0 };
   await store(entries);
+  // Le trafic servi, envoyé à IDEM (offres gratuites Graine) ; un échec ne bloque pas l'observation.
+  await reportUsage(entries).catch((err) => logger.warn('meters.usage_report_failed', { serverId, message: (err as Error).message }));
   const blocked = entries.filter((e) => e.blocked).length;
   return { requests: entries.length, blocked };
 }

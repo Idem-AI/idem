@@ -73,7 +73,8 @@ export class Header {
     route?: string;
     type: 'link' | 'dropdown';
     badge?: string;
-    items?: Array<{ label: string; route: string }>;
+    /** `group` : intitulé affiché au-dessus du premier lien du groupe. */
+    items?: Array<{ label: string; route: string; group?: string; hint?: string }>;
   }> = [
     {
       id: 'product',
@@ -83,11 +84,17 @@ export class Header {
       // `@idem/shared-seo`) : on éprouve l'idée, on écrit l'application, on la
       // met en ligne, on lui donne son nom, puis on la fait connaître.
       items: [
-        { label: 'iSimulator', route: '/simulator' },
+        { label: 'iSimulator', route: '/simulator', group: $localize`:@@header.menu.group.build:To build your business` },
         { label: 'iCode', route: '/idev' },
         { label: 'iDeploy', route: '/ideploy' },
         { label: 'iDomain', route: '/idomain' },
         { label: 'iVision', route: '/ivision' },
+        {
+          label: $localize`:@@header.menu.competitions:IDEM Competitions`,
+          route: '/competitions',
+          group: $localize`:@@header.menu.group.organisations:For organisations`,
+          hint: 'iJury · iPrépa · iÉlan · iPont · iSceau',
+        },
       ],
     },
     {

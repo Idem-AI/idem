@@ -23,6 +23,12 @@ export type LandingPageId =
   | 'contact'
   | 'premium-beta'
   | 'builders'
+  | 'competitions'
+  | 'competitions-ijury'
+  | 'competitions-iprepa'
+  | 'competitions-ielan'
+  | 'competitions-ipont'
+  | 'competitions-isceau'
   | 'privacy-policy'
   | 'terms-of-service'
   | 'beta-policy'
@@ -158,6 +164,54 @@ export const LANDING_PAGES: Record<LandingPageId, LandingPage> = {
     about: 'platform',
     pageType: 'CollectionPage',
     sitemap: { priority: 0.8, changefreq: 'weekly' },
+  },
+  'competitions': {
+    id: 'competitions',
+    path: '/competitions',
+    og: 'competitions',
+    about: 'platform',
+    pageType: 'CollectionPage',
+    sitemap: { priority: 0.8, changefreq: 'monthly' },
+  },
+  'competitions-ijury': {
+    id: 'competitions-ijury',
+    path: '/competitions/ijury',
+    og: 'competitions',
+    about: 'platform',
+    pageType: 'WebPage',
+    sitemap: { priority: 0.7, changefreq: 'monthly' },
+  },
+  'competitions-iprepa': {
+    id: 'competitions-iprepa',
+    path: '/competitions/iprepa',
+    og: 'competitions',
+    about: 'platform',
+    pageType: 'WebPage',
+    sitemap: { priority: 0.7, changefreq: 'monthly' },
+  },
+  'competitions-ielan': {
+    id: 'competitions-ielan',
+    path: '/competitions/ielan',
+    og: 'competitions',
+    about: 'platform',
+    pageType: 'WebPage',
+    sitemap: { priority: 0.7, changefreq: 'monthly' },
+  },
+  'competitions-ipont': {
+    id: 'competitions-ipont',
+    path: '/competitions/ipont',
+    og: 'competitions',
+    about: 'platform',
+    pageType: 'WebPage',
+    sitemap: { priority: 0.7, changefreq: 'monthly' },
+  },
+  'competitions-isceau': {
+    id: 'competitions-isceau',
+    path: '/competitions/isceau',
+    og: 'competitions',
+    about: 'platform',
+    pageType: 'WebPage',
+    sitemap: { priority: 0.7, changefreq: 'monthly' },
   },
   'premium-beta': {
     id: 'premium-beta',

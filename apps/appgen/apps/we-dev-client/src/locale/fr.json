@@ -1367,11 +1367,10 @@
       "tagline": "iCode fait partie de l'écosystème"
     },
     "pricing": {
-      "title": "Générer est gratuit. Garder votre application coûte 1 000 F.",
+      "title": "Générer est gratuit. Garder votre application coûte {{amount}}.",
       "lede": "Décrivez votre idée et regardez votre application tourner dans le navigateur, sans payer. Quand elle vous plaît, le Pass Projet vous la donne.",
       "pass": {
         "name": "Pass Projet",
-        "price": "1 000 F",
         "once": "une seule fois, par projet",
         "body": "Votre application est à vous : son code, sur GitHub ou en ZIP, et sa mise en ligne en un clic. Avec 30 modifications pour la faire évoluer.",
         "cta": "Commencer",
@@ -1393,46 +1392,43 @@
           "price": "Gratuit"
         },
         "change": {
-          "name": "Une modification",
-          "note": "Le prix d’un SMS. Une modification ratée n’est pas débitée.",
-          "price": "25 F",
-          "frame": "Le prix d’un SMS"
+          "name": "{{count}} modifications",
+          "note": "Vendues par {{count}}. Une modification ratée n’est pas débitée.",
+          "frame": "Le prix d’un SMS pour 5 changements"
         },
         "premium": {
           "name": "Une modification avec le modèle le plus puissant",
           "note": "Pour les changements difficiles",
-          "price": "75 F",
-          "frame": "Compte pour 3 modifications ({{amount}} F)"
+          "price": "3 modifications",
+          "frame": "Prise sur vos modifications"
         },
         "pack100": {
           "name": "Pack 100 modifications",
-          "note": "20 F la modification, sur tous vos projets",
-          "price": "2 000 F",
-          "frame": "{{amount}} F la modification : -{{saving}} %"
+          "note": "Sur tous vos projets",
+          "frame": "-{{saving}} % par modification"
         },
         "growth": {
           "name": "IDEM Croissance",
           "note": "20 modifications par mois, votre site toujours en ligne et la communication",
-          "price": "3 000 F / mois",
-          "frame": "{{amount}} F par jour, sans engagement"
+          "frame": "Ou {{amount}} la semaine, sans engagement"
         },
         "launch": {
           "name": "Pack Lancement",
           "note": "Le Pass Projet, le Kit Entreprise et 3 mois de site en ligne",
-          "price": "5 000 F",
-          "frame": "Au lieu de {{worth}} F : vous économisez {{saving}} F"
+          "frame": "Au lieu de {{worth}} : vous économisez {{saving}}"
         }
       },
-      "wallet": "Tout se paie depuis votre portefeuille IDEM, rechargé en mobile money dès 100 F. Le même solde sert à iCode, à l’hébergement et à vos documents.",
+      "wallet": "Tout se paie en crédits depuis votre portefeuille IDEM, rechargé en mobile money dès 100 F. Les mêmes crédits servent à iCode, à l’hébergement et à vos documents.",
       "free": {
         "title": "Pour générer votre application et la voir tourner",
-        "body": "Première génération et aperçu illimité dans le navigateur, sans carte bancaire et sans limite de durée."
+        "body": "Première génération et aperçu illimité dans le navigateur, sans carte bancaire et sans limite de durée.",
+        "price": "0 F"
       },
       "guaranteesTitle": "Ce qui vous protège",
       "guarantees": [
         {
           "title": "Une modification ratée n’est pas débitée",
-          "text": "Si une modification échoue, le montant revient tout seul dans votre portefeuille."
+          "text": "Si une modification échoue, ses crédits reviennent tout seuls dans votre portefeuille."
         },
         {
           "title": "Votre code est à vous",
@@ -1442,7 +1438,8 @@
           "title": "Sans carte bancaire, sans abonnement",
           "text": "Vous rechargez en mobile money dès 100 F, et vous ne payez que ce que vous utilisez."
         }
-      ]
+      ],
+      "perMonth": "/ mois"
     }
   },
   "composer": {
@@ -1466,23 +1463,24 @@
     "free": "La création de compte est gratuite et prend moins d'une minute."
   },
   "billing": {
-    "credits": "crédits iCode",
+    "credits": "crédits",
     "creditsTitle": "{{used}} sur {{total}} crédits utilisés",
     "locked": {
       "title": "Ce projet n’est pas encore débloqué",
-      "body": "Générer est gratuit. Télécharger le code, l’envoyer sur GitHub ou le déployer supposent le Pass Projet (1 000 F, 30 modifications incluses).",
+      "body": "Générer est gratuit. Télécharger le code, l’envoyer sur GitHub ou le déployer supposent le Pass Projet ({{amount}}, 30 modifications incluses).",
       "cta": "Débloquer ce projet",
       "missingProject": "Ouvrez ce projet depuis votre tableau de bord IDEM pour pouvoir le débloquer.",
       "unlocked": "Projet débloqué : 30 modifications incluses."
     },
     "noCredits": {
       "title": "Portefeuille insuffisant",
-      "body": "Il vous manque {{missing}} F pour cette modification.",
+      "body": "Il vous manque {{missing}} pour cette modification.",
       "cta": "Recharger"
     },
     "modifications": "{{count}} modifications iCode incluses",
     "modificationsShort": "{{count}} modif.",
-    "wallet": "Portefeuille IDEM : {{amount}} F (une modification : 25 F)"
+    "wallet": "Portefeuille IDEM : {{amount}} (5 modifications : 2 crédits)",
+    "walletShort": "{{amount}}"
   },
   "history": {
     "title": "Vos sites et conversations",

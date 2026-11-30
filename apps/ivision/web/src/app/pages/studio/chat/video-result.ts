@@ -31,9 +31,10 @@ interface DownloadOption {
  * « Télécharger » propose les formats ; le format principal est rendu d'avance par le serveur
  * (souvent prêt au premier clic), un autre format est rendu à la demande puis enregistré.
  */
+import { CreditsPipe } from '@idem/shared-promotions/angular';
 @Component({
   selector: 'iv-video-result',
-  imports: [RouterLink, TranslateModule, IdemLoaderComponent],
+  imports: [RouterLink, TranslateModule, CreditsPipe, IdemLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
   styles: `
@@ -123,7 +124,7 @@ interface DownloadOption {
                       } @else if (o.cost === 0) {
                         {{ 'chat.result.downloadIncluded' | translate }}
                       } @else {
-                        {{ 'chat.result.downloadPrice' | translate: { cost: o.cost } }}
+                        {{ 'chat.result.downloadPrice' | translate: { cost: (o.cost | credits) } }}
                       }
                     </span>
                   </button>

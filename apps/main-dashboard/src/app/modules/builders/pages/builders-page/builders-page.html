@@ -79,7 +79,7 @@
                 }
                 @if (application.status === 'approved' && application.welcomeBonusXaf) {
                   <p class="mt-2 text-sm text-text-secondary">
-                    {{ 'builders.mine.bonusPaid' | translate: { amount: (application.welcomeBonusXaf | number: '1.0-0') } }}
+                    {{ 'builders.mine.bonusPaid' | translate: { amount: (application.welcomeBonusXaf | credits) } }}
                   </p>
                 }
                 @if (application.status === 'rejected' && application.decisionNote) {
@@ -307,7 +307,7 @@
       <h2 id="builder-perks-title" class="text-lg font-semibold text-text-primary">{{ 'builders.perks.title' | translate }}</h2>
       <dl class="mt-4 space-y-4">
         <div>
-          <dt class="text-sm font-semibold text-text-primary">{{ 'builders.perks.welcome.title' | translate: { amount: (program.welcomeBonusXaf | number: '1.0-0') } }}</dt>
+          <dt class="text-sm font-semibold text-text-primary">{{ 'builders.perks.welcome.title' | translate: { amount: (program.welcomeBonusXaf | credits) } }}</dt>
           <dd class="mt-1 text-sm text-text-tertiary">{{ 'builders.perks.welcome.body' | translate }}</dd>
         </div>
         <div>

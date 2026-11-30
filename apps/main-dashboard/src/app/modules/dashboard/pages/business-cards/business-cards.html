@@ -53,7 +53,7 @@
                 }
                 {{ 'dashboard.businessCards.actions.regenerate' | translate }}
                 @if (creativityBaseCost() | creativityCost: creativity(); as cost) {
-                  <span class="text-text-tertiary">· {{ 'common.creativity.cost' | translate: { cost } }}</span>
+                  <span class="text-text-tertiary">· {{ 'common.creativity.cost' | translate: { cost: (cost | credits) } }}</span>
                 }
               </button>
             </div>
@@ -187,7 +187,7 @@
                         ) | translate
                       }}
                       @if (!isGenerating() && (creativityBaseCost() | creativityCost: creativity()); as cost) {
-                        · {{ 'common.creativity.cost' | translate: { cost } }}
+                        · {{ 'common.creativity.cost' | translate: { cost: (cost | credits) } }}
                       }
                     </span>
                   </button>

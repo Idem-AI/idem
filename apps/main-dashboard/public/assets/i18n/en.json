@@ -54,7 +54,7 @@
     "creativity": {
       "title": "Creativity",
       "help": "The higher you go, the more powerful the AI model that designs your deliverable. The price does not change with the level: the draft is free, the final version is paid once.",
-      "cost": "{{cost}} F",
+      "cost": "{{cost}}",
       "levels": {
         "low": {
           "label": "Low",
@@ -78,10 +78,10 @@
           "label": "Ultra",
           "hint": "Most powerful",
           "description": "The most powerful model designs and writes your deliverable. Your brand and your figures stay exact at every level.",
-          "line": "The most powerful — for a Signature version (+1,000 F)."
+          "line": "The most powerful — for a Signature version (+16 credits)."
         }
       },
-      "withCost": "{{label}} · {{cost}} F",
+      "withCost": "{{label}} · {{cost}}",
       "video": {
         "help": "The higher you go, the more powerful the model that designs your video. The price does not change with the level.",
         "levels": {
@@ -5844,8 +5844,8 @@
       "thenKinds": {
         "pass": "plan activation",
         "pack": "pack purchase",
-        "icode_project_pass": "iCode Project Pass (1,000 F)",
-        "icode_pack_100": "100 iCode changes (2,000 F)",
+        "icode_project_pass": "iCode Project Pass (16 credits)",
+        "icode_pack_100": "100 iCode changes (32 credits)",
         "unlock": "final version unlock",
         "domain": "domain name order"
       }
@@ -5862,12 +5862,12 @@
       "quotaTitle": "Usage limit reached",
       "quotaResets": "Renews: {{date}}",
       "walletTitle": "Not enough balance",
-      "price": "Price: {{price}} F",
-      "walletBalance": "Wallet: {{balance}} F",
-      "walletMissing": "You are {{missing}} F short",
-      "kitRemaining": "Business Kit: only {{remaining}} F left before the whole Kit is unlocked (cap {{cap}} F).",
+      "price": "Price: {{price}}",
+      "walletBalance": "Wallet: {{balance}}",
+      "walletMissing": "You are {{missing}} short",
+      "kitRemaining": "Business Kit: only {{remaining}} left before the whole Kit is unlocked (cap {{cap}}).",
       "lockedTitle": "Final version file",
-      "unlock": "Unlock the final version — {{price}} F",
+      "unlock": "Unlock the final version — {{price}}",
       "topUpAndUnlock": "Top up {{amount}} F and unlock",
       "topUp": "Top up {{amount}} F",
       "seeWallet": "My wallet"
@@ -5899,7 +5899,7 @@
       "bonusRule": "Top-up bonus: +5% from 5,000 F, +10% from 10,000 F.",
       "passesTitle": "Monthly plans",
       "passesHint": "You never pay more than the plan: your pay-as-you-go purchases stop at its price, and the plan is then yours until the end of the month.",
-      "capRule": "Cap: your pay-as-you-go purchases stop at {{cap}} F per month.",
+      "capRule": "Cap: your pay-as-you-go purchases stop at {{cap}} per month.",
       "activeUntil": "Active until {{date}}",
       "extend": "Extend",
       "activate": "Activate",
@@ -5928,8 +5928,8 @@
         "welcome_grant": "Welcome gift"
       },
       "recommended": "Recommended",
-      "perDay": "≈ {{amount}} F a day",
-      "saveYear": "you save {{amount}} F",
+      "perDay": "that is {{amount}} a month, paid yearly",
+      "saveYear": "you save {{amount}}",
       "intent": {
         "title": "Your choice",
         "perMonth": "per month",
@@ -5937,11 +5937,12 @@
         "noProject": "This pack applies to a project. Create your project first, then come back here.",
         "createProject": "Create my project",
         "forProject": "For the project: {{project}}.",
-        "balance": "Your balance: {{amount}} F",
+        "balance": "Your balance: {{amount}}",
         "topUpFirst": "you will be offered a top-up",
-        "confirm": "Pay {{amount}} F",
+        "confirm": "Pay {{amount}}",
         "icodePack100": "iCode: 100 changes"
-      }
+      },
+      "program": "Offered by {{sponsor}}: {{amount}}, used before your balance, until {{date}}"
     },
     "passes": {
       "croissance": "IDEM Growth",
@@ -5952,14 +5953,14 @@
       "beta": "Premium beta: final versions are included.",
       "draftTitle": "Free draft",
       "draftBody": "The final version adds sourced data, a professional layout, files without the IDEM mark and 30 days of free edits.",
-      "kit": "Project Business Kit: {{spent}} F of {{cap}} F — beyond that, the whole Kit is unlocked (instead of {{sum}} F one by one).",
-      "unlock": "Unlock the final version — {{price}} F",
+      "kit": "Project Business Kit: {{spent}} of {{cap}} — beyond that, the whole Kit is unlocked (instead of {{sum}} one by one).",
+      "unlock": "Unlock the final version — {{price}}",
       "unlocked": "Final version unlocked",
       "generateFinal": "Generate the final version",
       "finalTitle": "Final version",
       "signatureTitle": "Signature version",
       "editableUntil": "Free edits until {{date}}",
-      "signature": "Upgrade to Signature — {{price}} F",
+      "signature": "Upgrade to Signature — {{price}}",
       "unlockLabel": "Unlock the final version —",
       "signatureLabel": "Upgrade to Signature —"
     }
@@ -5990,7 +5991,7 @@
     "severalPlans": "{{count}} active plans",
     "perMonth": "/month",
     "credits": "Credits",
-    "creditsShort": "{{count}} F",
+    "creditsShort": "{{count}}",
     "creditsOn": "On the {{plan}} plan",
     "upgradeTo": "Upgrade to {{plan}}",
     "topTier": "You are on the most complete plan",
@@ -6175,7 +6176,7 @@
       "title": "Your applications",
       "sentOn": "Sent on {{date}}",
       "reviewDelay": "answer within {{days}} working days",
-      "bonusPaid": "{{amount}} F welcome bonus added to your wallet.",
+      "bonusPaid": "{{amount}} welcome bonus added to your wallet.",
       "reason": "Reason:",
       "loadError": "Your applications did not load.",
       "publicPage": "See the public page"
@@ -6239,7 +6240,7 @@
     "perks": {
       "title": "What you get",
       "welcome": {
-        "title": "{{amount}} F on us",
+        "title": "{{amount}} on us",
         "body": "Added to your wallet when accepted, once per account."
       },
       "topup": {

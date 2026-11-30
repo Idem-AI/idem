@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { OfferIllustrationComponent, OfferIllustrationKind } from '../../shared/components/offer-illustration/offer-illustration';
 import { PromoBannerComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
-import { offerPriceXaf } from '@idem/shared-promotions';
+import { creditsIncludedLabel, moneyLabel, offerPriceXaf } from '@idem/shared-promotions';
 import { livePhraseValue } from '../../shared/live-phrases';
 
 /** Une offre payante, telle qu'on la montre. */
@@ -79,7 +79,7 @@ export class OfferPickerComponent {
       need: $localize`:@@offer-picker.kit.need:My business documents`,
       name: $localize`:@@offer-picker.kit.name:Business Kit`,
       item: 'deliverable.kit',
-      fallbackXaf: 2500,
+      fallbackXaf: 1000,
       anchor: 'kitSum',
       cadence: $localize`:@@offer-picker.kit.cadence:once, for the whole project`,
       bullets: [
@@ -97,7 +97,7 @@ export class OfferPickerComponent {
       need: $localize`:@@offer-picker.launch.need:Launch my business online`,
       name: $localize`:@@offer-picker.launch.name:Launch Pack`,
       item: 'pack.lancement',
-      fallbackXaf: 5000,
+      fallbackXaf: 2000,
       anchor: 'launchWorth',
       cadence: $localize`:@@offer-picker.launch.cadence:once, everything included`,
       bullets: [
@@ -115,7 +115,7 @@ export class OfferPickerComponent {
       need: $localize`:@@offer-picker.growth.need:Communicate every month`,
       name: $localize`:@@offer-picker.growth.name:IDEM Growth`,
       item: 'pass.croissance',
-      fallbackXaf: 3000,
+      fallbackXaf: 1250,
       perDay: true,
       cadence: $localize`:@@offer-picker.growth.cadence:no commitment, stop whenever you want`,
       bullets: [
@@ -135,9 +135,9 @@ export class OfferPickerComponent {
       const priceXaf = offerPriceXaf(offers, offer.item) ?? offer.fallbackXaf;
       const anchorXaf =
         offer.anchor === 'kitSum'
-          ? (offers?.kit?.sumXaf ?? 7500)
+          ? (offers?.kit?.sumXaf ?? 3000)
           : offer.anchor === 'launchWorth'
-            ? (livePhraseValue(offers, 'launchWorth') ?? 9400)
+            ? (livePhraseValue(offers, 'launchWorth') ?? 3775)
             : null;
       const savingXaf = anchorXaf !== null && anchorXaf > priceXaf ? anchorXaf - priceXaf : null;
       return {
@@ -145,36 +145,43 @@ export class OfferPickerComponent {
         priceXaf,
         anchorXaf: savingXaf ? anchorXaf : null,
         savingXaf,
-        dayXaf: offer.perDay ? Math.round(priceXaf / 30) : null,
+        // « Par semaine » plutôt que par jour : la passe de 7 jours existe vraiment (plan du 29/11/2026).
+        dayXaf: offer.perDay ? (offerPriceXaf(offers, 'pass.croissance:week') ?? 400) : null,
         promoted: this.store.price(offer.item, priceXaf).discountXaf > 0,
       };
     });
   });
 
   /** La version finale la moins chère, pour la bande « gratuit ». */
-  protected readonly minFinal = computed(() => livePhraseValue(this.store.offers(), 'minFinal') ?? 500);
+  protected readonly minFinal = computed(() => livePhraseValue(this.store.offers(), 'minFinal') ?? 200);
 
+  /** Pages publiques : le prix en devise d'abord (« 1 250 F »). */
   protected amount(value: number): string {
-    return value.toLocaleString(typeof document !== 'undefined' && document.documentElement.lang.startsWith('en') ? 'en-US' : 'fr-FR');
+    return moneyLabel(value);
+  }
+
+  /** « 50 crédits inclus » : ce que l'on reçoit en souscrivant, jamais barré (même pendant la bêta). */
+  protected creditsIncluded(value: number): string {
+    return creditsIncludedLabel(value);
   }
 
   protected saving(value: number): string {
-    return $localize`:@@offer-picker.saving:You save ${this.amount(value)}:AMOUNT: F`;
+    return $localize`:@@offer-picker.saving:You save ${this.amount(value)}:AMOUNT:`;
   }
 
   protected perDayLabel(): string {
-    return $localize`:@@offer-picker.perDay:a day`;
+    return $localize`:@@offer-picker.perDay:a week`;
   }
 
   protected perMonth(value: number): string {
-    return $localize`:@@offer-picker.perMonth:that is ${this.amount(value)}:AMOUNT: F a month`;
+    return $localize`:@@offer-picker.perMonth:or ${this.amount(value)}:AMOUNT: a month`;
   }
 
   protected anchorLabel(value: number): string {
-    return $localize`:@@offer-picker.anchor:${this.amount(value)}:AMOUNT: F bought one by one`;
+    return $localize`:@@offer-picker.anchor:${this.amount(value)}:AMOUNT: bought one by one`;
   }
 
   protected freeText(): string {
-    return $localize`:@@offer-picker.free.strip:Drafts of all your documents, your app running in the browser, your website online on Standby. You only pay to keep a final version, from ${this.amount(this.minFinal())}:AMOUNT: F.`;
+    return $localize`:@@offer-picker.free.strip:Drafts of all your documents, your app running in the browser, 5 static websites online for free. You only pay to keep a final version, from ${this.amount(this.minFinal())}:AMOUNT:.`;
   }
 }

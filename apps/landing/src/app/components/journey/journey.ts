@@ -109,7 +109,7 @@ export class JourneyComponent implements AfterViewInit, OnDestroy {
         $localize`:@@journey.turo.brand.p2:A palette of 5 colours with their RGB and CMYK values`,
         $localize`:@@journey.turo.brand.p3:A 20-page brand book, ready to download`,
       ],
-      price: $localize`:@@journey.name.price:Logo and brand guidelines · 1,500 F`, item: 'deliverable.logo_brand', xaf: 1500,
+      price: $localize`:@@journey.name.price:Logo and brand guidelines · 600 F`, item: 'deliverable.logo_brand', xaf: 600,
       ctaLabel: $localize`:@@journey.name.cta:Create my brand`,
       images: [
         'assets/images/journey/turo/01-marque-charte.webp',
@@ -128,7 +128,7 @@ export class JourneyComponent implements AfterViewInit, OnDestroy {
         $localize`:@@journey.turo.plan.p2:Charts built from the project's own figures`,
         $localize`:@@journey.turo.plan.p3:Download as PDF, edit by writing what to change`,
       ],
-      price: $localize`:@@journey.plan.price:Business plan · 2,000 F`, item: 'deliverable.business_plan', xaf: 2000,
+      price: $localize`:@@journey.plan.price:Business plan · 800 F`, item: 'deliverable.business_plan', xaf: 800,
       ctaLabel: $localize`:@@journey.plan.cta:Write my plan`,
       images: [
         'assets/images/journey/turo/02-plan-couverture.webp',
@@ -147,7 +147,7 @@ export class JourneyComponent implements AfterViewInit, OnDestroy {
         $localize`:@@journey.turo.numbers.p2:Break-even point and ratios computed for you`,
         $localize`:@@journey.turo.numbers.p3:The tables a bank asks for, ready to print`,
       ],
-      price: $localize`:@@journey.numbers.price:3-year forecast · 1,000 F`, item: 'deliverable.financial_forecast', xaf: 1000,
+      price: $localize`:@@journey.numbers.price:3-year forecast · 400 F`, item: 'deliverable.financial_forecast', xaf: 400,
       ctaLabel: $localize`:@@journey.turo.numbers.cta:Build my forecast`,
       images: ['assets/images/journey/turo/03-finances-apercu.webp'],
       imageAlt: $localize`:@@journey.turo.numbers.alt:Turo's finances in IDEM: sales, result, cash at year end and monthly sales`,
@@ -162,7 +162,7 @@ export class JourneyComponent implements AfterViewInit, OnDestroy {
         $localize`:@@journey.turo.pitch.p2:The market sized in charts`,
         $localize`:@@journey.turo.pitch.p3:PDF export or live presentation`,
       ],
-      price: $localize`:@@journey.funding.price:Pitch deck · 1,000 F`, item: 'deliverable.pitch_deck', xaf: 1000,
+      price: $localize`:@@journey.funding.price:Pitch deck · 400 F`, item: 'deliverable.pitch_deck', xaf: 400,
       ctaLabel: $localize`:@@journey.turo.pitch.cta:Prepare my pitch`,
       images: [
         'assets/images/journey/turo/04-pitch-couverture.webp',
@@ -181,7 +181,7 @@ export class JourneyComponent implements AfterViewInit, OnDestroy {
         $localize`:@@journey.turo.visuals.p2:Every format from a single visual`,
         $localize`:@@journey.turo.visuals.p3:A publishing calendar, approval from WhatsApp`,
       ],
-      price: $localize`:@@journey.clients.price:Communication · 100 F a visual`, item: 'communication.flyer', xaf: 100,
+      price: $localize`:@@journey.clients.price:Communication · 50 F a visual`, item: 'communication.flyer', xaf: 50,
       ctaLabel: $localize`:@@journey.turo.visuals.cta:Create a visual`,
       images: [
         'assets/images/journey/turo/05-visuels-liste.webp',
@@ -233,7 +233,7 @@ export class JourneyComponent implements AfterViewInit, OnDestroy {
         $localize`:@@journey.turo.online.p2:Every change published again in one click`,
         $localize`:@@journey.turo.online.p3:Your own domain name with iDomain`,
       ],
-      price: $localize`:@@journey.online.price:iDeploy · always online from 10 F a day`, item: 'ideploy.meter', xaf: 10, source: 'meter:vitrine',
+      price: $localize`:@@journey.online.price:iDeploy · 5 static websites free, always online from 125 F a month`, item: 'ideploy.meter', xaf: 125, source: 'meter:vitrine',
       ctaLabel: $localize`:@@journey.turo.online.cta:Put my site online`,
       images: [
         'assets/images/journey/turo/08-ligne-modale.webp',

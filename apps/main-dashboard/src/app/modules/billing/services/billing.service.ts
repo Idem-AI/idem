@@ -65,6 +65,8 @@ export class BillingService {
 
   /** Le portefeuille en francs : `null` tant que la facturation n'a pas répondu. */
   readonly walletXaf = computed(() => this.me()?.offer?.walletXaf ?? null);
+  /** Crédits de programme du compte, ceux qui expirent le plus tôt d'abord. */
+  readonly programs = computed(() => this.me()?.programs ?? []);
 
   /** Les droits du modèle au portefeuille (forfaits, modifications, jours prépayés). */
   readonly offer = computed(() => this.me()?.offer ?? null);

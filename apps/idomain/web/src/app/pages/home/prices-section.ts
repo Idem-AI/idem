@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { TranslateModule } from '@ngx-translate/core';
 import { CatalogEntry } from '../../core/models';
 import { Illustration } from '../../shared/components/illustration';
-import { XafPipe } from '../../shared/xaf.pipe';
+import { MoneyPipe } from '../../shared/money.pipe';
 
 /**
  * Les prix, et ce qui protège l'acheteur. Une grille par extension où le renouvellement est aussi
@@ -14,7 +14,7 @@ const PAGE = 24;
 
 @Component({
   selector: 'idm-prices-section',
-  imports: [TranslateModule, Illustration, XafPipe],
+  imports: [TranslateModule, Illustration, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -41,8 +41,8 @@ const PAGE = 24;
               @for (row of rows; track row.tld) {
                 <tr class="border-t border-[var(--glass-border-subtle)]">
                   <th scope="row" class="px-6 py-5 text-2xl font-black sm:px-8 sm:text-3xl">.{{ row.tld }}</th>
-                  <td class="px-4 py-5 text-lg font-semibold">{{ row.registerXaf | xaf }}</td>
-                  <td class="px-4 py-5"><span class="text-lg font-semibold">{{ row.renewXaf | xaf }}</span><span class="ml-1 text-xs text-[var(--color-text-tertiary)]">{{ 'home.perYear' | translate }}</span></td>
+                  <td class="px-4 py-5 text-lg font-semibold">{{ row.registerXaf | money }}</td>
+                  <td class="px-4 py-5"><span class="text-lg font-semibold">{{ row.renewXaf | money }}</span><span class="ml-1 text-xs text-[var(--color-text-tertiary)]">{{ 'home.perYear' | translate }}</span></td>
                   <td class="hidden px-4 py-5 text-right sm:table-cell sm:pr-8">
                     <button type="button" class="outer-button button-sm" (click)="pick.emit(row.tld)">{{ 'home.prices.search' | translate: { tld: row.tld } }}</button>
                   </td>
@@ -71,9 +71,9 @@ const PAGE = 24;
                     <button type="button" class="idm-tld" (click)="pick.emit(row.tld)" [attr.aria-label]="'home.prices.search' | translate: { tld: row.tld }">
                       <span class="min-w-0 truncate text-lg font-bold">.{{ row.tld }}</span>
                       <span class="shrink-0 text-right">
-                        <span class="block font-semibold">{{ row.registerXaf | xaf }}</span>
+                        <span class="block font-semibold">{{ row.registerXaf | money }}</span>
                         @if (row.renewXaf && row.renewXaf !== row.registerXaf) {
-                          <span class="block text-xs text-[var(--color-text-tertiary)]">{{ 'home.prices.thenPerYear' | translate: { price: (row.renewXaf | xaf) } }}</span>
+                          <span class="block text-xs text-[var(--color-text-tertiary)]">{{ 'home.prices.thenPerYear' | translate: { price: (row.renewXaf | money) } }}</span>
                         } @else {
                           <span class="block text-xs text-[var(--color-text-tertiary)]">{{ 'home.perYear' | translate }}</span>
                         }

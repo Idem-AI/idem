@@ -87,12 +87,14 @@ export async function executionTarget(teamId: number, app: ApplicationRow): Prom
  */
 export async function applyDomainsLive(
   teamId: number,
-  uuid: string
+  uuid: string,
+  /** A platform address just written at Namecheap: wait for the zone to serve it before routing (see applyRoutes). */
+  opts: { waitForPlatformDnsMs?: number } = {}
 ): Promise<{ applied: true; routed: string[]; waiting: string[] } | { applied: false }> {
   const app = await appService.getApplication(teamId, uuid);
   if (!app || !app.routes_file_at) return { applied: false };
   const target = await executionTarget(teamId, app);
   if (!target) return { applied: false };
-  const result = await applyRoutes(target.server, target.key, app);
+  const result = await applyRoutes(target.server, target.key, app, opts);
   return { applied: true, ...result };
 }

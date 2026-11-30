@@ -6,11 +6,11 @@ import { filter } from 'rxjs';
 import { ApiService } from '../../shared/services/api.service';
 import { SharedSpaceService } from '../../shared/services/shared-space.service';
 import { MeterService } from '../../shared/services/meter.service';
-import { DecimalPipe } from '@angular/common';
 import { AuthService } from '../../shared/services/auth.service';
 import { LanguageSelectorComponent } from '../../shared/components/language-selector/language-selector';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle';
 import { TourService } from '../../shared/services/tour.service';
+import { BalanceCreditsPipe } from '@idem/shared-promotions/angular';
 import { environment } from '../../../environments/environment';
 
 interface NavItem {
@@ -57,8 +57,7 @@ function appNav(uuid: string): NavSection[] {
  */
 @Component({
   selector: 'app-shell',
-  imports: [
-    DecimalPipe,
+  imports: [BalanceCreditsPipe, 
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -108,7 +107,7 @@ function appNav(uuid: string): NavSection[] {
             <i class="pi pi-wallet text-[10px]"></i>
             <span class="truncate" style="font-size:10px;font-weight:700;">
               @if (meters.walletXaf() !== null) {
-                {{ 'meters.chip' | translate: { amount: (meters.walletXaf() | number: '1.0-0') } }}
+                {{ 'meters.chip' | translate: { amount: (meters.walletXaf() | balanceCredits) } }}
               } @else {
                 {{ 'meters.title' | translate }}
               }

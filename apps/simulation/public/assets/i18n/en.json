@@ -814,20 +814,21 @@
     "hero": {
       "title": "Test your project",
       "titleAccent": "before you spend a franc.",
-      "lead": "The first analysis is free. The simulation puts your project through many real situations, from 1,500 F with an IDEM project, paid by mobile money.",
+      "lead": "The first analysis is free. The simulation puts your project through many real situations, from 600 F with an IDEM project, paid by mobile money.",
       "cta": "Test my project",
       "secondary": "See the prices"
     },
     "free": {
       "title": "for the first analysis",
       "text": "Upload your business plan or start from an IDEM project: you see right away what holds and what weakens your project.",
-      "cta": "Start for free"
+      "cta": "Start for free",
+      "zero": "0 F"
     },
     "offers": {
       "title": "What you pay, when you want to go further",
       "lead": "Each offer is paid once, when you run it. No subscription.",
       "recommended": "Most complete",
-      "anchor": "{{amount}} F without an IDEM project",
+      "anchor": "{{amount}} without an IDEM project",
       "run": {
         "who": "To know if your project holds",
         "name": "Simulation",

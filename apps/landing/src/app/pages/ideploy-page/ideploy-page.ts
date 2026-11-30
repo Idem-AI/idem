@@ -50,7 +50,7 @@ interface EcosystemLink {
 })
 export class IdeployPage {
   /** Prix d'un jour de site toujours en ligne : secours, remplacé par celui de l'API (`meter:vitrine`). */
-  protected readonly alwaysOnPrice = $localize`:@@ideploy-page.price.perDay:10 F a day`;
+  protected readonly alwaysOnPrice = $localize`:@@ideploy-page.price.perDay:125 F a month`;
 
   protected readonly idevUrl = environment.services.idev.url;
   protected readonly ideployUrl = environment.services.ideploy.url;
@@ -209,7 +209,7 @@ export class IdeployPage {
   protected readonly freePlan: string[] = [
     $localize`:@@ideploy-page.free.apps:2 hosted apps`,
     $localize`:@@ideploy-page.free.deployments:5 free deployments`,
-    $localize`:@@ideploy-page.free.domain:A .idem.africa address, plus one custom domain with HTTPS`,
+    $localize`:@@ideploy-page.free.domain:A .ideploy.site address with HTTPS, for 5 static websites`,
     $localize`:@@ideploy-page.free.database:1 database`,
     $localize`:@@ideploy-page.free.commercial:Commercial use allowed`,
   ];

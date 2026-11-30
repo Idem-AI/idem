@@ -28,9 +28,10 @@ const timing = (v: MotionVideo | null) => (v?.film?.scenes ?? []).map((s) => `${
  * demandes de réécriture d'une scène par l'IA), la musique, les effets sonores, la voix, et l'export
  * MP4 (le premier inclus dans le prix de la vidéo). Une scène en erreur se corrige avant l'export.
  */
+import { CreditsPipe } from '@idem/shared-promotions/angular';
 @Component({
   selector: 'iv-video-edit',
-  imports: [RouterLink, TranslateModule, IdemLoaderComponent, IdemVideoEditorComponent, IdemVideoFormatPickerComponent, Illustration],
+  imports: [RouterLink, TranslateModule, CreditsPipe, IdemLoaderComponent, IdemVideoEditorComponent, IdemVideoFormatPickerComponent, Illustration],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './video-edit.html',
   styles: `

@@ -35,8 +35,11 @@ import { searchStockPhotos, searchStockVideos } from '../../../ivision/core/src/
 const router = Router();
 const storage = new StorageService();
 
-/** Les modèles des sites : Gemini pour l'image, Veo pour la vidéo, réglables sans redéploiement. */
-const IMAGE_MODEL = () => process.env.APPGEN_MEDIA_IMAGE_MODEL?.trim() || 'google/gemini-3.1-flash-image';
+/**
+ * Les modèles des sites : FLUX.2 pour l'image (une image vaut une modification, 10 F : Gemini Image à 44 F la ferait
+ * vendre à perte), Veo pour la vidéo, réglables sans redéploiement.
+ */
+const IMAGE_MODEL = () => process.env.APPGEN_MEDIA_IMAGE_MODEL?.trim() || 'black-forest-labs/flux.2-klein-4b';
 const IMAGE_FALLBACK_MODEL = () => process.env.APPGEN_MEDIA_IMAGE_FALLBACK_MODEL?.trim() || 'black-forest-labs/flux.2-pro';
 const VIDEO_MODEL = () => process.env.APPGEN_MEDIA_VIDEO_MODEL?.trim() || 'google/veo-3.1-fast';
 /** Un clip de site attend moins qu'un plan de vidéo : au-delà, Pexels fait mieux qu'une page qui attend. */

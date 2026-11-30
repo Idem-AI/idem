@@ -16,10 +16,10 @@
     <sim-illustration name="pole" class="hero-art" />
   </section>
 
-  <!-- 0 F pour la première analyse -->
+  <!-- 0 crédit pour la première analyse -->
   <section class="wrap">
     <div class="free">
-      <p class="free-zero">0&#8239;F</p>
+      <p class="free-zero">{{ 'pricePage.free.zero' | translate }}</p>
       <div class="min-w-0 flex-1">
         <p class="free-title">{{ 'pricePage.free.title' | translate }}</p>
         <p class="free-text">{{ 'pricePage.free.text' | translate }}</p>
@@ -46,11 +46,16 @@
             @if (offer.anchor) {
               <p class="offer-anchor"><del>{{ 'pricePage.offers.anchor' | translate: { amount: amount(offer.publicXaf) } }}</del></p>
             }
-            <p class="offer-amount"><idem-promo-price [item]="offer.item" [xaf]="offer.xaf" unit="F" /></p>
+            <p class="offer-amount"><idem-promo-price [item]="offer.item" [xaf]="offer.xaf" [withMoney]="true" layout="stack" [showCredits]="false" /></p>
             <p class="offer-cadence">{{ 'pricePage.offers.' + offer.key + '.cadence' | translate }}</p>
           </div>
 
           <ul class="offer-list">
+            <!-- Les crédits de l'offre, dans la liste de ce que l'on reçoit : jamais barrés, même pendant la bêta. -->
+            <li>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>{{ included(offer.xaf) }}</span>
+                </li>
             @for (line of ('pricePage.offers.' + offer.key + '.bullets' | translate); track $index) {
               <li>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>

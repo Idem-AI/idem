@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { creditsIncludedLabel, moneyLabel } from '@idem/shared-promotions';
 import { PaySectionComponent, PayStripComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
 
 import { LanguageService } from '@core/i18n/language.service';
@@ -34,10 +35,10 @@ export class PricingPage {
    * affiché) et sans (l'ancre barrée). Le pack vaut la simulation plus le rapport.
    */
   protected readonly offers = computed(() => {
-    const run = this.store.offerPrice('isimulate.run', 1500);
-    const runPublic = this.store.offerPrice('isimulate.run:public', 2500);
-    const report = this.store.offerPrice('isimulate.report', 2000);
-    const reportPublic = this.store.offerPrice('isimulate.report:public', 2000);
+    const run = this.store.offerPrice('isimulate.run', 600);
+    const runPublic = this.store.offerPrice('isimulate.run:public', 1000);
+    const report = this.store.offerPrice('isimulate.report', 800);
+    const reportPublic = this.store.offerPrice('isimulate.report:public', 800);
     const rows: { key: OfferKey; item: string; xaf: number; publicXaf: number; recommended: boolean }[] = [
       { key: 'run', item: 'isimulate.run', xaf: run, publicXaf: runPublic, recommended: false },
       { key: 'pack', item: 'isimulate.run', xaf: run + report, publicXaf: runPublic + reportPublic, recommended: true },
@@ -53,7 +54,13 @@ export class PricingPage {
   protected readonly guarantees = ['free', 'failed', 'stop'] as const;
   protected readonly faq = ['free', 'project', 'report', 'pay', 'beta'] as const;
 
+  /** Pages publiques : le prix en devise d'abord. */
   protected amount(value: number): string {
-    return value.toLocaleString(this.language.language() === 'en' ? 'en-US' : 'fr-FR');
+    return moneyLabel(value, null, this.language.language());
+  }
+
+  /** « 24 crédits inclus » : ce que l'on reçoit, jamais barré. */
+  protected included(value: number): string {
+    return creditsIncludedLabel(value, this.language.language());
   }
 }

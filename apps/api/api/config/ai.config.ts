@@ -1423,8 +1423,10 @@ export const AI_CONFIG = {
       //
       // Seules les mises en situation produit passent ici : les mockups de
       // réseaux sociaux et les bannières sont des gabarits HTML, sans IA.
-      imageModel: 'google/gemini-3.1-flash-image',
-      imageFallbackModel: MEDIA_MODELS.image,
+      // Levier 2 du plan du 29/11/2026 : FLUX.2 (poids ouverts, 0,0034 $) au lieu de Gemini Image (0,077 $). La vision
+      // vérifie toujours la fidélité du logo ; à défaut, le support nu et le logo composé par le code.
+      imageModel: MEDIA_MODELS.image,
+      imageFallbackModel: 'black-forest-labs/flux.2-pro',
       visionModel: MEDIA_MODELS.vision,
       visionFallbackModel: MEDIA_MODELS.visionFallback,
       // Le JSON de zone tient en ~60 tokens, mais le modèle est « thinking » :

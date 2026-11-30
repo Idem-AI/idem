@@ -54,6 +54,12 @@ function withDefaults(doc: Record<string, any> | null): BillingSettingsModel {
   };
 }
 
+/** Bascules de réglages à appliquer une fois (identifiant → champs posés). */
+const SETTINGS_MIGRATIONS: Record<string, Record<string, unknown>> = {
+  // Plan du 29/11/2026, levier 3 : le budget d'exécution arrête les générations qui dépassent leur budget dur.
+  '2026-11-29-generation-budget-enforce': { generationBudget: 'enforce' },
+};
+
 export class BillingSettingsService {
   /** Réglages courants, éventuellement servis depuis le cache. */
   async get(): Promise<BillingSettingsModel> {
@@ -82,6 +88,11 @@ export class BillingSettingsService {
       { $setOnInsert: DEFAULT_BILLING_SETTINGS },
       { upsert: true }
     );
+    // Bascules décidées une fois pour toutes : appliquées au premier démarrage qui les connaît, jamais rejouées (un
+    // administrateur peut ensuite revenir en arrière depuis le panel).
+    for (const [id, set] of Object.entries(SETTINGS_MIGRATIONS)) {
+      await BillingSettings.updateOne({ key: 'global', appliedMigrations: { $ne: id } }, { $set: set, $addToSet: { appliedMigrations: id } });
+    }
     this.invalidate();
     return this.get();
   }
@@ -145,6 +156,28 @@ export class BillingSettingsService {
    *
    * Une variable absente ne décide de rien : seul un `false` explicite coupe.
    */
+  /**
+   * Exécute une fois, pour toute la plateforme, une migration de données identifiée (marqueur dans les réglages).
+   * Le marqueur est posé AVANT l'exécution : une migration interrompue n'est pas rejouée en boucle au démarrage.
+   */
+  async runOnce(id: string, migrate: () => Promise<void>): Promise<boolean> {
+    await this.ensureExistsQuiet();
+    const claimed = await BillingSettings.updateOne({ key: 'global', appliedMigrations: { $ne: id } }, { $addToSet: { appliedMigrations: id } });
+    if (claimed.modifiedCount === 0) return false;
+    try {
+      await migrate();
+      logger.info('billing.migration_applied', { event: 'billing.migration_applied', id });
+    } catch (error) {
+      logger.error(`billing.migration_failed ${id}: ${error instanceof Error ? error.message : String(error)}`, { event: 'billing.migration_failed', id });
+    }
+    this.invalidate();
+    return true;
+  }
+
+  private async ensureExistsQuiet(): Promise<void> {
+    await BillingSettings.updateOne({ key: 'global' }, { $setOnInsert: DEFAULT_BILLING_SETTINGS }, { upsert: true });
+  }
+
   async isPaymentsEnabled(): Promise<boolean> {
     if (process.env.PAYMENTS_ENABLED === 'false') return false;
 

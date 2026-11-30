@@ -4,6 +4,13 @@ import { CustomRequest } from '../interfaces/express.interface';
 import { paymentRequiredBody } from '../middleware/billing.middleware';
 import {
   COMMUNICATION_PRICES,
+  CREDIT_UNITS,
+  CROISSANCE_WEEK_PASS_XAF,
+  DEPLOY_TEAM_SPACE_ANNUAL_XAF,
+  DEPLOY_TEAM_SPACE_XAF,
+  FIRST_PURCHASE_XAF,
+  GRAINE,
+  MeterPeriod,
   DELIVERABLES,
   EDIT_PRICE_XAF,
   FINAL_EDIT_WINDOW_DAYS,
@@ -106,6 +113,13 @@ export class OfferController {
         icode: ICODE,
         meters: Object.values(METERS),
         meterOptions: Object.entries(METER_OPTIONS).map(([code, option]) => ({ code, ...option })),
+        graine: GRAINE,
+        deployTeam: { monthlyXaf: DEPLOY_TEAM_SPACE_XAF, annualXaf: DEPLOY_TEAM_SPACE_ANNUAL_XAF },
+        firstPurchaseXaf: FIRST_PURCHASE_XAF,
+        croissanceWeekPassXaf: CROISSANCE_WEEK_PASS_XAF,
+        // L'unité affichée : 1 crédit = `creditUnits` unités de solde (25 F en zone CFA). Prix local d'un crédit :
+        // `perThousand.amount × creditUnits / 1000`.
+        creditUnits: CREDIT_UNITS,
         simulations: SIMULATION_PRICES,
         packs: Object.values(PACKS),
         // Prix publics d'iDomain (seule source des domaines), au format historique.
@@ -239,11 +253,33 @@ export class OfferController {
         ? (body.options.filter((option: unknown) => typeof option === 'string' && METER_OPTION_SET.has(option)) as MeterOption[])
         : undefined;
       const autoRecharge = typeof body.autoRecharge === 'boolean' ? body.autoRecharge : undefined;
+      const period = body.period === 'year' || body.period === 'month' ? (body.period as MeterPeriod) : undefined;
 
-      const result = await deployMeterService.configure(req.user!.uid, String(req.params.appUuid), { tier, options, autoRecharge });
+      const result = await deployMeterService.configure(req.user!.uid, String(req.params.appUuid), { tier, options, autoRecharge, period });
       await this.sendMeterResult(req, res, result, 'Compteur iDeploy');
     } catch (error) {
       fail(res, error, 'Le compteur n’a pas pu être modifié.');
+    }
+  };
+
+  /**
+   * Relevé de trafic des sites, envoyé par iDeploy (clé de service) : octets servis par application depuis le dernier
+   * relevé, dernière visite humaine et dernière modification. Alimente les règles de Graine.
+   */
+  recordTraffic = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const reports: unknown[] = Array.isArray(req.body?.reports) ? req.body.reports.slice(0, 5000) : [];
+      let recorded = 0;
+      for (const raw of reports) {
+        const r = raw as { appUuid?: unknown; bytes?: unknown; lastHumanVisitAt?: unknown; modifiedAt?: unknown };
+        if (typeof r.appUuid !== 'string' || typeof r.bytes !== 'number' || !Number.isFinite(r.bytes) || r.bytes < 0) continue;
+        const date = (value: unknown) => (typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? new Date(value) : undefined);
+        await deployMeterService.recordTraffic(r.appUuid, { bytes: r.bytes, lastHumanVisitAt: date(r.lastHumanVisitAt), modifiedAt: date(r.modifiedAt) });
+        recorded += 1;
+      }
+      res.json({ recorded });
+    } catch (error) {
+      fail(res, error, 'Relevé de trafic refusé.');
     }
   };
 

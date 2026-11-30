@@ -54,7 +54,7 @@
     "creativity": {
       "title": "Créativité",
       "help": "Plus vous montez, plus le modèle d’IA qui conçoit votre livrable est puissant. Le prix ne change pas avec le cran : l’esquisse est gratuite, la version finale se paie une fois.",
-      "cost": "{{cost}} F",
+      "cost": "{{cost}}",
       "levels": {
         "low": {
           "label": "Low",
@@ -78,10 +78,10 @@
           "label": "Ultra",
           "hint": "Le plus puissant",
           "description": "Le modèle le plus puissant conçoit et écrit votre livrable. Votre charte et vos chiffres restent exacts à tous les crans.",
-          "line": "Le plus puissant — pour une version Signature (+1 000 F)."
+          "line": "Le plus puissant — pour une version Signature (+16 crédits)."
         }
       },
-      "withCost": "{{label}} · {{cost}} F",
+      "withCost": "{{label}} · {{cost}}",
       "video": {
         "help": "Plus vous montez, plus le modèle qui conçoit votre vidéo est puissant. Le prix ne change pas avec le cran.",
         "levels": {
@@ -5810,8 +5810,8 @@
       "thenKinds": {
         "pass": "activation du forfait",
         "pack": "achat du pack",
-        "icode_project_pass": "Pass Projet iCode (1 000 F)",
-        "icode_pack_100": "100 modifications iCode (2 000 F)",
+        "icode_project_pass": "Pass Projet iCode (16 crédits)",
+        "icode_pack_100": "100 modifications iCode (32 crédits)",
         "unlock": "déblocage de la version finale",
         "domain": "commande du nom de domaine"
       }
@@ -5828,12 +5828,12 @@
       "quotaTitle": "Limite d’usage atteinte",
       "quotaResets": "Renouvellement : {{date}}",
       "walletTitle": "Solde insuffisant",
-      "price": "Prix : {{price}} F",
-      "walletBalance": "Portefeuille : {{balance}} F",
-      "walletMissing": "Il vous manque {{missing}} F",
-      "kitRemaining": "Kit Entreprise : plus que {{remaining}} F avant que tout le Kit soit débloqué (plafond {{cap}} F).",
+      "price": "Prix : {{price}}",
+      "walletBalance": "Portefeuille : {{balance}}",
+      "walletMissing": "Il vous manque {{missing}}",
+      "kitRemaining": "Kit Entreprise : plus que {{remaining}} avant que tout le Kit soit débloqué (plafond {{cap}}).",
       "lockedTitle": "Fichier de la version finale",
-      "unlock": "Débloquer la version finale — {{price}} F",
+      "unlock": "Débloquer la version finale — {{price}}",
       "topUpAndUnlock": "Recharger {{amount}} F et débloquer",
       "topUp": "Recharger {{amount}} F",
       "seeWallet": "Mon portefeuille"
@@ -5865,7 +5865,7 @@
       "bonusRule": "Bonus de recharge : +5 % dès 5 000 F, +10 % dès 10 000 F.",
       "passesTitle": "Forfaits du mois",
       "passesHint": "Vous ne payez jamais plus que le forfait : vos achats à l’unité du mois s’arrêtent à son prix, et il vous est alors offert jusqu’à la fin du mois.",
-      "capRule": "Plafond : vos achats à l’unité s’arrêtent à {{cap}} F par mois.",
+      "capRule": "Plafond : vos achats à l’unité s’arrêtent à {{cap}} par mois.",
       "activeUntil": "Actif jusqu’au {{date}}",
       "extend": "Prolonger",
       "activate": "Activer",
@@ -5894,8 +5894,8 @@
         "welcome_grant": "Cadeau d’accueil"
       },
       "recommended": "Recommandé",
-      "perDay": "≈ {{amount}} F par jour",
-      "saveYear": "vous économisez {{amount}} F",
+      "perDay": "soit {{amount}} par mois à l’année",
+      "saveYear": "vous économisez {{amount}}",
       "intent": {
         "title": "Votre choix",
         "perMonth": "par mois",
@@ -5903,11 +5903,12 @@
         "noProject": "Ce pack s’applique à un projet. Créez d’abord votre projet, puis revenez ici.",
         "createProject": "Créer mon projet",
         "forProject": "Pour le projet : {{project}}.",
-        "balance": "Votre solde : {{amount}} F",
+        "balance": "Votre solde : {{amount}}",
         "topUpFirst": "la recharge vous sera proposée",
-        "confirm": "Payer {{amount}} F",
+        "confirm": "Payer {{amount}}",
         "icodePack100": "iCode : 100 modifications"
-      }
+      },
+      "program": "Offert par {{sponsor}} : {{amount}}, utilisés avant votre solde, jusqu’au {{date}}"
     },
     "passes": {
       "croissance": "IDEM Croissance",
@@ -5918,14 +5919,14 @@
       "beta": "Bêta premium : les versions finales sont incluses.",
       "draftTitle": "Esquisse gratuite",
       "draftBody": "La version finale ajoute les données sourcées, la mise en page professionnelle, les fichiers sans signature et 30 jours de retouches.",
-      "kit": "Kit Entreprise du projet : {{spent}} F sur {{cap}} F — au-delà, tout le Kit est débloqué (au lieu de {{sum}} F à l’unité).",
-      "unlock": "Débloquer la version finale — {{price}} F",
+      "kit": "Kit Entreprise du projet : {{spent}} sur {{cap}} — au-delà, tout le Kit est débloqué (au lieu de {{sum}} à l’unité).",
+      "unlock": "Débloquer la version finale — {{price}}",
       "unlocked": "Version finale débloquée",
       "generateFinal": "Générer la version finale",
       "finalTitle": "Version finale",
       "signatureTitle": "Version Signature",
       "editableUntil": "Retouches gratuites jusqu’au {{date}}",
-      "signature": "Passer en Signature — {{price}} F",
+      "signature": "Passer en Signature — {{price}}",
       "unlockLabel": "Débloquer la version finale —",
       "signatureLabel": "Passer en Signature —"
     }
@@ -5956,7 +5957,7 @@
     "severalPlans": "{{count}} offres actives",
     "perMonth": "/mois",
     "credits": "Crédits",
-    "creditsShort": "{{count}} F",
+    "creditsShort": "{{count}}",
     "creditsOn": "Sur l’offre {{plan}}",
     "upgradeTo": "Passer à {{plan}}",
     "topTier": "Vous êtes sur l’offre la plus complète",
@@ -6141,7 +6142,7 @@
       "title": "Vos candidatures",
       "sentOn": "Envoyée le {{date}}",
       "reviewDelay": "réponse sous {{days}} jours ouvrés",
-      "bonusPaid": "{{amount}} F de bienvenue versés dans votre portefeuille.",
+      "bonusPaid": "{{amount}} de bienvenue versés dans votre portefeuille.",
       "reason": "Motif :",
       "loadError": "Vos candidatures ne se sont pas chargées.",
       "publicPage": "Voir la fiche publique"
@@ -6205,7 +6206,7 @@
     "perks": {
       "title": "Ce que vous obtenez",
       "welcome": {
-        "title": "{{amount}} F offerts",
+        "title": "{{amount}} offerts",
         "body": "Versés dans votre portefeuille à la validation, une fois par compte."
       },
       "topup": {

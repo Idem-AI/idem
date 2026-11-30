@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { PaywallService } from '../../services/paywall.service';
 import { BillingService } from '../../services/billing.service';
 import { CheckoutComponent } from '../checkout/checkout';
+import { BalanceCreditsPipe, CreditsPipe } from '@idem/shared-promotions/angular';
 import { BuyOfferRequest, PaymentRequiredPayload } from '../../models/billing.model';
 
 /**
@@ -22,7 +23,7 @@ import { BuyOfferRequest, PaymentRequiredPayload } from '../../models/billing.mo
   selector: 'app-paywall-host',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterModule, TranslateModule, CheckoutComponent],
+  imports: [CommonModule, RouterModule, TranslateModule, CheckoutComponent, CreditsPipe, BalanceCreditsPipe],
   template: `
     @if (paywall.pending(); as refusal) {
       <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" (click)="close()">
@@ -75,17 +76,17 @@ import { BuyOfferRequest, PaymentRequiredPayload } from '../../models/billing.mo
                   <p class="mb-2 text-sm font-medium text-text-primary">{{ refusal.label }}</p>
                 }
                 <div class="flex items-center justify-between text-sm">
-                  <span class="text-text-secondary">{{ 'billing.paywall.price' | translate: { price: (refusal.priceXaf | number: '1.0-0') } }}</span>
-                  <span class="text-text-tertiary">{{ 'billing.paywall.walletBalance' | translate: { balance: ((refusal.balanceXaf ?? 0) | number: '1.0-0') } }}</span>
+                  <span class="text-text-secondary">{{ 'billing.paywall.price' | translate: { price: (refusal.priceXaf | credits) } }}</span>
+                  <span class="text-text-tertiary">{{ 'billing.paywall.walletBalance' | translate: { balance: ((refusal.balanceXaf ?? 0) | balanceCredits) } }}</span>
                 </div>
                 @if (refusal.missingXaf) {
                   <p class="mt-2 text-sm font-medium text-warning">
-                    {{ 'billing.paywall.walletMissing' | translate: { missing: (refusal.missingXaf | number: '1.0-0') } }}
+                    {{ 'billing.paywall.walletMissing' | translate: { missing: (refusal.missingXaf | credits) } }}
                   </p>
                 }
                 @if (refusal.kit && !refusal.kit.complete) {
                   <p class="mt-2 text-xs text-text-tertiary">
-                    {{ 'billing.paywall.kitRemaining' | translate: { remaining: (refusal.kit.remainingXaf | number: '1.0-0'), cap: (refusal.kit.capXaf | number: '1.0-0') } }}
+                    {{ 'billing.paywall.kitRemaining' | translate: { remaining: (refusal.kit.remainingXaf | credits), cap: (refusal.kit.capXaf | credits) } }}
                   </p>
                 }
               </div>
@@ -93,7 +94,7 @@ import { BuyOfferRequest, PaymentRequiredPayload } from '../../models/billing.mo
               @if (unlockRequest(refusal); as request) {
                 @if ((refusal.balanceXaf ?? 0) >= refusal.priceXaf) {
                   <button type="button" class="inner-button w-full" [disabled]="buying()" (click)="unlock(request)">
-                    {{ 'billing.paywall.unlock' | translate: { price: (refusal.priceXaf | number: '1.0-0') } }}
+                    {{ 'billing.paywall.unlock' | translate: { price: (refusal.priceXaf | credits) } }}
                   </button>
                 } @else {
                   <button type="button" class="inner-button w-full" (click)="paywall.topUp(refusal.topupXaf ?? refusal.missingXaf ?? 0, request)">
@@ -118,7 +119,7 @@ import { BuyOfferRequest, PaymentRequiredPayload } from '../../models/billing.mo
                       (click)="paywall.topUp(offer.priceXaf, $any({ kind: offer.kind }))"
                     >
                       <span class="text-sm font-medium text-text-primary">{{ offer.label }}</span>
-                      <span class="text-sm font-semibold tabular-nums text-text-primary">{{ offer.priceXaf | number: '1.0-0' }} F</span>
+                      <span class="text-sm font-semibold tabular-nums text-text-primary">{{ offer.priceXaf | credits }}</span>
                     </button>
                   }
                 </div>

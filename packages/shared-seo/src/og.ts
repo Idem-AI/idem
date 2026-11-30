@@ -25,6 +25,7 @@ export const OG_KEYS = [
   'contact',
   'beta',
   'builders',
+  'competitions',
   'legal',
   'not-found',
 ] as const;

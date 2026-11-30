@@ -107,6 +107,54 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://idem.africa/fr/competitions</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://idem.africa/fr/competitions" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://idem.africa/en/competitions" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://idem.africa/en/competitions" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://idem.africa/fr/competitions/ijury</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://idem.africa/fr/competitions/ijury" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://idem.africa/en/competitions/ijury" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://idem.africa/en/competitions/ijury" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://idem.africa/fr/competitions/iprepa</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://idem.africa/fr/competitions/iprepa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://idem.africa/en/competitions/iprepa" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://idem.africa/en/competitions/iprepa" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://idem.africa/fr/competitions/ielan</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://idem.africa/fr/competitions/ielan" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://idem.africa/en/competitions/ielan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://idem.africa/en/competitions/ielan" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://idem.africa/fr/competitions/ipont</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://idem.africa/fr/competitions/ipont" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://idem.africa/en/competitions/ipont" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://idem.africa/en/competitions/ipont" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://idem.africa/fr/competitions/isceau</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://idem.africa/fr/competitions/isceau" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://idem.africa/en/competitions/isceau" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://idem.africa/en/competitions/isceau" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://idem.africa/fr/premium-beta</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://idem.africa/fr/premium-beta" />
     <xhtml:link rel="alternate" hreflang="en" href="https://idem.africa/en/premium-beta" />

@@ -14,6 +14,7 @@
  *   npx ts-node --transpile-only api/scripts/checkBilling.ts
  */
 
+import { OFFER_PRICE_SLOTS } from '../models/offer.model';
 import {
   ANNUAL_DISCOUNT_RATE,
   APPGEN_PROJECT_PASS_CREDITS,
@@ -312,8 +313,15 @@ check(
   missingInFile.map((product) => product.code).join(', ')
 );
 
-const unknownInFile = Object.keys(pricing.products).filter((code) => !byCode.has(code));
+// Les prix du modèle au portefeuille (`offer-*`) sont déclarés par `OFFER_PRICE_SLOTS`, pas par le catalogue.
+const unknownInFile = Object.keys(pricing.products).filter((code) => !byCode.has(code) && !(code in OFFER_PRICE_SLOTS));
 check('Le fichier ne tarifie aucun produit inconnu du code', unknownInFile.length === 0, unknownInFile.join(', '));
+const slotsMissing = Object.keys(OFFER_PRICE_SLOTS).filter((code) => !pricing.products[code]);
+check('Chaque prix du modèle au portefeuille a son entrée dans le fichier', slotsMissing.length === 0, slotsMissing.join(', '));
+const slotsDiffer = Object.entries(OFFER_PRICE_SLOTS)
+  .filter(([code, slot]) => pricing.products[code] && pricing.products[code].priceXaf !== slot.get())
+  .map(([code, slot]) => `${code} (fichier ${pricing.products[code].priceXaf}, code ${slot.get()})`);
+check('Le fichier et offer.model.ts donnent les mêmes prix', slotsDiffer.length === 0, slotsDiffer.join(', '));
 
 const driftingPrices = Object.entries(EXPECTED_PRICES).filter(
   ([code, price]) => pricing.products[code] && pricing.products[code].priceXaf !== price

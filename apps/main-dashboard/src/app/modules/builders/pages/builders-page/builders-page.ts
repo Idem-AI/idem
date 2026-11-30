@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ import { environment } from '../../../../../environments/environment';
 import { CurrentProjectService } from '../../../../shared/services/current-project.service';
 import { BuildersIllustrationComponent } from '../../../../shared/components/builders-illustration/builders-illustration';
 import { CoverCropperComponent } from '../../components/cover-cropper/cover-cropper';
+import { CreditsPipe } from '@idem/shared-promotions/angular';
 import { BuilderApplicationView, BuilderEligibility, BuildersService } from '../../services/builders.service';
 
 /** Refus de l'API qui ont leur propre phrase dans les traductions (`builders.errors.*`). */
@@ -36,11 +37,10 @@ const COVER_ERRORS = ['COVER_FORMAT', 'COVER_TOO_HEAVY', 'COVER_TOO_SMALL', 'COV
 @Component({
   selector: 'app-builders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [ CreditsPipe,
     ReactiveFormsModule,
     RouterLink,
     DatePipe,
-    DecimalPipe,
     TranslateModule,
     IdemLoaderComponent,
     BuildersIllustrationComponent,

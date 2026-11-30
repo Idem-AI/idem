@@ -13,7 +13,7 @@
     "ideploy-page.guard.title": "Protégé et surveillé",
     "ideploy-page.guard.lede": "Tout s'active depuis l'interface. Vous ne touchez jamais au serveur.",
     "ideploy-page.domain.title": "Une adresse qu'on reconnaît",
-    "ideploy-page.domain.lede": "Chaque application reçoit une adresse {$START_TAG_STRONG}.idem.africa{$CLOSE_TAG_STRONG} qui fonctionne dès la mise en ligne, avec son certificat. Dirigez votre propre domaine dessus quand vous êtes prêt — l'interface vous guide, fournisseur par fournisseur.",
+    "ideploy-page.domain.lede": "Chaque application reçoit une adresse {$START_TAG_STRONG}.ideploy.site{$CLOSE_TAG_STRONG} qui fonctionne dès la mise en ligne, avec son certificat. Dirigez votre propre domaine dessus quand vous êtes prêt — l'interface vous guide, fournisseur par fournisseur.",
     "ideploy-page.domain.body": "Le HTTPS est délivré et renouvelé pour vous. Aucun certificat à acheter, à téléverser ni à penser à remplacer.",
     "ideploy-page.catalogue.title": "Les logiciels que votre équipe connaît déjà, installés en un clic",
     "ideploy-page.catalogue.lede": "WordPress, Odoo, n8n, Supabase, Nextcloud, Grafana : les outils libres que font tourner des millions d'équipes. iDeploy les installe sur nos serveurs ou sur les vôtres, avec une adresse et des sauvegardes.",
@@ -21,7 +21,7 @@
     "ideploy-page.also.title": "Et aussi",
     "ideploy-page.price.title": "Votre première application est pour nous",
     "ideploy-page.price.lede": "L'offre gratuite suffit à un vrai projet en production, usage commercial compris. Vous payez le jour où il vous faut plus.",
-    "ideploy-page.price.paid": "Les offres payantes commencent à 2 999 F par mois. Mobile Money accepté, aucune carte exigée.",
+    "ideploy-page.price.paid": "Les offres payantes commencent à 125 F par mois. Mobile Money accepté, aucune carte exigée.",
     "ideploy-page.around.title": "D'où vient le code",
     "ideploy-page.around.body": "iDeploy héberge ce que vous lui donnez. Si vous ne l'avez pas encore écrit, c'est le reste d'IDEM qui s'en charge.",
     "ideploy-page.step.connect.title": "Branchez votre code",
@@ -80,11 +80,13 @@
     "ideploy-page.extra.team.description": "Invitations, rôles et variables partagées dans toute l'équipe.",
     "ideploy-page.free.apps": "2 applications hébergées",
     "ideploy-page.free.deployments": "5 mises en ligne gratuites",
-    "ideploy-page.free.domain": "Une adresse .idem.africa, plus un domaine à vous avec HTTPS",
+    "ideploy-page.free.domain": "Une adresse .ideploy.site avec HTTPS, pour 5 sites statiques",
     "ideploy-page.free.database": "1 base de données",
     "ideploy-page.free.commercial": "Usage commercial autorisé",
     "ideploy-page.ecosystem.icode.description": "Décrivez le site ou l'application qu'il vous faut : il s'écrit, puis passe directement à iDeploy.",
     "ideploy-page.ecosystem.idem.name": "La plateforme IDEM",
-    "ideploy-page.ecosystem.idem.description": "Marque, business plan, finances et documents juridiques — l'entreprise à laquelle l'application appartient."
+    "ideploy-page.ecosystem.idem.description": "Marque, business plan, finances et documents juridiques — l'entreprise à laquelle l'application appartient.",
+    "ideploy-page.price.perDay": "125 F par mois",
+    "ideploy-page.price.paidTail": "Au mois ou à l’année, payé en crédits rechargés en Mobile Money, aucune carte exigée."
   }
 }

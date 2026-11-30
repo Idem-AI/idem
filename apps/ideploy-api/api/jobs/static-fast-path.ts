@@ -30,8 +30,14 @@ import { STATIC_NGINX_CONF } from '../docker/build-packs';
 import { composeDirFile, composeProject, composeServiceName, generateComposeFile } from '../docker/compose';
 import { writeFirewallFile } from '../services/firewall-file.service';
 import { applyRoutes, retryPlatformCertificates } from '../services/routes-file.service';
+import { ensureProxyReaches } from '../services/proxy-reach.service';
+import logger from '../config/logger';
 import { ApplicationRow, PrivateKeyRow, ServerRow } from '../models/ideploy.types';
 import { buildSite, SiteBuild } from './static-build';
+import pool from '../config/db.config';
+import { SLEEP_NGINX_CONF, SLEEP_PAGE_HTML, staticConfForTier } from '../docker/graine-site';
+import { pagesScript, reviewSite, splitPages } from '../services/site-review.client';
+import { applySharedMeterState, isOnSharedServer } from './graine-shared-deploy';
 
 /** Versions gardées sur le serveur : la servie et deux d'avant. */
 const STATIC_RELEASES_KEPT = 3;
@@ -77,6 +83,14 @@ export function fastStaticCompose(app: ApplicationRow, siteDir: string, labels?:
 }
 
 export async function deployPrebuiltStatic(ctx: FastStaticContext): Promise<void> {
+  // Un site gratuit (Graine), ou un site Graine passé à la Vitrine, est servi par le serveur web commun.
+  {
+    const state = await meterStateOf(ctx.app.uuid);
+    if (state.tier === 'graine' || (state.tier === 'vitrine' && (await isOnSharedServer(ctx.server, ctx.key, ctx.app.uuid)))) {
+      const { deploySharedStatic } = await import('./graine-shared-deploy');
+      return deploySharedStatic(ctx, state);
+    }
+  }
   const { app, server, key, workdir, deploymentUuid, log } = ctx;
   const siteDir = `${workdir}/static`;
   const id = deploymentUuid.slice(0, 8);
@@ -101,7 +115,9 @@ export async function deployPrebuiltStatic(ctx: FastStaticContext): Promise<void
   routing.catch(() => undefined);
 
   // La configuration nginx : réécrite seulement si elle a changé (le dossier est monté, nginx la relit au reload).
-  const conf = Buffer.from(FAST_STATIC_NGINX_CONF, 'utf8').toString('base64');
+  // Elle dépend de l'offre tenue par IDEM : mention « Créé avec IDEM » sur Graine, page de veille si le site dort.
+  const meter = await meterStateOf(app.uuid);
+  const conf = Buffer.from(meter.status === 'active' ? staticConfForTier(meter.tier) : SLEEP_NGINX_CONF, 'utf8').toString('base64');
   const confScript = [
     `echo ${conf} | base64 -d > conf/default.conf.new`,
     'if cmp -s conf/default.conf.new conf/default.conf; then rm -f conf/default.conf.new; echo CONF_SAME; else mv -f conf/default.conf.new conf/default.conf; echo CONF_CHANGED; fi',
@@ -171,6 +187,23 @@ export async function deployPrebuiltStatic(ctx: FastStaticContext): Promise<void
     confChanged = /CONF_CHANGED/.test(r.stdout);
   });
 
+  // 1 bis. Un site gratuit (Graine) est relu avant d'être servi : imitation d'une organisation, codes secrets demandés.
+  if (meter.tier === 'graine') {
+    await ctx.step('Reviewing the free site', async () => {
+      const read = await executeRemoteCommand(server, key, pagesScript(`${siteDir}/${release}/html`), { noRetry: true });
+      const outcome = await reviewSite(app.uuid, app.fqdn?.split(',')[0]?.replace(/^https?:\/\//, '') || undefined, splitPages(read.stdout));
+      if (outcome.verdict === 'block') {
+        // La version refusée n'est jamais servie : elle est retirée, la version en ligne reste.
+        await executeRemoteCommand(server, key, `rm -rf ${q(`${siteDir}/${release}`)}`, { noRetry: true }).catch(() => undefined);
+        throw new Error(
+          `Publication refused for a free site: ${outcome.reason || 'it looks like an imitation of an organisation or asks for secret codes.'} ` +
+            'If this is a mistake, write to IDEM from the contact page.'
+        );
+      }
+      await log(outcome.verdict === 'ok' ? '✓ Free site reviewed.' : 'Review unavailable: published without review (logged as critical).');
+    });
+  }
+
   // 2. Le conteneur unique : créé s'il n'existe pas (ou si son compose a changé), sinon laissé tel quel.
   ctx.markSwitched();
   await ctx.step('Switching to the new version', async () => {
@@ -224,6 +257,25 @@ export async function deployPrebuiltStatic(ctx: FastStaticContext): Promise<void
     await log('✓ The site answers.');
   });
 
+  // 3 bis. …et le proxy le joint : ce que voit le visiteur. Sans ce contrôle, un conteneur hors du réseau partagé
+  // passait le contrôle ci-dessus (fait depuis le conteneur) et le site affichait « Bad Gateway » (30/11/2026).
+  if (ctx.network) {
+    const network = ctx.network;
+    await ctx.step('Checking the proxy reaches the site', async () => {
+      const reach = await ensureProxyReaches(server, key, service, 80, network);
+      if (reach.status === 'ok') {
+        await log(reach.repaired ? '✓ The proxy reaches the site (reconnected to its network).' : '✓ The proxy reaches the site.');
+        return;
+      }
+      if (reach.status === 'unknown') {
+        await log(`Proxy check skipped: ${reach.detail || 'no answer'}.`);
+        return;
+      }
+      logger.error('Proxy cannot reach a deployed site', { event: 'deploy.proxy_unreachable', appUuid: app.uuid, detail: reach.detail, alert: 'critical' });
+      throw new Error(`The site is running but the proxy cannot reach it: visitors would see "Bad Gateway".\n${reach.detail}`);
+    });
+  }
+
   // Une adresse dont le certificat avait échoué avant ce correctif : redemandé une fois.
   void retryPlatformCertificates(server, key, app, 80);
 
@@ -236,4 +288,57 @@ export async function deployPrebuiltStatic(ctx: FastStaticContext): Promise<void
       `docker images ${q(`ideploy-${app.uuid.toLowerCase()}`)} -q | xargs -r docker rmi >/dev/null 2>&1; true`,
     { noRetry: true }
   ).catch(() => undefined);
+}
+
+/** L'état voulu par IDEM pour une application (`idem_app_meters`) ; sans ligne, un site actif sans offre gratuite. */
+export async function meterStateOf(uuid: string): Promise<{ status: 'active' | 'asleep' | 'archived'; tier: string | null }> {
+  try {
+    const { rows } = await pool.query<{ status: 'active' | 'asleep' | 'archived'; tier: string | null }>(
+      'SELECT status, tier FROM idem_app_meters WHERE lower(application_uuid) = lower($1)',
+      [uuid]
+    );
+    return rows[0] ?? { status: 'active', tier: null };
+  } catch {
+    return { status: 'active', tier: null };
+  }
+}
+
+/**
+ * Applique la veille, le réveil ou un changement d'offre à un site de la voie rapide, sans arrêter son conteneur :
+ * seule la configuration nginx change (page de veille en 503 non indexable, ou le site avec ou sans la mention
+ * Graine), puis nginx la relit. Rend `false` si l'application n'est pas servie par la voie rapide : l'appelant
+ * l'arrête ou la relance alors comme les autres.
+ */
+export async function applyStaticMeterState(
+  app: ApplicationRow,
+  server: ServerRow,
+  key: PrivateKeyRow,
+  state: { status: 'active' | 'asleep' | 'archived'; tier: string | null }
+): Promise<{ handled: boolean; success: boolean; output: string }> {
+  // Un site du serveur commun des sites gratuits : un fichier témoin suffit.
+  const shared = await applySharedMeterState(server, key, app.uuid, state);
+  if (shared.handled) return shared;
+  const q = shellQuote;
+  const service = composeServiceName(app);
+  const project = composeProject(app);
+  const conf = state.status === 'active' ? staticConfForTier(state.tier) : SLEEP_NGINX_CONF;
+  const confB64 = Buffer.from(conf, 'utf8').toString('base64');
+  const pageB64 = Buffer.from(SLEEP_PAGE_HTML, 'utf8').toString('base64');
+  const script = [
+    `DIR=$(cat ${q(composeDirFile(app))} 2>/dev/null) || DIR=""`,
+    '[ -n "$DIR" ] && [ -L "$DIR/static/current" ] && [ -d "$DIR/static/conf" ] || { echo NOT_STATIC; exit 0; }',
+    'set -e',
+    'cd "$DIR/static"',
+    'mkdir -p sleep/html',
+    `echo ${pageB64} | base64 -d > sleep/html/index.html`,
+    'chmod -R a+rX sleep',
+    `echo ${confB64} | base64 -d > conf/default.conf.new`,
+    'mv -f conf/default.conf.new conf/default.conf',
+    'cd "$DIR"',
+    `if [ -z "$(docker ps -q -f ${q(`name=^${service}$`)})" ]; then docker compose -p ${q(project)} up -d 2>&1; else docker exec ${q(service)} nginx -s reload 2>&1; fi`,
+    'echo STATIC_APPLIED',
+  ].join('\n');
+  const r = await executeRemoteCommand(server, key, script, { noRetry: true });
+  if (/NOT_STATIC/.test(r.stdout)) return { handled: false, success: false, output: '' };
+  return { handled: true, success: r.exitCode === 0 && /STATIC_APPLIED/.test(r.stdout), output: r.stdout + r.stderr };
 }

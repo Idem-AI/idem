@@ -12,10 +12,32 @@
  *    automatique : les achats du mois qui atteignent le prix d'un forfait deviennent ce forfait ;
  *  - **Grandir** : commission sur les ventes, payeurs tiers, services humains.
  *
- * Plus de crédits : un seul PORTEFEUILLE en francs, rechargé par mobile money ou par code
- * IDEM, paie tous les services. Chaque service garde son unité (le livrable, la modification,
- * le jour, l'export, la simulation).
+ * LES CRÉDITS (plan du 29/11/2026) : un seul solde, rechargé par mobile money ou par code IDEM,
+ * paie tous les services. Le grand livre compte en unités de solde (1 unité = 1 F en zone CFA) ;
+ * la plateforme AFFICHE des crédits : 1 crédit = `CREDIT_UNITS` unités = 25 F en zone CFA, et un
+ * prix local par pays ailleurs (prix de la recharge × 25 / 3 000). Tous les prix ci-dessous sont des
+ * multiples de 25 : ils tombent sur un nombre entier de crédits. Les prix ont été DIVISÉS PAR 2,5
+ * (sauf les coûts de tiers : clips filmés par l'IA, domaines, honoraires), et tout ce qui se paie
+ * chaque mois a un prix mensuel et un prix annuel (11 mensualités, 10 pour les forfaits IDEM).
  */
+
+// ============================================
+// CRÉDITS
+// ============================================
+
+/** Unités de solde (F en zone CFA) dans un crédit. */
+export const CREDIT_UNITS = 25;
+
+/** Crédits d'un montant en unités (arrondi au crédit supérieur : le prix affiché n'est jamais sous-estimé). */
+export function creditsOf(units: number): number {
+  return Math.ceil(units / CREDIT_UNITS);
+}
+
+/**
+ * Bonus de recharge maximal (règle R1) : au-delà, une unité vaudrait moins que la valeur plancher de
+ * 0,85 F après 3 % de frais (0,97 / 0,85 − 1 = 14,1 %).
+ */
+export const MAX_TOPUP_BONUS_RATE = 0.141;
 
 // ============================================
 // PORTEFEUILLE
@@ -33,8 +55,17 @@ export const WALLET_ACCOUNT = 'wallet' as const;
 export const PREPAID_ACCOUNTS = ['appgen', 'icode_pass', 'vitrine_days'] as const;
 export type PrepaidAccount = (typeof PREPAID_ACCOUNTS)[number];
 
-/** Les comptes du grand livre : moteurs historiques, portefeuille et droits prépayés. */
-export type LedgerAccount = 'business' | 'appgen' | 'ideploy' | typeof WALLET_ACCOUNT | 'icode_pass' | 'vitrine_days';
+/**
+ * Crédits de programme (iÉlan, cohortes, partenaires) : un compte par programme, `programme:<id>`, jamais le
+ * portefeuille. Non remboursables, non transférables, consommés AVANT le portefeuille sur les services que le
+ * programme couvre, et expirés à la fin de la convention (plan du 29/11/2026, fichier 03 § 3).
+ */
+export type ProgramAccount = `programme:${string}`;
+export const programAccount = (programId: string): ProgramAccount => `programme:${programId}`;
+export const isProgramAccount = (account: string): account is ProgramAccount => account.startsWith('programme:');
+
+/** Les comptes du grand livre : moteurs historiques, portefeuille, droits prépayés et crédits de programme. */
+export type LedgerAccount = 'business' | 'appgen' | 'ideploy' | typeof WALLET_ACCOUNT | 'icode_pass' | 'vitrine_days' | ProgramAccount;
 
 /** Valeur d'un ancien crédit à la conversion en francs (prix de référence du crédit). */
 export const LEGACY_CREDIT_XAF = 13;
@@ -43,8 +74,8 @@ export const LEGACY_CREDIT_XAF = 13;
 export const TOPUP = {
   minXaf: 100,
   maxXaf: 500_000,
-  /** Les montants se règlent par pas de 50 F (pièces et monnaie mobile). */
-  stepXaf: 50,
+  /** Les montants se règlent au crédit (25 F). */
+  stepXaf: CREDIT_UNITS,
   /** Bonus de recharge, du plus haut palier au plus bas. */
   bonuses: [
     { fromXaf: 10_000, rate: 0.1 },
@@ -57,7 +88,8 @@ export const TOPUP = {
 /** Bonus accordé pour une recharge de ce montant. */
 export function topupBonusXaf(amountXaf: number): number {
   const tier = TOPUP.bonuses.find((bonus) => amountXaf >= bonus.fromXaf);
-  return tier ? Math.round(amountXaf * tier.rate) : 0;
+  // Arrondi au crédit inférieur : le solde reste un nombre entier de crédits.
+  return tier ? Math.floor((amountXaf * Math.min(tier.rate, MAX_TOPUP_BONUS_RATE)) / CREDIT_UNITS) * CREDIT_UNITS : 0;
 }
 
 /** Montant valide pour une recharge ? */
@@ -93,12 +125,12 @@ export interface DeliverableOffer {
 
 /** Les livrables du Kit Entreprise, au prix de leur version finale. */
 export const DELIVERABLES: Record<DeliverableKey, DeliverableOffer> = {
-  logo_brand: { key: 'logo_brand', label: 'Logo + charte graphique', priceXaf: 1500 },
-  business_plan: { key: 'business_plan', label: 'Business plan', priceXaf: 2000 },
-  pitch_deck: { key: 'pitch_deck', label: 'Pitch deck', priceXaf: 1000 },
-  legal_kit: { key: 'legal_kit', label: 'Kit juridique OHADA', priceXaf: 1500 },
-  financial_forecast: { key: 'financial_forecast', label: 'Prévisionnel 3 ans', priceXaf: 1000 },
-  business_card: { key: 'business_card', label: 'Cartes de visite', priceXaf: 500 },
+  logo_brand: { key: 'logo_brand', label: 'Logo + charte graphique', priceXaf: 600 },
+  business_plan: { key: 'business_plan', label: 'Business plan', priceXaf: 800 },
+  pitch_deck: { key: 'pitch_deck', label: 'Pitch deck', priceXaf: 400 },
+  legal_kit: { key: 'legal_kit', label: 'Kit juridique OHADA', priceXaf: 600 },
+  financial_forecast: { key: 'financial_forecast', label: 'Prévisionnel 3 ans', priceXaf: 400 },
+  business_card: { key: 'business_card', label: 'Cartes de visite', priceXaf: 200 },
 };
 
 export const DELIVERABLE_KEYS = Object.keys(DELIVERABLES) as DeliverableKey[];
@@ -108,24 +140,27 @@ export function isDeliverable(value: unknown): value is DeliverableKey {
 }
 
 /** Plafond d'un projet : au-delà, tout le Kit Entreprise est débloqué. */
-export let KIT_CAP_XAF = 2500;
+export let KIT_CAP_XAF = 1000;
 
 /** Somme des versions finales à l'unité (ancrage affiché à côté du Kit). */
 export let KIT_SUM_XAF = DELIVERABLE_KEYS.reduce((sum, key) => sum + DELIVERABLES[key].priceXaf, 0);
 
 /** Version Signature (modèles les plus puissants), par livrable, hors plafond. */
-export let SIGNATURE_PRICE_XAF = 1000;
+export let SIGNATURE_PRICE_XAF = 400;
+
+/** La toute première version finale d'un compte : 1 crédit (« le premier franc est le plus dur », P2). */
+export let FIRST_PURCHASE_XAF = CREDIT_UNITS;
 
 /** Retouches gratuites sur une version finale, après son achat. */
 export const FINAL_EDIT_WINDOW_DAYS = 30;
 
 /** Une retouche hors fenêtre et hors forfait. */
-export let EDIT_PRICE_XAF = 100;
+export let EDIT_PRICE_XAF = 50;
 
 /** Nouvelle mise en page d'un document déjà rédigé, hors fenêtre et hors forfait. */
 export const RELAYOUT_PRICE_XAF: Partial<Record<DeliverableKey, number>> = {
-  business_plan: 500,
-  pitch_deck: 300,
+  business_plan: 200,
+  pitch_deck: 125,
 };
 
 // ============================================
@@ -134,17 +169,18 @@ export const RELAYOUT_PRICE_XAF: Partial<Record<DeliverableKey, number>> = {
 
 /** Contenus de communication, à l'unité ; leur total du mois est plafonné au forfait Croissance. */
 export const COMMUNICATION_PRICES = {
-  flyer: 100,
-  ai_visual: 100,
-  carousel: 200,
+  flyer: 50,
+  ai_visual: 50,
+  carousel: 75,
   /** Vidéo motion design au périmètre de référence (15 s, un format, HD). */
-  motion_video: 300,
-  motion_video_rerender: 100,
-  /** Un plan filmé par l'IA (5 s), toujours en option et affiché à part. */
+  motion_video: 125,
+  motion_video_rerender: 50,
+  /** Un plan filmé par l'IA (5 s), toujours en option et affiché à part : coût de tiers, non divisé. */
   ai_clip: 1000,
-  editorial_calendar: 500,
-  communication_plan: 500,
-  communication_strategy: 1000,
+  editorial_calendar: 225,
+  communication_plan: 200,
+  communication_strategy: 400,
+  /** Clip vidéo IA : coût de tiers, non divisé. */
   short_video: 1500,
 } as const;
 
@@ -160,7 +196,7 @@ export interface PassOffer {
   code: PassCode;
   label: string;
   monthlyXaf: number;
-  /** 2 mois offerts sur 12. */
+  /** IDEM Croissance et Entreprise : 10 mensualités (2 mois offerts) ; Créateur : 11. */
   annualXaf: number;
   /** Ce que le forfait couvre. */
   covers: string[];
@@ -170,8 +206,8 @@ export const PASSES: Record<PassCode, PassOffer> = {
   croissance: {
     code: 'croissance',
     label: 'IDEM Croissance',
-    monthlyXaf: 3000,
-    annualXaf: 30000,
+    monthlyXaf: 1250,
+    annualXaf: 12500,
     covers: [
       'Communication sans limite (usage loyal)',
       'Retouches illimitées sur tous les livrables',
@@ -183,8 +219,8 @@ export const PASSES: Record<PassCode, PassOffer> = {
   entreprise: {
     code: 'entreprise',
     label: 'IDEM Entreprise',
-    monthlyXaf: 7500,
-    annualXaf: 75000,
+    monthlyXaf: 3150,
+    annualXaf: 31500,
     covers: [
       'Tout IDEM Croissance',
       'Compteur Application iDeploy inclus',
@@ -195,8 +231,8 @@ export const PASSES: Record<PassCode, PassOffer> = {
   createur: {
     code: 'createur',
     label: 'iVision Créateur',
-    monthlyXaf: 2000,
-    annualXaf: 20000,
+    monthlyXaf: 850,
+    annualXaf: 9400,
     covers: ['Exports HD sans signature (usage loyal : 60 visuels, 6 vidéos)'],
   },
 };
@@ -225,23 +261,28 @@ export function endOfMonth(at = new Date()): Date {
 /** Forfait offert à l'inscription. */
 export const WELCOME_PASS = { code: 'croissance' as PassCode, days: 7 };
 
+/** Passe IDEM Croissance de 7 jours (P1), compté dans le plafond du mois. */
+export let CROISSANCE_WEEK_PASS_XAF = 400;
+
 // ============================================
 // iCODE
 // ============================================
 
 export const ICODE = {
   /** Posséder le code : téléchargement, GitHub, déploiement en un clic. */
-  projectPassXaf: 1000,
+  projectPassXaf: 400,
   /** Modifications incluses dans le Pass Projet. */
   projectPassModifications: 30,
-  /** Une modification, « le prix d'un SMS ». */
-  modificationXaf: 25,
-  /** Une modification avec le modèle le plus puissant. */
-  premiumModificationXaf: 75,
+  /** Prix d'UNE modification (10 F) : elles se vendent par bloc de `modificationBlock` (2 crédits les 5). */
+  modificationXaf: 10,
+  /** Modifications d'un bloc acheté au portefeuille. */
+  modificationBlock: 5,
+  /** Une modification avec le modèle le plus puissant (3 unités d'un bloc). */
+  premiumModificationXaf: 30,
   /** Unités de modification consommées par une action premium. */
   premiumUnits: 3,
   /** Pack de 100 modifications. */
-  pack100Xaf: 2000,
+  pack100Xaf: 800,
   pack100Modifications: 100,
   /** Modifications incluses chaque mois dans le forfait Croissance. */
   croissanceModificationsPerMonth: 20,
@@ -255,39 +296,85 @@ export const ICODE = {
 // iDEPLOY — COMPTEURS
 // ============================================
 
-export type MeterTier = 'veille' | 'vitrine' | 'application' | 'application_plus' | 'boutique';
+export type MeterTier = 'graine' | 'veille' | 'vitrine' | 'application' | 'application_plus' | 'boutique';
+
+/** Période d'un abonnement d'hébergement. */
+export type MeterPeriod = 'month' | 'year';
 
 export interface MeterOffer {
   tier: MeterTier;
   label: string;
-  /** Prix par jour, en F. */
-  perDayXaf: number;
+  /** Prix par mois, en unités. */
+  monthlyXaf: number;
+  /** Prix par an (11 mensualités, arrondies), en unités. */
+  annualXaf: number;
   description: string;
 }
 
 export const METERS: Record<MeterTier, MeterOffer> = {
-  veille: { tier: 'veille', label: 'Veille', perDayXaf: 0, description: 'Site sur monprojet.idem.africa, réveillé à la visite' },
-  vitrine: { tier: 'vitrine', label: 'Vitrine', perDayXaf: 10, description: 'Site toujours allumé' },
-  application: { tier: 'application', label: 'Application', perDayXaf: 50, description: 'Application + base de données' },
-  application_plus: { tier: 'application_plus', label: 'Application+', perDayXaf: 150, description: '2 Go, sauvegardes quotidiennes' },
-  boutique: { tier: 'boutique', label: 'Boutique', perDayXaf: 0, description: 'Vitrine + paiement mobile money, 4 % par vente' },
+  graine: { tier: 'graine', label: 'Graine', monthlyXaf: 0, annualXaf: 0, description: 'Site statique gratuit sur <nom>.ideploy.site, 5 par compte' },
+  veille: { tier: 'veille', label: 'Veille', monthlyXaf: 0, annualXaf: 0, description: 'Application en veille, réveillée par un abonnement' },
+  vitrine: { tier: 'vitrine', label: 'Vitrine', monthlyXaf: 125, annualXaf: 1400, description: 'Site toujours en ligne, nom de domaine, référencement complet' },
+  application: { tier: 'application', label: 'Application', monthlyXaf: 625, annualXaf: 6900, description: 'Application + base de données' },
+  application_plus: { tier: 'application_plus', label: 'Application+', monthlyXaf: 1900, annualXaf: 21000, description: '2 Go, sauvegardes quotidiennes' },
+  boutique: { tier: 'boutique', label: 'Boutique', monthlyXaf: 0, annualXaf: 0, description: 'Vitrine + paiement mobile money, 4 % par vente' },
 };
 
 export const METER_TIERS = Object.keys(METERS) as MeterTier[];
 
 export type MeterOption = 'waf' | 'autoscaling' | 'backups' | 'monitoring' | 'database' | 'logs' | 'static_ip' | 'sovereign';
 
-/** Options du compteur, par jour. */
-export const METER_OPTIONS: Record<MeterOption, { label: string; perDayXaf: number }> = {
-  waf: { label: 'Pare-feu avancé', perDayXaf: 50 },
-  autoscaling: { label: 'Montée en charge automatique', perDayXaf: 70 },
-  backups: { label: 'Sauvegardes quotidiennes', perDayXaf: 35 },
-  monitoring: { label: 'Surveillance avancée + alertes', perDayXaf: 35 },
-  database: { label: 'Base de données supplémentaire', perDayXaf: 35 },
-  logs: { label: 'Journaux conservés 90 jours', perDayXaf: 15 },
-  static_ip: { label: 'IP statique dédiée', perDayXaf: 70 },
-  sovereign: { label: 'Résidence nationale des données', perDayXaf: 70 },
+/** Options de l'abonnement, par mois et par an. */
+export const METER_OPTIONS: Record<MeterOption, { label: string; monthlyXaf: number; annualXaf: number }> = {
+  waf: { label: 'Pare-feu avancé', monthlyXaf: 625, annualXaf: 6900 },
+  autoscaling: { label: 'Montée en charge automatique', monthlyXaf: 875, annualXaf: 9600 },
+  backups: { label: 'Sauvegardes quotidiennes', monthlyXaf: 450, annualXaf: 5000 },
+  monitoring: { label: 'Surveillance avancée + alertes', monthlyXaf: 450, annualXaf: 5000 },
+  database: { label: 'Base de données supplémentaire', monthlyXaf: 450, annualXaf: 5000 },
+  logs: { label: 'Journaux conservés 90 jours', monthlyXaf: 200, annualXaf: 2200 },
+  static_ip: { label: 'IP statique dédiée', monthlyXaf: 875, annualXaf: 9600 },
+  sovereign: { label: 'Résidence nationale des données', monthlyXaf: 875, annualXaf: 9600 },
 };
+
+/**
+ * GRAINE — l'hébergement gratuit (plan du 29/11/2026, fichier 16). Ouvert seulement sur un nœud dont le Mbps
+ * coûte moins de `GRAINE.maxMbpsXaf` (règle neutre, quel que soit le fournisseur).
+ */
+export const GRAINE = {
+  sitesPerAccount: 5,
+  /** Trafic gratuit par site et par mois, en octets (0,5 Go). */
+  monthlyBytesPerSite: 500 * 1024 * 1024,
+  /** Première alerte, puis seconde à 100 %. */
+  alertRatio: 0.8,
+  /** Jours en ligne après le dépassement du plafond. */
+  graceDays: 7,
+  /** Au-delà : veille immédiate (un pic ne consomme pas un mois de bande passante en un jour). */
+  hardStopRatio: 1.5,
+  /** Mois de suite au-delà du plafond après lesquels seule la Vitrine réactive le site. */
+  overLimitMonthsBeforeVitrine: 2,
+  /** Sans visite humaine ni modification pendant ce nombre de jours : veille. */
+  inactiveDays: 60,
+  /** Alertes avant la veille pour inactivité, en jours. */
+  inactivityAlertDays: [14, 3],
+  /** Durée de conservation d'un site en veille avant suppression (avis à J-30). */
+  keepAsleepDays: 365,
+  /** Seuil d'ouverture : prix du Mbps (95e centile) sous lequel Graine est tenable. */
+  maxMbpsXaf: 6286,
+} as const;
+
+/** Prix d'un abonnement d'hébergement pour une période, options comprises. */
+export function meterPeriodXaf(tier: MeterTier, options: MeterOption[] = [], period: MeterPeriod = 'month'): number {
+  const field = period === 'year' ? 'annualXaf' : 'monthlyXaf';
+  return METERS[tier][field] + options.reduce((sum, option) => sum + (METER_OPTIONS[option]?.[field] ?? 0), 0);
+}
+
+/** Durée couverte par une période, en jours. */
+export const METER_PERIOD_DAYS: Record<MeterPeriod, number> = { month: 30, year: 365 };
+
+/** Équivalent journalier (affichage des jours couverts et des alertes de solde). */
+export function meterDailyXaf(tier: MeterTier, options: MeterOption[] = []): number {
+  return meterPeriodXaf(tier, options, 'month') / METER_PERIOD_DAYS.month;
+}
 
 /** Commission de la Boutique sur chaque vente encaissée, frais mobile money compris. */
 export const BOUTIQUE_COMMISSION_RATE = 0.04;
@@ -299,12 +386,10 @@ export const METER_ALERT_DAYS = 3;
 export const METER_SLEEP_GRACE_DAYS = 30;
 
 /** Espace équipe iDeploy (jusqu'à 5 membres), par mois. */
-export let DEPLOY_TEAM_SPACE_XAF = 1500;
+export let DEPLOY_TEAM_SPACE_XAF = 625;
 
-/** Prix d'un compteur pour une journée, options comprises. */
-export function meterDailyXaf(tier: MeterTier, options: MeterOption[] = []): number {
-  return METERS[tier].perDayXaf + options.reduce((sum, option) => sum + (METER_OPTIONS[option]?.perDayXaf ?? 0), 0);
-}
+/** Espace équipe iDeploy, par an (11 mensualités). */
+export let DEPLOY_TEAM_SPACE_ANNUAL_XAF = 6900;
 
 // ============================================
 // iSIMULATE
@@ -314,10 +399,10 @@ export type SimulationOffer = 'run' | 'report' | 'rerun' | 'deep';
 
 /** Prix projet IDEM / prix public (business plan importé). */
 export const SIMULATION_PRICES: Record<SimulationOffer, { idemXaf: number; publicXaf: number; label: string }> = {
-  run: { idemXaf: 1500, publicXaf: 2500, label: 'Simulation complète' },
-  report: { idemXaf: 2000, publicXaf: 2000, label: 'Rapport pour la banque' },
-  rerun: { idemXaf: 500, publicXaf: 500, label: 'Re-simulation (sous 90 jours)' },
-  deep: { idemXaf: 7500, publicXaf: 9500, label: 'Simulation approfondie' },
+  run: { idemXaf: 600, publicXaf: 1000, label: 'Simulation complète' },
+  report: { idemXaf: 800, publicXaf: 800, label: 'Rapport pour la banque' },
+  rerun: { idemXaf: 200, publicXaf: 200, label: 'Re-simulation (sous 90 jours)' },
+  deep: { idemXaf: 3000, publicXaf: 3800, label: 'Simulation approfondie' },
 };
 
 /** Le niveau de simulation demandé par l'ancienne API, ramené aux offres. */
@@ -344,19 +429,19 @@ export const PACKS: Record<PackCode, PackOffer> = {
   lancement: {
     code: 'lancement',
     label: 'Pack Lancement',
-    priceXaf: 5000,
+    priceXaf: 2000,
     description: 'Kit Entreprise + Pass Projet iCode (30 modifications) + 3 mois de site vitrine allumé',
   },
   lancement_domaine: {
     code: 'lancement_domaine',
     label: 'Pack Lancement + domaine',
-    priceXaf: 9900,
-    description: 'Pack Lancement + un domaine .africa pendant un an, au coût',
+    priceXaf: 8925,
+    description: 'Pack Lancement + un domaine .com pendant un an, au coût',
   },
   a_plusieurs: {
     code: 'a_plusieurs',
     label: 'À plusieurs',
-    priceXaf: 20000,
+    priceXaf: 8000,
     description: '5 Packs Lancement à offrir (le 5ᵉ offert) : association, tontine, coopérative',
   },
 };
@@ -460,18 +545,21 @@ export const OFFER_PRICE_SLOTS: Record<string, OfferPriceSlot> = {
   'offer-icode-premium': { label: 'Modification iCode (modèle le plus puissant)', group: 'offer-icode', get: () => ICODE.premiumModificationXaf, set: (v) => (mutableIcode.premiumModificationXaf = v as never) },
   'offer-icode-pack-100': { label: 'Pack 100 modifications iCode', group: 'offer-icode', get: () => ICODE.pack100Xaf, set: (v) => (mutableIcode.pack100Xaf = v as never) },
   ...Object.fromEntries(
-    METER_TIERS.filter((tier) => tier !== 'veille' && tier !== 'boutique').map((tier) => [
-      `offer-meter-${tier}`,
-      { label: `Compteur ${METERS[tier].label} — par jour`, group: 'offer-ideploy', get: () => METERS[tier].perDayXaf, set: (v: number) => (METERS[tier].perDayXaf = v) },
+    METER_TIERS.filter((tier) => METERS[tier].monthlyXaf > 0).flatMap((tier) => [
+      [`offer-meter-${tier}-month`, { label: `${METERS[tier].label} — par mois`, group: 'offer-ideploy', get: () => METERS[tier].monthlyXaf, set: (v: number) => (METERS[tier].monthlyXaf = v) }],
+      [`offer-meter-${tier}-year`, { label: `${METERS[tier].label} — par an`, group: 'offer-ideploy', get: () => METERS[tier].annualXaf, set: (v: number) => (METERS[tier].annualXaf = v) }],
     ])
   ),
   ...Object.fromEntries(
-    (Object.keys(METER_OPTIONS) as MeterOption[]).map((option) => [
-      `offer-meter-option-${option}`,
-      { label: `Option ${METER_OPTIONS[option].label} — par jour`, group: 'offer-ideploy', get: () => METER_OPTIONS[option].perDayXaf, set: (v: number) => (METER_OPTIONS[option].perDayXaf = v) },
+    (Object.keys(METER_OPTIONS) as MeterOption[]).flatMap((option) => [
+      [`offer-meter-option-${option}-month`, { label: `Option ${METER_OPTIONS[option].label} — par mois`, group: 'offer-ideploy', get: () => METER_OPTIONS[option].monthlyXaf, set: (v: number) => (METER_OPTIONS[option].monthlyXaf = v) }],
+      [`offer-meter-option-${option}-year`, { label: `Option ${METER_OPTIONS[option].label} — par an`, group: 'offer-ideploy', get: () => METER_OPTIONS[option].annualXaf, set: (v: number) => (METER_OPTIONS[option].annualXaf = v) }],
     ])
   ),
   'offer-deploy-team': { label: 'Espace équipe iDeploy — par mois', group: 'offer-ideploy', get: () => DEPLOY_TEAM_SPACE_XAF, set: (v) => (DEPLOY_TEAM_SPACE_XAF = v) },
+  'offer-deploy-team-year': { label: 'Espace équipe iDeploy — par an', group: 'offer-ideploy', get: () => DEPLOY_TEAM_SPACE_ANNUAL_XAF, set: (v) => (DEPLOY_TEAM_SPACE_ANNUAL_XAF = v) },
+  'offer-first-purchase': { label: 'Première version finale d’un compte', group: 'offer-idem', get: () => FIRST_PURCHASE_XAF, set: (v) => (FIRST_PURCHASE_XAF = v) },
+  'offer-pass-croissance-week': { label: 'IDEM Croissance — passe 7 jours', group: 'offer-passes', get: () => CROISSANCE_WEEK_PASS_XAF, set: (v) => (CROISSANCE_WEEK_PASS_XAF = v) },
   ...Object.fromEntries(
     (Object.keys(SIMULATION_PRICES) as SimulationOffer[]).map((offer) => [
       `offer-sim-${offer}`,

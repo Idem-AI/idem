@@ -2,6 +2,8 @@ import { CreativityLevel, normalizeCreativity } from '../../models/creativity.mo
 import { coverContent, GraphicDocument, withDataChart, WRITING_RULES } from '@idem/graphic-engine';
 import { PromptConfig, PromptService } from '../prompt.service';
 import { AI_CONFIG } from '../../config/ai.config';
+import { WEB_RESULT_BUDGETS } from '../../config/generation-budgets';
+import { classifySector } from '../research/sector-classifier';
 
 import { ProjectModel } from '../../models/project.model';
 import logger from '../../config/logger';
@@ -602,10 +604,17 @@ export class BusinessPlanService extends GenericService {
       await cacheService.set(cacheKey, updated, { prefix: 'ai', ttl: 7200 });
     };
 
+    // Plafond de recherche web du plan, et secteur (lu par un agent) pour la recherche partagée par secteur et pays.
+    const sector = forceRegenerate || targetSections.length > 0
+      ? null
+      : await classifySector(this.promptService, { projectId, projectContext: projectDescription, userId });
     await researchTeamService.runResearchTeam(
       sectionsToGenerate,
       {
         projectContext: projectDescription,
+        webResultBudget: WEB_RESULT_BUDGETS.business_plan,
+        sector,
+        country: project.additionalInfos?.country || undefined,
         // Identité stable pour le cache des recherches : une régénération du même projet doit
         // RÉUTILISER les faits déjà collectés.
         projectId,

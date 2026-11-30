@@ -33,7 +33,7 @@ export function pageSeoText(id: LandingPageId, locale: 'fr' | 'en'): PageSeoText
     case 'pricing':
       return {
         title: $localize`:@@seo.pricing.title:IDEM pricing — Packs to launch a profitable business`,
-        description: $localize`:@@seo.pricing.description:Create for free, pay only for what you keep, by Mobile Money: Business Kit 2,500 F, Launch Pack 5,000 F, IDEM Growth 3,000 F a month.`,
+        description: $localize`:@@seo.pricing.description:Create for free, pay only for what you keep, by Mobile Money: Business Kit 1,000 F, Launch Pack 2,000 F, IDEM Growth 1,250 F a month, 5 static websites hosted free.`,
         crumb: $localize`:@@seo.pricing.crumb:Pricing`,
         imageAlt: $localize`:@@seo.pricing.imageAlt:IDEM pricing — Cowrie shells, the historic currency of West Africa.`,
       };
@@ -124,6 +124,48 @@ export function pageSeoText(id: LandingPageId, locale: 'fr' | 'en'): PageSeoText
         description: $localize`:@@seo.contact.description:A question, a partnership or a project? Write to the IDEM team: we help entrepreneurs build and launch profitable businesses.`,
         crumb: $localize`:@@seo.contact.crumb:Contact`,
         imageAlt: $localize`:@@seo.contact.imageAlt:Contact IDEM — A talking drum.`,
+      };
+    case 'competitions':
+      return {
+        title: $localize`:@@seo.competitions.title:IDEM Competitions — Competitions judged fairly`,
+        description: $localize`:@@seo.competitions.description:Applicant portal, applications analysed with quoted evidence, a report per application and IDEM credits for applicants and winners. Your jury decides.`,
+        crumb: $localize`:@@seo.competitions.crumb:IDEM Competitions`,
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-ijury':
+      return {
+        title: $localize`:@@seo.competitionsIjury.title:iJury — Applications read in full, scores justified`,
+        description: $localize`:@@seo.competitionsIjury.description:iJury reads every document, ties each claim to its quote, compares figures and explains each score. A report per application; your jury decides.`,
+        crumb: 'iJury',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-iprepa':
+      return {
+        title: $localize`:@@seo.competitionsIprepa.title:iPrépa — Better-prepared applicants, on equal terms`,
+        description: $localize`:@@seo.competitionsIprepa.description:Give your applicants IDEM credits to prepare their business plan and presentation. Optional, invisible to the jury, with a template open to all.`,
+        crumb: 'iPrépa',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-ielan':
+      return {
+        title: $localize`:@@seo.competitionsIelan.title:iÉlan — The winners’ pack, after the award`,
+        description: $localize`:@@seo.competitionsIelan.description:IDEM credits and partner benefits for your winners, followed for the whole agreement, with an aggregated usage report for your sponsors.`,
+        crumb: 'iÉlan',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-ipont':
+      return {
+        title: $localize`:@@seo.competitionsIpont.title:iPont — A partner network without favourites`,
+        description: $localize`:@@seo.competitionsIpont.description:Banks, incubators, experts: a public directory in a neutral order that changes every day. No partner pays to be first.`,
+        crumb: 'iPont',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-isceau':
+      return {
+        title: $localize`:@@seo.competitionsIsceau.title:iSceau — An expert report verified with one code`,
+        description: $localize`:@@seo.competitionsIsceau.description:A registered expert signs the report; a banker or a jury enters its code and sees whether it is intact and who signed it.`,
+        crumb: 'iSceau',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
       };
     case 'builders':
       return {

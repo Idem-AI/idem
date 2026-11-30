@@ -85,6 +85,11 @@
       "eyebrow": "Idem Builders",
       "title": "Built with IDEM, carried by Africa",
       "subtitle": "The programme that showcases African projects run with IDEM: visibility, discounts and bonuses."
+    },
+    "competitions": {
+      "eyebrow": "IDEM Competitions",
+      "title": "Competitions judged fairly",
+      "subtitle": "Applicant portal, applications read in full with quoted evidence, a report per application. Your jury decides."
     }
   }
 }

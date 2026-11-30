@@ -2,6 +2,7 @@ import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BUILDERS_PROGRAM, type BuilderShowcaseEntry } from '@idem/shared-models/builders/program';
+import { formatPriceCredits } from '@idem/shared-promotions';
 import { environment } from '../../../environments/environment';
 import { PageArtComponent } from '../../shared/components/page-art/page-art';
 import { BuildersArtComponent } from './builders-art';
@@ -16,7 +17,6 @@ interface Row {
 type ShowcaseState = 'loading' | 'ready' | 'error';
 
 const percent = (rate: number) => Math.round(rate * 100);
-const francs = (amount: number) => amount.toLocaleString('fr-FR').replace(/\s/g, ' ');
 
 /**
  * Idem Builders : le programme qui fait connaître les projets africains gérés
@@ -65,7 +65,7 @@ export class BuildersPage {
   /** Les avantages, chiffres compris : ils viennent de `BUILDERS_PROGRAM`. */
   protected readonly perks: Row[] = [
     {
-      title: $localize`:@@builders-page.benefit.welcome.title:${francs(BUILDERS_PROGRAM.welcomeBonusXaf)}:amount: F when you are accepted`,
+      title: $localize`:@@builders-page.benefit.welcome.title:${formatPriceCredits(BUILDERS_PROGRAM.welcomeBonusXaf)}:amount: when you are accepted`,
       description: $localize`:@@builders-page.benefit.welcome.body:Paid into your wallet once per account, for any IDEM service.`,
     },
     {
@@ -95,9 +95,9 @@ export class BuildersPage {
    * inscrit (bonus de bienvenue, bonus Builders sur une recharge de 10 000 F).
    */
   protected readonly ledger = {
-    welcome: `+${francs(BUILDERS_PROGRAM.welcomeBonusXaf)} F`,
-    topup: `+${francs(10_000)} F`,
-    topupBonus: `+${francs(Math.round(10_000 * BUILDERS_PROGRAM.topupBonusRate))} F`,
+    welcome: `+${formatPriceCredits(BUILDERS_PROGRAM.welcomeBonusXaf)}`,
+    topup: `+${formatPriceCredits(10_000)}`,
+    topupBonus: `+${formatPriceCredits(Math.round(10_000 * BUILDERS_PROGRAM.topupBonusRate))}`,
     topupRate: percent(BUILDERS_PROGRAM.topupBonusRate),
   };
 

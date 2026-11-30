@@ -1491,7 +1491,7 @@ const MAX_SEARCH_QUERIES = 3;
  * Résultats web injectés par appel fondé (le greffon les facture tous, utilisés ou non). Diagnostic RS3 : 12 → 8 par
  * défaut (0,048 $ → 0,032 $ par section) — au-delà, les résultats se recoupent. `IDEM_WEB_RESULTS_PER_CALL` le règle.
  */
-const WEB_RESULTS_PER_CALL = Math.max(3, Math.min(SEARCH_RESULTS_PER_QUERY * MAX_SEARCH_QUERIES, Number(process.env.IDEM_WEB_RESULTS_PER_CALL ?? 8) || 8));
+export const WEB_RESULTS_PER_CALL = Math.max(3, Math.min(SEARCH_RESULTS_PER_QUERY * MAX_SEARCH_QUERIES, Number(process.env.IDEM_WEB_RESULTS_PER_CALL ?? 8) || 8));
 
 /** Greffon `web` d'OpenRouter (moteur Exa) : 4 $ pour 1 000 résultats. */
 const WEB_RESULT_USD = 0.004;

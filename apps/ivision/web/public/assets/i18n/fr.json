@@ -295,7 +295,7 @@
     "history": "Conversations",
     "noHistory": "Aucune conversation pour l’instant.",
     "brands": "Ma marque",
-    "credits": "{{count}} F",
+    "credits": "{{count}}",
     "account": "Mon compte",
     "tabs": "Sections de l’atelier",
     "montage": "Montage",
@@ -452,14 +452,14 @@
       "downloadFormat": "Choisissez le format",
       "downloadReady": "Prêt",
       "downloadIncluded": "Inclus",
-      "downloadPrice": "{{cost}} F",
+      "downloadPrice": "{{cost}}",
       "downloadPreparing": "Préparation du MP4… {{percent}} %",
       "broken": "{{count}} scène(s) ne s’exécute(nt) pas : ouvrez « Modifier » et appuyez sur « Corriger » avant de télécharger.",
       "downloadSigned": "Télécharger (signé)",
       "downloadHd": "Télécharger en HD",
-      "exportHd": "Export HD sans signature · {{price}} F",
+      "exportHd": "Export HD sans signature · {{price}}",
       "exportHdFree": "Export HD sans signature · Gratuit",
-      "exportMissing": "Il manque {{missing}} F dans votre portefeuille.",
+      "exportMissing": "Il manque {{missing}} dans votre portefeuille.",
       "fit": "Ajuster à l’écran",
       "actualSize": "Taille réelle",
       "imageFailed": "L’image n’a pas pu être chargée.",
@@ -474,7 +474,7 @@
     },
     "payment": {
       "cta": "Recharger mon portefeuille",
-      "detail": "Ce plan ou cet export coûte {{cost}} F ; votre portefeuille IDEM en contient {{balance}}. Votre demande est gardée : relancez-la après la recharge.",
+      "detail": "Ce plan ou cet export coûte {{cost}} ; votre portefeuille IDEM en contient {{balance}}. Votre demande est gardée : relancez-la après la recharge.",
       "short": "Votre portefeuille ne suffit pas pour cet export."
     },
     "progress": {
@@ -511,15 +511,15 @@
       "photo": "Avec photo",
       "voice": "Voix off",
       "voiceHint": "Une voix dit le message, scène par scène, dans la langue de votre demande.",
-      "price": "Création gratuite · export HD {{cost}} F",
+      "price": "Création gratuite · export HD {{cost}}",
       "priceFree": "Création gratuite · export HD gratuit",
       "removeSilences": "Retirer les blancs",
       "music": "Musique",
       "readFromText": "Durée et format lus dans votre demande.",
       "aiClips": "Plans filmés par l’IA",
-      "aiClipsHint": "Des plans de 5 s filmés par l’IA (1 000 F l’un), en plus du motion design et des images de banque. Un plan non utilisé est restitué.",
+      "aiClipsHint": "Des plans de 5 s filmés par l’IA (40 crédits l’un), en plus du motion design et des images de banque. Un plan non utilisé est restitué.",
       "aiClipsNone": "Sans plan filmé par l’IA",
-      "aiClipsCount": "{{count}} plan(s) filmé(s) · +{{price}} F"
+      "aiClipsCount": "{{count}} plan(s) filmé(s) · +{{price}}"
     },
     "choice": {
       "palettes": "Palette",
@@ -646,7 +646,7 @@
     "quality": "Qualité",
     "exportCta": "Exporter",
     "included": "Inclus",
-    "price": "{{cost}} F",
+    "price": "{{cost}}",
     "rendering": "Rendu en cours — {{percent}} %",
     "legacyTitle": "Vidéo de l’ancien moteur",
     "legacyBody": "Cette vidéo a été faite avant le nouveau moteur : elle se télécharge depuis la conversation, mais ne se retouche plus. Demandez une nouvelle vidéo pour la changer.",
@@ -663,7 +663,7 @@
       "why": "L’aperçu se joue en direct dans votre navigateur ; le MP4 est filmé image par image sur nos serveurs.",
       "progress": "Avancement du MP4",
       "cta": "Télécharger",
-      "ctaPaid": "Télécharger · {{cost}} crédits",
+      "ctaPaid": "Télécharger · {{cost}}",
       "saving": "Téléchargement…",
       "cancel": "Ne pas télécharger",
       "autoHint": "Le téléchargement démarrera tout seul dès que le fichier sera prêt. Vous pouvez continuer à retoucher la vidéo.",
@@ -748,7 +748,7 @@
       "none": "Aucune (vidéo intacte)"
     },
     "music": "Musique douce sous la voix",
-    "price": "Création gratuite · export HD {{cost}} F",
+    "price": "Création gratuite · export HD {{cost}}",
     "start": "Monter ma vidéo",
     "uploading": "Envoi de la vidéo… {{percent}} %",
     "mine": "Mes montages",
@@ -772,7 +772,7 @@
     "loadError": "Ce montage n’a pas pu être chargé.",
     "failed": "Le montage n’a pas abouti.",
     "failedNoSpeech": "Aucune parole n’a été entendue dans cette vidéo.",
-    "refunded": "Vos {{cost}} F ont été restitués.",
+    "refunded": "Vos {{cost}} ont été restitués.",
     "retry": "Essayer avec une autre vidéo",
     "saveFailed": "La retouche n’a pas été enregistrée.",
     "transcript": "Ce que vous dites",
@@ -973,7 +973,7 @@
       },
       "credits": {
         "title": "Votre portefeuille",
-        "body": "Créer est gratuit et signé « Créé avec iVision ». L’export HD sans signature se paie depuis votre portefeuille IDEM, et tout est inclus avec iVision Créateur (2 000 F/mois)."
+        "body": "Créer est gratuit et signé « Créé avec iVision ». L’export HD sans signature se paie depuis votre portefeuille IDEM, et tout est inclus avec iVision Créateur (34 crédits par mois)."
       },
       "done": {
         "title": "À vous de jouer !",
@@ -1059,12 +1059,13 @@
           "end": "."
         }
       ],
-      "lead": "Visuels et vidéos se créent gratuitement, marqués « Fait avec iVision ». Vous ne payez que le fichier HD sans la marque, dès 100 F, par mobile money.",
+      "lead": "Visuels et vidéos se créent gratuitement, marqués « Fait avec iVision ». Vous ne payez que le fichier HD sans la marque, dès 50 F, par mobile money.",
       "secondary": "Voir les prix"
     },
     "free": {
       "title": "pour créer, sans limite de durée",
-      "text": "Visuels, vidéos, retouches écrites : tout se crée gratuitement avec vos crédits du jour. Le fichier porte la mention « Fait avec iVision »."
+      "text": "Visuels, vidéos, retouches écrites : tout se crée gratuitement avec vos crédits du jour. Le fichier porte la mention « Fait avec iVision ».",
+      "zero": "0 F"
     },
     "offers": {
       "title": "Ce que vous payez, et seulement quand vous gardez",
@@ -1086,8 +1087,8 @@
         "who": "Pour qui publie chaque semaine",
         "name": "iVision Créateur",
         "cadence": "par mois",
-        "perDay": "{{amount}} F par jour",
-        "worth": "{{amount}} F à l'unité",
+        "perDay": "{{amount}} par semaine",
+        "worth": "{{amount}} à l'unité",
         "bullets": [
           "Tous vos exports HD sans la marque",
           "Jusqu'à 60 visuels et 6 vidéos par mois",

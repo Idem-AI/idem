@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
-import { PromoBannerComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
+import { PromoBannerComponent, PromoPriceComponent, PromotionsStore, CreditsPipe, BalanceCreditsPipe } from '@idem/shared-promotions/angular';
 import { BillingService } from '../../../billing/services/billing.service';
 import {
   BuyOfferRequest,
@@ -38,7 +38,7 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
 @Component({
   selector: 'app-account-plans',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, IdemLoaderComponent, CheckoutComponent, WalletIllustrationComponent, PromoPriceComponent, PromoBannerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, IdemLoaderComponent, CheckoutComponent, WalletIllustrationComponent, PromoPriceComponent, PromoBannerComponent, CreditsPipe, BalanceCreditsPipe],
   template: `
     @if (offers() && wallet(); as w) {
       <!-- La campagne en cours (bêta gratuite…) : rien ne s'affiche sans campagne. -->
@@ -47,7 +47,7 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
       <section class="glass-card mb-8 grid gap-6 p-5 sm:grid-cols-[1fr_10rem] sm:items-center">
         <div>
           <p class="text-sm text-text-tertiary">{{ 'billing.wallet.balance' | translate }}</p>
-          <p class="mt-1 text-3xl font-bold tabular-nums text-text-primary">{{ w.balanceXaf | number: '1.0-0' }} F</p>
+          <p class="mt-1 text-3xl font-bold tabular-nums text-text-primary">{{ w.balanceXaf | balanceCredits }}</p>
 
           <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">
             @if (w.beta.active) {
@@ -76,9 +76,9 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
                 [class.!border-primary]="topupAmount() === amount.amountXaf"
                 (click)="topupAmount.set(amount.amountXaf)"
               >
-                {{ amount.amountXaf | number: '1.0-0' }} F
+                {{ amount.amountXaf | credits }} · {{ amount.amountXaf | number: '1.0-0' }} F
                 @if (amount.bonusXaf) {
-                  <span class="text-success">+{{ amount.bonusXaf | number: '1.0-0' }}</span>
+                  <span class="text-success">+{{ amount.bonusXaf | credits }}</span>
                 }
               </button>
             }
@@ -160,7 +160,7 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
             }
 
             <p class="mt-4 text-sm text-text-secondary">
-              {{ 'billing.wallet.intent.balance' | translate: { amount: (w.balanceXaf | number: '1.0-0') } }}
+              {{ 'billing.wallet.intent.balance' | translate: { amount: (w.balanceXaf | balanceCredits) } }}
               @if (w.balanceXaf < want.finalXaf) {
                 · {{ 'billing.wallet.intent.topUpFirst' | translate }}
               }
@@ -174,7 +174,7 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
                 @if (busy() === 'intent') {
                   <idem-loader size="xs" />
                 }
-                {{ 'billing.wallet.intent.confirm' | translate: { amount: (want.finalXaf | number: '1.0-0') } }}
+                {{ 'billing.wallet.intent.confirm' | translate: { amount: (want.finalXaf | credits) } }}
               </button>
             </div>
           </div>
@@ -216,13 +216,13 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
                 <span class="text-sm text-text-tertiary">{{ (interval() === 'year' ? 'billing.plans.perYear' : 'billing.plans.perMonth') | translate }}</span>
               </p>
               <p class="text-xs font-medium text-primary">
-                {{ 'billing.wallet.perDay' | translate: { amount: (pass.monthlyXaf / 30 | number: '1.0-0') } }}
+                {{ 'billing.wallet.perDay' | translate: { amount: (pass.annualXaf / 12 | credits) } }}
                 @if (interval() === 'year') {
-                  · {{ 'billing.wallet.saveYear' | translate: { amount: ((pass.monthlyXaf * 12 - pass.annualXaf) | number: '1.0-0') } }}
+                  · {{ 'billing.wallet.saveYear' | translate: { amount: ((pass.monthlyXaf * 12 - pass.annualXaf) | credits) } }}
                 }
               </p>
               @if (capOf(pass.code); as cap) {
-                <p class="mt-1 text-xs text-text-secondary">{{ 'billing.wallet.capRule' | translate: { cap: (cap | number: '1.0-0') } }}</p>
+                <p class="mt-1 text-xs text-text-secondary">{{ 'billing.wallet.capRule' | translate: { cap: (cap | credits) } }}</p>
               }
               <ul class="mt-3 space-y-1">
                 @for (line of pass.covers; track line) {
@@ -258,11 +258,11 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
               <p class="text-sm font-semibold text-text-primary">{{ pack.label }}</p>
               @let packDiscounted = discounted('pack.' + pack.code, pack.priceXaf);
               @if (!packDiscounted && packValue(pack.code); as value) {
-                <p class="mt-2 text-xs tabular-nums text-text-tertiary line-through">{{ value | number: '1.0-0' }} F</p>
+                <p class="mt-2 text-xs tabular-nums text-text-tertiary line-through">{{ value | credits }}</p>
               }
               <p class="text-xl font-bold tabular-nums text-text-primary" [class.mt-2]="packDiscounted"><idem-promo-price [item]="'pack.' + pack.code" [xaf]="pack.priceXaf" unit="F" /></p>
               @if (!packDiscounted && packValue(pack.code); as value) {
-                <p class="text-xs font-medium text-success">{{ 'billing.wallet.saveYear' | translate: { amount: ((value - pack.priceXaf) | number: '1.0-0') } }}</p>
+                <p class="text-xs font-medium text-success">{{ 'billing.wallet.saveYear' | translate: { amount: ((value - pack.priceXaf) | credits) } }}</p>
               }
               <p class="mt-2 text-xs text-text-secondary">{{ pack.description }}</p>
               @if (pack.code === 'lancement_domaine') {
@@ -317,7 +317,7 @@ import { WalletIllustrationComponent } from '../../../../shared/components/walle
                   <span class="block text-xs text-text-tertiary">{{ entry.createdAt | date: 'd MMM y, HH:mm' }}</span>
                 </span>
                 <span class="shrink-0 tabular-nums" [class]="entry.delta >= 0 ? 'text-success' : 'text-text-secondary'">
-                  {{ entry.delta >= 0 ? '+' : '' }}{{ entry.delta | number: '1.0-0' }} F
+                  {{ entry.delta >= 0 ? '+' : '' }}{{ entry.delta | credits: 'exact' }}
                 </span>
               </li>
             }

@@ -27,7 +27,7 @@ import { PromotionError, promotionService } from './promotion.service';
  */
 
 export type OfferRequest =
-  | { kind: 'pass'; code: PassCode; interval?: 'month' | 'year' }
+  | { kind: 'pass'; code: PassCode; interval?: 'week' | 'month' | 'year' }
   | { kind: 'pack'; code: 'lancement' | 'lancement_domaine' | 'a_plusieurs'; projectId?: string; domain?: string }
   | { kind: 'icode_project_pass'; projectId: string }
   | { kind: 'icode_pack_100' }
@@ -60,7 +60,7 @@ export class OfferService {
       case 'pass': {
         const code = String(body.code ?? '');
         if (!['croissance', 'entreprise', 'createur'].includes(code)) return null;
-        return { kind, code: code as PassCode, interval: body.interval === 'year' ? 'year' : 'month' };
+        return { kind, code: code as PassCode, interval: body.interval === 'year' ? 'year' : body.interval === 'week' && code === 'croissance' ? 'week' : 'month' };
       }
       case 'pack': {
         const code = String(body.code ?? '');

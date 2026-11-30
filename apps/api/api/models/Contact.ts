@@ -5,6 +5,8 @@ export interface Contact {
   company?: string;
   subject: string;
   message: string;
+  /** Adresse du site signalé (sujet `report`). */
+  site?: string;
   status: 'new' | 'read' | 'replied' | 'closed';
   createdAt: Date;
   updatedAt: Date;
@@ -18,6 +20,8 @@ export interface CreateContactRequest {
   company?: string;
   subject: string;
   message: string;
+  /** Adresse du site signalé (sujet `report`), envoyée par le bouton « Signaler ce site ». */
+  site?: string;
 }
 
 export interface ContactResponse {
@@ -33,4 +37,6 @@ export const CONTACT_SUBJECTS = [
   'partnership',
   'support',
   'billing',
+  /** Un site hébergé gratuitement (Graine) signalé par un visiteur : contenu trompeur, hameçonnage, abus. */
+  'report',
 ] as const;

@@ -1,5 +1,5 @@
 import logger from '../../config/logger';
-import { ICODE, PASSES, PassCode, endOfMonth } from '../../models/offer.model';
+import { CROISSANCE_WEEK_PASS_XAF, ICODE, MONTHLY_CAPS, PASSES, PassCode, endOfMonth, monthlyCapKey } from '../../models/offer.model';
 import { BillingPurchase } from '../../schemas/billing.schema';
 import { creditLedgerService } from './credit-ledger.service';
 import { walletService, SpendResult } from './wallet.service';
@@ -89,8 +89,28 @@ export class PassService {
    * Achète un forfait depuis le portefeuille. Prolonge la période en cours plutôt que de la
    * remplacer : payer deux fois le même mois n'en offre pas un seul.
    */
-  async buy(userId: string, code: PassCode, interval: 'month' | 'year'): Promise<SpendResult & { until?: Date }> {
+  async buy(userId: string, code: PassCode, interval: 'week' | 'month' | 'year'): Promise<SpendResult & { until?: Date }> {
     const offer = PASSES[code];
+    if (interval === 'week') {
+      // P1 : passe IDEM Croissance de 7 jours, compté dans le plafond du mois (le mois atteint, le forfait est offert).
+      if (code !== 'croissance') return { allowed: false, chargedXaf: 0, balanceXaf: await walletService.balance(userId), missingXaf: 0, dueXaf: 0 } as SpendResult;
+      const spend = await walletService.spend(userId, {
+        priceXaf: CROISSANCE_WEEK_PASS_XAF,
+        label: `${offer.label} — 7 jours`,
+        action: 'pass_croissance_week',
+        cap: { key: monthlyCapKey('croissance'), capXaf: MONTHLY_CAPS.croissance },
+      });
+      if (!spend.allowed) return spend;
+      if (spend.capReached) {
+        await this.grantFromCap(userId, 'croissance');
+        return { ...spend, until: endOfMonth() };
+      }
+      const current = (await this.active(userId))[code];
+      const start = current && current > new Date() ? current : new Date();
+      const until = new Date(start.getTime() + 7 * DAY_MS);
+      await this.grant(userId, code, until, { provider: 'manual', priceXaf: CROISSANCE_WEEK_PASS_XAF, note: 'Passe 7 jours' });
+      return { ...spend, until };
+    }
     const price = interval === 'year' ? offer.annualXaf : offer.monthlyXaf;
     const spend = await walletService.spend(userId, {
       priceXaf: price,

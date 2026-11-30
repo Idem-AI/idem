@@ -212,3 +212,11 @@
   text-align: center;
   color: var(--color-text-secondary);
 }
+
+/* La règle de lecture des prix : une ligne discrète sous les offres. */
+.picker-rate {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}

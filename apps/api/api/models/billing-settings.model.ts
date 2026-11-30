@@ -68,6 +68,8 @@ export interface BillingSettingsModel {
    * le mode `enforcement` des crédits.
    */
   generationBudget: BillingEnforcementMode;
+  /** Bascules de réglages déjà appliquées une fois au démarrage (`ensureExists`). */
+  appliedMigrations?: string[];
   /** Surcharges des quotas d'usage par défaut (`models/usage-quota.model.ts`). */
   usageQuotas?: import('./usage-quota.model').UsageQuotaOverrides;
   updatedAt?: Date;
@@ -105,6 +107,7 @@ export const DEFAULT_BILLING_SETTINGS: BillingSettingsModel = {
   graceDays: 3,
   reminderDays: [3, 0],
   enabledCountries: [],
-  generationBudget: 'log',
+  // Levier 3 du plan du 29/11/2026 : une génération qui dépasse son budget dur est arrêtée et remboursée.
+  generationBudget: 'enforce',
   usageQuotas: {},
 };

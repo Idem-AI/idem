@@ -122,6 +122,10 @@ jobs:
 
       # Non-bloquant : la dette de lint/format existante est trop importante
       # pour être corrigée d'un coup. À rendre bloquant une fois le repo propre.
+      # Bloquant : le dépôt ouvert ne dépend jamais du code privé (offre institutionnelle, infrastructure).
+      - name: Check open-source boundary
+        run: npm run check:open-boundary
+
       - name: Run Prettier format check
         run: npm run format:check
         continue-on-error: true

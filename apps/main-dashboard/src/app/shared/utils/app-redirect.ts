@@ -9,7 +9,7 @@ import { environment } from '../../../environments/environment';
  * par le cookie `session` posé par l'API Idem sur le domaine partagé — il n'y
  * a donc rien d'autre à transmettre.
  */
-export type RedirectTarget = 'simulation' | 'appgen' | 'ivision' | 'idomain';
+export type RedirectTarget = 'simulation' | 'appgen' | 'ivision' | 'idomain' | 'competitions';
 
 /**
  * L'adresse d'iVision. Lue avec un repli : un `environment.ts` généré avant l'arrivée d'iVision
@@ -26,6 +26,15 @@ export function idomainUrl(): string {
   return services.idomain?.url || (environment.environment === 'dev' ? 'http://localhost:4205' : 'https://domain.idem.africa');
 }
 
+/**
+ * La console de l'offre institutionnelle (iJury, iÉlan, iPont, iSceau), service privé : seule son adresse est connue
+ * ici, aucun de son code (règle de frontière, `check:open-boundary`).
+ */
+export function competitionsUrl(): string {
+  const services = environment.services as typeof environment.services & { competitions?: { url: string } };
+  return services.competitions?.url || (environment.environment === 'dev' ? 'http://localhost:4400' : 'https://competitions.idem.africa');
+}
+
 /** Base autorisée pour chaque application acceptant un retour après login. */
 export function appBaseUrl(target: RedirectTarget): string {
   switch (target) {
@@ -37,6 +46,8 @@ export function appBaseUrl(target: RedirectTarget): string {
       return ivisionUrl();
     case 'idomain':
       return idomainUrl();
+    case 'competitions':
+      return competitionsUrl();
   }
 }
 

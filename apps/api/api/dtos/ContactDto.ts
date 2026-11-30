@@ -6,6 +6,7 @@ export class ContactDto {
   company?: string;
   subject: string;
   message: string;
+  site?: string;
 
   constructor(data: CreateContactRequest) {
     this.name = data.name;
@@ -13,6 +14,7 @@ export class ContactDto {
     this.company = data.company;
     this.subject = data.subject;
     this.message = data.message;
+    this.site = data.site;
   }
 
   validate(): { isValid: boolean; errors: string[] } {
@@ -66,6 +68,8 @@ export class ContactDto {
       company: this.company?.trim() || undefined,
       subject: this.subject?.trim(),
       message: this.message?.trim(),
+      // Une adresse de site, rien d'autre : nom d'hôte et chemin, sans espaces ni balises.
+      site: typeof this.site === 'string' ? this.site.trim().replace(/^https?:\/\//i, '').replace(/[^a-z0-9.:/_-]/gi, '').slice(0, 255) || undefined : undefined,
     });
   }
 }

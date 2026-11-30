@@ -101,7 +101,7 @@ import { LanguageService } from '../../core/language.service';
             <div class="glass-card mb-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center" role="alert">
               <idm-illustration kind="cowries" [width]="96" class="shrink-0" />
               <div class="flex-1">
-                <p class="font-semibold">{{ 'checkout.missing' | translate: { missing: (p.missingXaf ?? 0 | xaf) } }}</p>
+                <p class="font-semibold">{{ 'checkout.missing' | translate: { missing: ((p.missingXaf ?? 0) | xaf) } }}</p>
                 <p class="mt-1 text-sm text-[var(--color-text-secondary)]">{{ 'checkout.topupHint' | translate }}</p>
                 <div class="mt-3 flex flex-wrap gap-2">
                   <a [href]="topupUrl(p)" target="_blank" rel="noopener" class="outer-button button-sm">{{ 'checkout.topup' | translate }}</a>

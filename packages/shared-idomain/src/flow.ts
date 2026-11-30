@@ -354,10 +354,18 @@ export function stageIndex(s: Pick<PurchaseState, 'step'>): number {
   return s.step === 'search' ? 0 : s.step === 'holder' ? 1 : s.step === 'progress' ? 3 : 2;
 }
 
-/** Un montant en francs, comme on l'écrit : `6 500 F`. */
+/**
+ * Un prix en unités de solde (1 unité = 1 F en zone CFA) écrit en CRÉDITS : `6 925` → `277 crédits`. La
+ * plateforme n'affiche que des crédits (plan du 29/11/2026) ; la devise reste réservée à l'achat de crédits.
+ * 1 crédit = 25 unités, arrondi au crédit supérieur (un prix n'est jamais sous-estimé). Le nom est gardé pour
+ * les appels existants.
+ */
 export function formatXaf(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '—';
-  return `${Math.round(value).toLocaleString('fr-FR').replace(/\s/g, ' ')} F`;
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  const credits = Math.ceil(Math.round(value) / 25);
+  const en = typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en');
+  const word = en ? (credits === 1 ? 'credit' : 'credits') : credits > 1 ? 'crédits' : 'crédit';
+  return `${credits.toLocaleString(en ? 'en-US' : 'fr-FR').replace(/\s/g, '\u202f')} ${word}`;
 }
 
 function newKey(): string {

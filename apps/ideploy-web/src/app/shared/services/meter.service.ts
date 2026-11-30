@@ -3,7 +3,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-export type MeterTier = 'veille' | 'vitrine' | 'application' | 'application_plus' | 'boutique';
+export type MeterTier = 'graine' | 'veille' | 'vitrine' | 'application' | 'application_plus' | 'boutique';
+export type MeterPeriod = 'month' | 'year';
 
 export interface AppMeter {
   appUuid: string;
@@ -13,7 +14,16 @@ export interface AppMeter {
   tier: MeterTier;
   options: string[];
   status: 'active' | 'asleep' | 'archived';
+  /** Prix de la période choisie (mois ou an), en unités de solde (1 crédit = 25). */
+  periodXaf: number;
+  period: MeterPeriod;
+  /** Équivalent journalier (jours couverts). */
   perDayXaf: number;
+  paidUntil?: string;
+  asleepReason?: 'balance' | 'trial' | 'traffic' | 'inactive';
+  isStatic?: boolean;
+  /** Graine : part du trafic gratuit consommée ce mois. */
+  trafficRatio?: number;
   autoRecharge: boolean;
   coveredBy?: string;
   sleepingSince?: string;
@@ -28,8 +38,9 @@ export interface MetersView {
 }
 
 export interface MeterCatalog {
-  meters: { tier: MeterTier; label: string; perDayXaf: number; description: string }[];
-  meterOptions: { code: string; label: string; perDayXaf: number }[];
+  meters: { tier: MeterTier; label: string; monthlyXaf: number; annualXaf: number; description: string }[];
+  meterOptions: { code: string; label: string; monthlyXaf: number; annualXaf: number }[];
+  graine?: { sitesPerAccount: number; monthlyBytesPerSite: number };
   domains: Record<string, { registrar: string; priceXaf: number; renewalXaf: number; packXaf: number }>;
 }
 
@@ -43,8 +54,8 @@ export interface UserDomain {
 }
 
 /**
- * Les compteurs d'iDeploy, tenus par l'API IDEM (`/billing/deploy/meters`) : une application =
- * un compteur, payé au jour depuis le portefeuille IDEM, commun à tous les services. iDeploy
+ * L'hébergement d'iDeploy, tenu par l'API IDEM (`/billing/deploy/meters`) : 5 sites statiques gratuits (Graine),
+ * puis un abonnement par application, au mois ou à l'année, payé en crédits depuis le solde IDEM. iDeploy
  * applique l'état voulu (allumée, endormie) ; il ne facture rien lui-même.
  */
 @Injectable({ providedIn: 'root' })
@@ -63,7 +74,7 @@ export class MeterService {
     return this.http.get<MeterCatalog>(`${this.base}/offers`, { withCredentials: true });
   }
 
-  configure(appUuid: string, patch: { tier?: MeterTier; options?: string[]; autoRecharge?: boolean }): Observable<{ ok: true; meter: AppMeter }> {
+  configure(appUuid: string, patch: { tier?: MeterTier; options?: string[]; autoRecharge?: boolean; period?: MeterPeriod }): Observable<{ ok: true; meter: AppMeter }> {
     return this.http.put<{ ok: true; meter: AppMeter }>(`${this.base}/deploy/meters/${encodeURIComponent(appUuid)}`, patch, { withCredentials: true });
   }
 

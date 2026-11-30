@@ -24,16 +24,16 @@ export function livePhraseValue(offers: OffersCatalog | null, phrase: LivePhrase
     }
     case 'launchWorth': {
       // Ce que coûtent à l'unité les parties du Pack Lancement : le Kit au détail, le Pass Projet,
-      // 90 jours de site vitrine allumé.
+      // 3 mois de Vitrine (abonnement au mois depuis le 29/11/2026).
       const kit = offers.kit?.sumXaf;
       const pass = offerPriceXaf(offers, 'icode.project_pass');
       const vitrine = offerPriceXaf(offers, 'meter:vitrine');
-      return kit === undefined || pass === null || vitrine === null ? null : kit + pass + 90 * vitrine;
+      return kit === undefined || pass === null || vitrine === null ? null : kit + pass + 3 * vitrine;
     }
   }
 }
 
-/** La phrase, montant remplacé par la valeur calculée (inchangée si l'API n'a pas répondu). */
+/** La phrase, montant remplacé par la valeur calculée (inchangée si l'API n'a pas répondu). Pages publiques : le prix en devise d'abord. */
 export function livePhrase(text: string, offers: OffersCatalog | null, phrase: LivePhrase): string {
   const value = livePhraseValue(offers, phrase);
   if (value === null) return text;

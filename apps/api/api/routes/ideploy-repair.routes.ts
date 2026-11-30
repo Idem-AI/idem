@@ -2,6 +2,7 @@ import { Request, Response, Router } from 'express';
 import logger from '../config/logger';
 import { verifyApiKey } from '../middleware/verifyApiKey';
 import { ideployRepairService, repairRequestSchema } from '../services/ideploy-repair/ideploy-repair.service';
+import { siteReviewRequestSchema, siteReviewService } from '../services/site-review/site-review.service';
 import { transactionalEmailService } from '../services/email/email.service';
 import { escapeHtml, panel, paragraph, renderEmail } from '../services/email/email-layout';
 
@@ -82,5 +83,23 @@ ideployRepairRoutes.post('/repair', verifyApiKey, async (req: Request, res: Resp
   } catch (error: any) {
     logger.error('iDeploy repair failed', { error: error?.message, deploymentUuid: parsed.data.deploymentUuid });
     res.status(502).json({ success: false, message: error?.message ?? 'Repair failed' });
+  }
+});
+
+/**
+ * Relecture anti-hameçonnage d'un site gratuit (Graine) avant sa mise en ligne. iDeploy envoie le texte des
+ * pages et leurs formulaires ; la réponse dit `ok` ou `block` avec une raison lisible par l'auteur du site.
+ */
+ideployRepairRoutes.post('/site-review', verifyApiKey, async (req: Request, res: Response) => {
+  const parsed = siteReviewRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, message: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });
+    return;
+  }
+  try {
+    res.json({ success: true, data: await siteReviewService.review(parsed.data) });
+  } catch (error: any) {
+    logger.error('Site review failed', { error: error?.message, appUuid: parsed.data.appUuid, alert: 'critical' });
+    res.status(502).json({ success: false, message: error?.message ?? 'Site review failed' });
   }
 });

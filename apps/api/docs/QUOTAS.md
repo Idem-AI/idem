@@ -1,6 +1,6 @@
 # Quotas IA par fonctionnalité
 
-> Généré par `npm run quotas:matrix` le 2026-10-16 — ne pas modifier à la main : corriger `config/generation-budgets.ts` ou `models/usage-quota.model.ts`, puis relancer.
+> Généré par `npm run quotas:matrix` le 2026-11-29 — ne pas modifier à la main : corriger `config/generation-budgets.ts` ou `models/usage-quota.model.ts`, puis relancer.
 
 ## Comment lire ce document
 
@@ -31,7 +31,7 @@ Les **quotas** comptent les générations par groupe de fonctionnalités, par jo
 
 | Groupe | Fonctionnalités comptées |
 |---|---|
-| Aides IA | Onboarding (questions, lecture des réponses) · Amélioration de la demande, « J’ai de la chance » · Occasions de communication · Assistant du studio de communication · Vidéo : interprétation et amélioration de la demande · Contrôle de cohérence du projet · Finance : suggestions · Analyse d’un logo importé · Simulation : pré-analyse (avant paiement) · Déploiement : assistant et configuration · iVision : projet créé depuis un site · Simulation : rapport complet ou laboratoire |
+| Aides IA | Onboarding (questions, lecture des réponses) · Amélioration de la demande, « J’ai de la chance » · Occasions de communication · Assistant du studio de communication · Vidéo : interprétation et amélioration de la demande · Contrôle de cohérence du projet · Finance : suggestions · Analyse d’un logo importé · Simulation : pré-analyse (avant paiement) · Déploiement : assistant et configuration · iVision / iCode : projet créé depuis un site · Simulation : rapport complet ou laboratoire |
 | Retouches IA | Retouche IA (révision) · Nouvelles palettes / polices · Vidéo : retouche écrite (textes, voix, musique, scène) |
 | Créations | Stratégie de communication · Calendrier éditorial · Période de communication · Visuel / flyer · Visuel 100 % généré par IA · Carrousel (jusqu’à 10 vues) · Carte de visite · Relance de logos · Nouveaux logos depuis le panneau |
 | Livrables complets | Business plan complet · Business plan — nouvelle mise en page · Pitch deck · Pitch deck — nouvelle mise en page · Logo et charte graphique · Kit juridique OHADA · Prévisions financières 3 ans · Manuel de procédures (feuille de route) |
@@ -66,15 +66,15 @@ Points d’entrée : `POST /onboarding/questions`, `POST /onboarding/parse`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-9b` | 2,0 k / 4,0 k | 500 / 2,0 k | 0,2 F | 0,4 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 2,0 k / 4,0 k | 500 / 2,0 k | 0,1 F | 0,2 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Questions / lecture | `qwen/qwen3.5-9b` | 1 / 1 | 2,0 k / 4,0 k | 500 / 2,0 k | 0,2 F / 0,4 F |
+| Questions / lecture | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 2,0 k / 4,0 k | 500 / 2,0 k | 0,1 F / 0,2 F |
 
-Budget d’exécution : alerte au-delà de 0,4 F, arrêt (mode `enforce`) au-delà de 1,2 F.
+Budget d’exécution : alerte au-delà de 0,2 F, arrêt (mode `enforce`) au-delà de 0,5 F.
 
 </details>
 
@@ -86,15 +86,15 @@ Points d’entrée : `POST /prompt/prompt`, `POST /prompt/improve`, `POST /promp
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 2,0 k / 6,0 k | 500 / 3,0 k | 0,9 F | 4,5 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 2,0 k / 6,0 k | 500 / 3,0 k | 0,1 F | 0,3 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Reformulation | `qwen/qwen3.5-122b-a10b` | 1 / 1 | 2,0 k / 6,0 k | 500 / 3,0 k | 0,9 F / 4,5 F |
+| Reformulation | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 2,0 k / 6,0 k | 500 / 3,0 k | 0,1 F / 0,3 F |
 
-Budget d’exécution : alerte au-delà de 4,5 F, arrêt (mode `enforce`) au-delà de 14 F.
+Budget d’exécution : alerte au-delà de 0,3 F, arrêt (mode `enforce`) au-delà de 0,8 F.
 
 </details>
 
@@ -106,15 +106,15 @@ Points d’entrée : `GET /project/communication/:projectId/occasions`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-9b` | 2,0 k / 3,0 k | 1,5 k / 4,0 k | 0,2 F | 0,5 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 2,0 k / 3,0 k | 1,5 k / 4,0 k | 0,1 F | 0,2 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Occasions | `qwen/qwen3.5-9b` | 1 / 1 | 2,0 k / 3,0 k | 1,5 k / 4,0 k | 0,2 F / 0,5 F |
+| Occasions | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 2,0 k / 3,0 k | 1,5 k / 4,0 k | 0,1 F / 0,2 F |
 
-Budget d’exécution : alerte au-delà de 0,5 F, arrêt (mode `enforce`) au-delà de 1,6 F.
+Budget d’exécution : alerte au-delà de 0,2 F, arrêt (mode `enforce`) au-delà de 0,7 F.
 
 </details>
 
@@ -126,15 +126,15 @@ Points d’entrée : `POST /project/communication/:projectId/studio/message`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 6,0 k / 24,0 k | 1,5 k / 12,0 k | 2,7 F | 18 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 6,0 k / 24,0 k | 1,5 k / 12,0 k | 0,2 F | 1,0 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Réponse | `qwen/qwen3.5-122b-a10b` | 1 / 2 | 6,0 k / 24,0 k | 1,5 k / 12,0 k | 2,7 F / 18 F |
+| Réponse | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 6,0 k / 24,0 k | 1,5 k / 12,0 k | 0,2 F / 1,0 F |
 
-Budget d’exécution : alerte au-delà de 18 F, arrêt (mode `enforce`) au-delà de 54 F.
+Budget d’exécution : alerte au-delà de 1,0 F, arrêt (mode `enforce`) au-delà de 3,1 F.
 
 </details>
 
@@ -146,15 +146,15 @@ Points d’entrée : `POST …/videos/interpret`, `POST …/videos/enhance`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `gemini-3.8-flash` | 3,0 k / 16,0 k | 400 / 1,8 k | 2,2 F | 11 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 3,0 k / 16,0 k | 400 / 1,8 k | 0,1 F | 0,4 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Lecture | `google/gemini-3.8-flash` | 1 / 2 | 3,0 k / 16,0 k | 400 / 1,8 k | 2,2 F / 11 F |
+| Lecture | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 3,0 k / 16,0 k | 400 / 1,8 k | 0,1 F / 0,4 F |
 
-Budget d’exécution : alerte au-delà de 11 F, arrêt (mode `enforce`) au-delà de 32 F.
+Budget d’exécution : alerte au-delà de 0,4 F, arrêt (mode `enforce`) au-delà de 1,3 F.
 
 </details>
 
@@ -166,15 +166,15 @@ Points d’entrée : `POST /project/coherence/:projectId/check`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 8,0 k / 20,0 k | 1,5 k / 4,0 k | 3,0 F | 7,8 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 8,0 k / 20,0 k | 1,5 k / 4,0 k | 0,2 F | 0,6 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Audit | `qwen/qwen3.5-122b-a10b` | 1 / 1 | 8,0 k / 20,0 k | 1,5 k / 4,0 k | 3,0 F / 7,8 F |
+| Audit | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 8,0 k / 20,0 k | 1,5 k / 4,0 k | 0,2 F / 0,6 F |
 
-Budget d’exécution : alerte au-delà de 7,8 F, arrêt (mode `enforce`) au-delà de 23 F.
+Budget d’exécution : alerte au-delà de 0,6 F, arrêt (mode `enforce`) au-delà de 1,9 F.
 
 </details>
 
@@ -186,15 +186,15 @@ Points d’entrée : `POST /project/finance/:projectId/ai-suggestions`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-9b` | 3,0 k / 6,0 k | 500 / 1,0 k | 0,2 F | 0,4 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 3,0 k / 6,0 k | 500 / 1,0 k | 0,1 F | 0,2 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Suggestions | `qwen/qwen3.5-9b` | 1 / 1 | 3,0 k / 6,0 k | 500 / 1,0 k | 0,2 F / 0,4 F |
+| Suggestions | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 3,0 k / 6,0 k | 500 / 1,0 k | 0,1 F / 0,2 F |
 
-Budget d’exécution : alerte au-delà de 0,4 F, arrêt (mode `enforce`) au-delà de 1,3 F.
+Budget d’exécution : alerte au-delà de 0,2 F, arrêt (mode `enforce`) au-delà de 0,5 F.
 
 </details>
 
@@ -206,15 +206,15 @@ Points d’entrée : `POST /logo/analyze`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 3,0 k / 6,0 k | 800 / 2,0 k | 1,4 F | 3,3 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 3,0 k / 6,0 k | 800 / 2,0 k | 0,1 F | 0,2 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Lecture du logo | `qwen/qwen3.5-122b-a10b` | 1 / 1 | 3,0 k / 6,0 k | 800 / 2,0 k | 1,4 F / 3,3 F |
+| Lecture du logo | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 3,0 k / 6,0 k | 800 / 2,0 k | 0,1 F / 0,2 F |
 
-Budget d’exécution : alerte au-delà de 3,3 F, arrêt (mode `enforce`) au-delà de 9,9 F.
+Budget d’exécution : alerte au-delà de 0,2 F, arrêt (mode `enforce`) au-delà de 0,7 F.
 
 </details>
 
@@ -226,15 +226,15 @@ Points d’entrée : `POST /project/simulation/:projectId/analysis`, `POST /proj
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 8,0 k / 30,0 k | 2,0 k / 8,2 k | 3,6 F | 14 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 8,0 k / 30,0 k | 2,0 k / 8,2 k | 0,3 F | 1,0 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Compréhension du projet | `qwen/qwen3.5-122b-a10b` | 1 / 1 | 8,0 k / 30,0 k | 2,0 k / 8,2 k | 3,6 F / 14 F |
+| Compréhension du projet | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 8,0 k / 30,0 k | 2,0 k / 8,2 k | 0,3 F / 1,0 F |
 
-Budget d’exécution : alerte au-delà de 14 F, arrêt (mode `enforce`) au-delà de 43 F.
+Budget d’exécution : alerte au-delà de 1,0 F, arrêt (mode `enforce`) au-delà de 3,1 F.
 
 </details>
 
@@ -246,36 +246,36 @@ Points d’entrée : `POST /project/deployments/generate`, `POST /project/deploy
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 4,0 k / 8,0 k | 800 / 4,0 k | 1,6 F | 6,0 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 4,0 k / 8,0 k | 800 / 4,0 k | 0,1 F | 0,3 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Assistant | `qwen/qwen3.5-122b-a10b` | 1 / 1 | 4,0 k / 8,0 k | 800 / 4,0 k | 1,6 F / 6,0 F |
+| Assistant | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 4,0 k / 8,0 k | 800 / 4,0 k | 0,1 F / 0,3 F |
 
-Budget d’exécution : alerte au-delà de 6,0 F, arrêt (mode `enforce`) au-delà de 18 F.
+Budget d’exécution : alerte au-delà de 0,3 F, arrêt (mode `enforce`) au-delà de 1,0 F.
 
 </details>
 
-#### iVision : projet créé depuis un site
+#### iVision / iCode : projet créé depuis un site
 
 Clé `free.site_import` · groupe **Aides IA** · hors jauge
   
-Points d’entrée : `POST /internal/ivision/projects/from-site`
+Points d’entrée : `POST /internal/ivision/projects/from-site`, `POST /appgen/site-import`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `gemini-3.8-flash`, `qwen3.5-35b-a3b` | 12,0 k / 44,0 k | 2,0 k / 8,8 k | 5,5 F | 21 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 12,0 k / 44,0 k | 2,0 k / 8,8 k | 0,4 F | 1,4 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Lecture des pages | `qwen/qwen3.5-35b-a3b` | 2 / 4 | 6,0 k / 24,0 k | 1,2 k / 5,6 k | 1,2 F / 5,3 F |
-| Rédaction du projet | `google/gemini-3.8-flash` | 1 / 2 | 6,0 k / 20,0 k | 800 / 3,2 k | 4,3 F / 16 F |
+| Lecture des pages | `deepseek/deepseek-v4.1-flash-1017` | 2 / 4 | 6,0 k / 24,0 k | 1,2 k / 5,6 k | 0,2 F / 0,8 F |
+| Rédaction du projet | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 6,0 k / 20,0 k | 800 / 3,2 k | 0,2 F / 0,6 F |
 
-Budget d’exécution : alerte au-delà de 21 F, arrêt (mode `enforce`) au-delà de 63 F.
+Budget d’exécution : alerte au-delà de 1,4 F, arrêt (mode `enforce`) au-delà de 4,1 F.
 
 </details>
 
@@ -287,15 +287,15 @@ Points d’entrée : `POST /project/simulation/:projectId/:simulationId/report`,
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 24,0 k / 120 k | 8,0 k / 72,0 k | 13 F | 104 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 24,0 k / 120 k | 8,0 k / 72,0 k | 0,9 F | 5,7 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Rapport / laboratoire | `qwen/qwen3.5-122b-a10b` | 2 / 6 | 24,0 k / 120 k | 8,0 k / 72,0 k | 13 F / 104 F |
+| Rapport / laboratoire | `deepseek/deepseek-v4.1-flash-1017` | 2 / 6 | 24,0 k / 120 k | 8,0 k / 72,0 k | 0,9 F / 5,7 F |
 
-Budget d’exécution : alerte au-delà de 104 F, arrêt (mode `enforce`) au-delà de 313 F.
+Budget d’exécution : alerte au-delà de 5,7 F, arrêt (mode `enforce`) au-delà de 17 F.
 
 </details>
 
@@ -309,16 +309,16 @@ Points d’entrée : `POST …/sections/:sectionId/ai-edit (plan, deck, carte, c
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `gemini-3.8-flash`, `qwen3-coder-next` | 12,2 k / 32,0 k | 2,7 k / 11,0 k | 7,0 F | 18 F | 0 F | — | — | inclus |
+| — | `deepseek-v4.1-flash-1017` | 12,2 k / 32,0 k | 2,7 k / 11,0 k | 0,4 F | 1,2 F | 0 F | — | — | inclus |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Retouche du texte | `google/gemini-3.8-flash` | 1 / 1 | 8,0 k / 16,0 k | 1,2 k / 3,0 k | 6,1 F / 13 F |
-| Page réécrite par l’auteur (si forme demandée) | `qwen/qwen3-coder-next` | 0,3 / 1 | 4,2 k / 16,0 k | 1,5 k / 8,0 k | 1,0 F / 4,8 F |
+| Retouche du texte | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 8,0 k / 16,0 k | 1,2 k / 3,0 k | 0,2 F / 0,5 F |
+| Page réécrite par l’auteur (si forme demandée) | `deepseek/deepseek-v4.1-flash-1017` | 0,3 / 1 | 4,2 k / 16,0 k | 1,5 k / 8,0 k | 0,2 F / 0,7 F |
 
-Budget d’exécution : alerte au-delà de 18 F, arrêt (mode `enforce`) au-delà de 55 F.
+Budget d’exécution : alerte au-delà de 1,2 F, arrêt (mode `enforce`) au-delà de 3,5 F.
 
 </details>
 
@@ -332,15 +332,15 @@ Points d’entrée : `POST /project/brandings/:projectId/identity/jobs/palettes|
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `gemini-3.8-flash` | 6,0 k / 10,0 k | 2,0 k / 6,0 k | 6,9 F | 17 F | 100 F | 80 % | 93 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 6,0 k / 10,0 k | 2,0 k / 6,0 k | 0,2 F | 0,5 F | 50 F | 99 % | 100 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Propositions | `google/gemini-3.8-flash` | 1 / 1 | 6,0 k / 10,0 k | 2,0 k / 6,0 k | 6,9 F / 17 F |
+| Propositions | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 6,0 k / 10,0 k | 2,0 k / 6,0 k | 0,2 F / 0,5 F |
 
-Budget d’exécution : alerte au-delà de 85 F, arrêt (mode `enforce`) au-delà de 97 F.
+Budget d’exécution : alerte au-delà de 43 F, arrêt (mode `enforce`) au-delà de 49 F.
 
 </details>
 
@@ -352,17 +352,17 @@ Points d’entrée : `POST …/videos/:videoId/revise`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3-coder-next`, `qwen3.5-27b` | 4,0 k / 36,0 k | 500 / 16,9 k | 1,4 F | 12 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 4,0 k / 36,0 k | 500 / 16,9 k | 0,1 F | 1,7 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Lecture de la retouche | `qwen/qwen3.5-27b` | 1 / 1 | 4,0 k / 8,0 k | 500 / 900 | 1,4 F / 2,6 F |
-| Scène réécrite par l’auteur | `qwen/qwen3-coder-next` | 0 / 2 | 0 / 28,0 k | 0 / 16,0 k | 0,0 F / 9,3 F |
+| Lecture de la retouche | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 4,0 k / 8,0 k | 500 / 900 | 0,1 F / 0,2 F |
+| Scène réécrite par l’auteur | `deepseek/deepseek-v4.1-flash-1017` | 0 / 2 | 0 / 28,0 k | 0 / 16,0 k | 0,0 F / 1,3 F |
 | Voix off redite | `speech_char` | 0 / 600 | — | — | 0,0 F / 0,2 F |
 
-Budget d’exécution : alerte au-delà de 12 F, arrêt (mode `enforce`) au-delà de 36 F.
+Budget d’exécution : alerte au-delà de 1,7 F, arrêt (mode `enforce`) au-delà de 5,2 F.
 
 </details>
 
@@ -378,16 +378,16 @@ Points d’entrée : `GET /project/communication/:projectId/generate-strategy`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-397b-a17b`, `qwen3.5-9b` | 16,0 k / 22,0 k | 9,0 k / 21,0 k | 16 F | 38 F | 1000 F | 96 % | 98 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 16,0 k / 22,0 k | 9,0 k / 21,0 k | 0,7 F | 1,4 F | 400 F | 100 % | 100 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Stratégie | `qwen/qwen3.5-397b-a17b` | 1 / 1 | 10,0 k / 14,0 k | 6,0 k / 16,0 k | 15 F / 37 F |
-| Contexte et tendances | `qwen/qwen3.5-9b` | 2 / 2 | 6,0 k / 8,0 k | 3,0 k / 5,0 k | 0,6 F / 0,9 F |
+| Stratégie | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 10,0 k / 14,0 k | 6,0 k / 16,0 k | 0,5 F / 1,0 F |
+| Contexte et tendances | `deepseek/deepseek-v4.1-flash-1017` | 2 / 2 | 6,0 k / 8,0 k | 3,0 k / 5,0 k | 0,3 F / 0,4 F |
 
-Budget d’exécution : alerte au-delà de 850 F, arrêt (mode `enforce`) au-delà de 970 F.
+Budget d’exécution : alerte au-delà de 340 F, arrêt (mode `enforce`) au-delà de 388 F.
 
 </details>
 
@@ -399,15 +399,15 @@ Points d’entrée : `GET /project/communication/:projectId/generate-calendar`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-397b-a17b` | 10,0 k / 14,0 k | 8,0 k / 20,0 k | 20 F | 46 F | 500 F | 89 % | 96 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 10,0 k / 14,0 k | 8,0 k / 20,0 k | 0,6 F | 1,1 F | 225 F | 99 % | 100 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Calendrier | `qwen/qwen3.5-397b-a17b` | 1 / 1 | 10,0 k / 14,0 k | 8,0 k / 20,0 k | 20 F / 46 F |
+| Calendrier | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 10,0 k / 14,0 k | 8,0 k / 20,0 k | 0,6 F / 1,1 F |
 
-Budget d’exécution : alerte au-delà de 425 F, arrêt (mode `enforce`) au-delà de 485 F.
+Budget d’exécution : alerte au-delà de 191 F, arrêt (mode `enforce`) au-delà de 218 F.
 
 </details>
 
@@ -419,17 +419,17 @@ Points d’entrée : `GET /project/communication/:projectId/plans/:planId/genera
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-397b-a17b`, `qwen3.5-9b` | 18,0 k / 25,0 k | 11,0 k / 32,0 k | 28 F | 65 F | 500 F | 85 % | 94 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 18,0 k / 25,0 k | 11,0 k / 32,0 k | 0,9 F | 1,9 F | 200 F | 99 % | 100 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Brief de la période | `qwen/qwen3.5-397b-a17b` | 1 / 1 | 8,0 k / 10,0 k | 3,0 k / 8,0 k | 8,5 F / 20 F |
-| Contenus datés | `qwen/qwen3.5-397b-a17b` | 1 / 1 | 10,0 k / 12,0 k | 8,0 k / 20,0 k | 20 F / 45 F |
-| Occasions | `qwen/qwen3.5-9b` | 0 / 1 | 0 / 3,0 k | 0 / 4,0 k | 0,0 F / 0,5 F |
+| Brief de la période | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 8,0 k / 10,0 k | 3,0 k / 8,0 k | 0,3 F / 0,6 F |
+| Contenus datés | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 10,0 k / 12,0 k | 8,0 k / 20,0 k | 0,6 F / 1,1 F |
+| Occasions | `deepseek/deepseek-v4.1-flash-1017` | 0 / 1 | 0 / 3,0 k | 0 / 4,0 k | 0,0 F / 0,2 F |
 
-Budget d’exécution : alerte au-delà de 425 F, arrêt (mode `enforce`) au-delà de 485 F.
+Budget d’exécution : alerte au-delà de 170 F, arrêt (mode `enforce`) au-delà de 194 F.
 
 </details>
 
@@ -441,21 +441,21 @@ Points d’entrée : `POST /project/communication/:projectId/visuals`, `POST /pr
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `gemini-3.8-flash`, `qwen3-coder-next` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 5,7 F | 12 F | 100 F | 85 % | 94 % | ✅ |
-| Medium | `gemini-3.8-flash`, `qwen3-coder` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 6,8 F | 16 F | 100 F | 81 % | 93 % | ✅ |
-| High | `gemini-3.8-flash`, `deepseek-v4-pro` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 8,0 F | 18 F | 100 F | 79 % | 92 % | ✅ |
-| Ultra | `deepseek-v4-pro`, `gemini-3.8-flash` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 8,4 F | 19 F | 100 F | 78 % | 91 % | ✅ |
+| Low | `deepseek-v4.1-flash-1017` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 1,4 F | 3,1 F | 50 F | 93 % | 97 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 1,4 F | 3,1 F | 50 F | 93 % | 97 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 1,4 F | 3,1 F | 50 F | 93 % | 97 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 13,0 k / 27,0 k | 3,8 k / 13,2 k | 1,4 F | 3,1 F | 50 F | 93 % | 97 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Rédaction du visuel | `google/gemini-3.8-flash` | 1 / 1 | 5,0 k / 7,0 k | 800 / 1,2 k | 3,9 F / 5,6 F |
-| Écriture de la page (HTML) | `qwen/qwen3-coder-next` | 1 / 1 | 8,0 k / 10,0 k | 3,0 k / 6,0 k | 1,9 F / 3,5 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 0 / 1 | 0 / 10,0 k | 0 / 6,0 k | 0,0 F / 5,2 F |
+| Rédaction du visuel | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 5,0 k / 7,0 k | 800 / 1,2 k | 0,1 F / 0,2 F |
+| Écriture de la page (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 8,0 k / 10,0 k | 3,0 k / 6,0 k | 0,3 F / 0,5 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 0 / 1 | 0 / 10,0 k | 0 / 6,0 k | 0,0 F / 0,5 F |
 | Photo générée (FLUX.2) | `image` | 0,5 / 1 | — | — | 1,0 F / 2,0 F |
 
-Budget d’exécution : alerte au-delà de 85 F, arrêt (mode `enforce`) au-delà de 97 F.
+Budget d’exécution : alerte au-delà de 43 F, arrêt (mode `enforce`) au-delà de 49 F.
 
 </details>
 
@@ -465,24 +465,24 @@ Clé `business.ai_visual` · groupe **Créations** · suit la jauge de créativi
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `gemini-3.8-flash`, `qwen3-coder-30b-a3b-instruct` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 49 F | 51 F | 100 F | 39 % | 49 % | ⚠️ marge < 75 % → 203 F |
-| Medium | `gemini-3.8-flash`, `qwen3-coder-next` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 50 F | 54 F | 100 F | 37 % | 48 % | ⚠️ marge < 75 % → 208 F |
-| High | `gemini-3.8-flash`, `qwen3-coder` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 51 F | 55 F | 100 F | 35 % | 47 % | ⚠️ marge < 75 % → 213 F |
-| Ultra | `gemini-3.8-flash`, `deepseek-v4-pro` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 52 F | 56 F | 100 F | 35 % | 47 % | ⚠️ marge < 75 % → 214 F |
+| Low | `deepseek-v4.1-flash-1017` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 2,4 F | 2,6 F | 50 F | 94 % | 95 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 2,4 F | 2,6 F | 50 F | 94 % | 95 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 2,4 F | 2,6 F | 50 F | 94 % | 95 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 13,0 k / 17,0 k | 3,8 k / 7,2 k | 2,4 F | 2,6 F | 50 F | 94 % | 95 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Rédaction du visuel | `google/gemini-3.8-flash` | 1 / 1 | 5,0 k / 7,0 k | 800 / 1,2 k | 3,9 F / 5,6 F |
-| Écriture de la page (HTML) | `qwen/qwen3-coder-next` | 1 / 1 | 8,0 k / 10,0 k | 3,0 k / 6,0 k | 1,9 F / 3,5 F |
-| Image générée (Gemini Image) | `image_gemini` | 1 / 1 | — | — | 44 F / 44 F |
+| Rédaction du visuel | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 5,0 k / 7,0 k | 800 / 1,2 k | 0,1 F / 0,2 F |
+| Écriture de la page (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 8,0 k / 10,0 k | 3,0 k / 6,0 k | 0,3 F / 0,5 F |
+| Image générée (FLUX.2) | `image` | 1 / 1 | — | — | 2,0 F / 2,0 F |
 
-Budget d’exécution : alerte au-delà de 85 F, arrêt (mode `enforce`) au-delà de 107 F.
+Budget d’exécution : alerte au-delà de 43 F, arrêt (mode `enforce`) au-delà de 49 F.
 
 </details>
 
-> À 100 F, une image générée par un modèle coûteux mange le prix au plancher : rester sur FLUX.2 (20× moins cher).
+> Une image générée par un modèle coûteux mangerait le prix au plancher : FLUX.2 (20× moins cher que Gemini Image).
 
 #### Carrousel (jusqu’à 10 vues)
 
@@ -490,19 +490,19 @@ Clé `business.carousel` · groupe **Créations** · suit la jauge de créativit
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `qwen3-coder-30b-a3b-instruct`, `gemini-3.8-flash` | 54,0 k / 108 k | 20,0 k / 53,0 k | 12 F | 22 F | 200 F | 87 % | 94 % | ✅ |
-| Medium | `qwen3-coder-next`, `gemini-3.8-flash` | 54,0 k / 108 k | 20,0 k / 53,0 k | 19 F | 40 F | 200 F | 76 % | 90 % | ✅ |
-| High | `qwen3-coder`, `gemini-3.8-flash` | 54,0 k / 108 k | 20,0 k / 53,0 k | 26 F | 56 F | 200 F | 67 % | 87 % | ✅ |
-| Ultra | `deepseek-v4-pro`, `gemini-3.8-flash` | 54,0 k / 108 k | 20,0 k / 53,0 k | 28 F | 60 F | 200 F | 65 % | 86 % | ✅ |
+| Low | `deepseek-v4.1-flash-1017` | 54,0 k / 108 k | 20,0 k / 53,0 k | 2,1 F | 4,6 F | 75 F | 93 % | 97 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 54,0 k / 108 k | 20,0 k / 53,0 k | 2,1 F | 4,6 F | 75 F | 93 % | 97 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 54,0 k / 108 k | 20,0 k / 53,0 k | 2,1 F | 4,6 F | 75 F | 93 % | 97 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 54,0 k / 108 k | 20,0 k / 53,0 k | 2,1 F | 4,6 F | 75 F | 93 % | 97 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Rédaction des vues | `google/gemini-3.8-flash` | 1 / 1 | 6,0 k / 8,0 k | 2,0 k / 3,0 k | 6,9 F / 10,0 F |
-| Écriture des vues (HTML) | `qwen/qwen3-coder-next` | 6 / 10 | 48,0 k / 100 k | 18,0 k / 50,0 k | 12 F / 30 F |
+| Rédaction des vues | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 6,0 k / 8,0 k | 2,0 k / 3,0 k | 0,2 F / 0,3 F |
+| Écriture des vues (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 6 / 10 | 48,0 k / 100 k | 18,0 k / 50,0 k | 1,8 F / 4,3 F |
 
-Budget d’exécution : alerte au-delà de 170 F, arrêt (mode `enforce`) au-delà de 194 F.
+Budget d’exécution : alerte au-delà de 64 F, arrêt (mode `enforce`) au-delà de 73 F.
 
 </details>
 
@@ -514,20 +514,20 @@ Points d’entrée : `POST /project/business-card/:projectId/generate`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `gemini-3.8-flash`, `qwen3-coder-next` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 7,5 F | 22 F | 167 F | 84 % | 95 % | ✅ |
-| Medium | `gemini-3.8-flash`, `qwen3-coder` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 9,9 F | 30 F | 167 F | 79 % | 94 % | ✅ |
-| High | `gemini-3.8-flash`, `deepseek-v4-pro` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 12 F | 34 F | 167 F | 76 % | 92 % | ✅ |
-| Ultra | `deepseek-v4-pro`, `gemini-3.8-flash` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 13 F | 35 F | 1167 F | 96 % | 99 % | ✅ |
+| Low | `deepseek-v4.1-flash-1017` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 0,9 F | 2,3 F | 67 F | 96 % | 99 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 0,9 F | 2,3 F | 67 F | 96 % | 99 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 0,9 F | 2,3 F | 67 F | 96 % | 99 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 24,0 k / 52,0 k | 7,5 k / 28,0 k | 0,9 F | 2,3 F | 467 F | 99 % | 100 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Contenu de la carte | `google/gemini-3.8-flash` | 1 / 1 | 6,0 k / 8,0 k | 1,5 k / 4,0 k | 5,8 F / 12 F |
-| Écriture du gabarit (recto, verso) | `qwen/qwen3-coder-next` | 2 / 2 | 18,0 k / 22,0 k | 6,0 k / 12,0 k | 4,0 F / 7,1 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 0 / 2 | 0 / 22,0 k | 0 / 12,0 k | 0,0 F / 11 F |
+| Contenu de la carte | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 6,0 k / 8,0 k | 1,5 k / 4,0 k | 0,2 F / 0,3 F |
+| Écriture du gabarit (recto, verso) | `deepseek/deepseek-v4.1-flash-1017` | 2 / 2 | 18,0 k / 22,0 k | 6,0 k / 12,0 k | 0,7 F / 1,0 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 0 / 2 | 0 / 22,0 k | 0 / 12,0 k | 0,0 F / 1,0 F |
 
-Budget d’exécution : alerte au-delà de 142 F, arrêt (mode `enforce`) au-delà de 162 F.
+Budget d’exécution : alerte au-delà de 57 F, arrêt (mode `enforce`) au-delà de 65 F.
 
 </details>
 
@@ -539,16 +539,16 @@ Points d’entrée : `POST /project/brandings/edit-logo/:projectId`, `relance de
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `deepseek-v4-pro` | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 14 F | 48 F | 100 F | 44 % | 86 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 1,2 F | 7,7 F | 50 F | 82 % | 97 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Moteur de logos (Ultra) | `deepseek/deepseek-v4-pro` | 4 / 8 | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 14 F / 44 F |
+| Moteur de logos (Ultra) | `deepseek/deepseek-v4.1-flash-1017` | 4 / 8 | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 1,2 F / 3,8 F |
 | Images de référence | `image` | 0 / 2 | — | — | 0,0 F / 3,9 F |
 
-Budget d’exécution : alerte au-delà de 85 F, arrêt (mode `enforce`) au-delà de 97 F.
+Budget d’exécution : alerte au-delà de 43 F, arrêt (mode `enforce`) au-delà de 49 F.
 
 </details>
 
@@ -560,15 +560,15 @@ Points d’entrée : `POST /project/brandings/:projectId/identity/jobs/logos`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `deepseek-v4-pro` | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 14 F | 44 F | 100 F | 49 % | 86 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 1,2 F | 3,8 F | 50 F | 91 % | 97 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Moteur de logos (Ultra) | `deepseek/deepseek-v4-pro` | 4 / 8 | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 14 F / 44 F |
+| Moteur de logos (Ultra) | `deepseek/deepseek-v4.1-flash-1017` | 4 / 8 | 32,0 k / 80,0 k | 12,0 k / 48,0 k | 1,2 F / 3,8 F |
 
-Budget d’exécution : alerte au-delà de 85 F, arrêt (mode `enforce`) au-delà de 97 F.
+Budget d’exécution : alerte au-delà de 43 F, arrêt (mode `enforce`) au-delà de 49 F.
 
 </details>
 
@@ -582,30 +582,30 @@ Points d’entrée : `GET /project/businessPlans/generate/:projectId`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `gemini-3.8-flash`, `qwen3.5-9b` | 579 k / 1 799 k | 135 k / 768 k | 455 F | 2 683 F | 667 F | -373 % | 30 % | ⚠️ perte possible au plancher, marge < 75 % → 3157 F |
-| Medium | `gemini-3.8-flash`, `qwen3-coder-next` | 579 k / 1 799 k | 135 k / 768 k | 486 F | 2 790 F | 667 F | -392 % | 25 % | ⚠️ perte possible au plancher, marge < 75 % → 3283 F |
-| High | `gemini-3.8-flash`, `qwen3-coder` | 579 k / 1 799 k | 135 k / 768 k | 516 F | 2 862 F | 667 F | -405 % | 20 % | ⚠️ perte possible au plancher, marge < 75 % → 3368 F |
-| Ultra | `gemini-3.8-flash`, `deepseek-v4-pro` | 579 k / 1 799 k | 135 k / 768 k | 521 F | 2 860 F | 1667 F | -102 % | 68 % | ⚠️ perte possible au plancher, marge < 75 % → 3366 F |
+| Low | `deepseek-v4.1-flash-1017` | 579 k / 1 799 k | 135 k / 768 k | 74 F | 128 F | 267 F | 44 % | 71 % | ⚠️ marge < 75 % → 306 F |
+| Medium | `deepseek-v4.1-flash-1017` | 579 k / 1 799 k | 135 k / 768 k | 74 F | 128 F | 267 F | 44 % | 71 % | ⚠️ marge < 75 % → 306 F |
+| High | `deepseek-v4.1-flash-1017` | 579 k / 1 799 k | 135 k / 768 k | 74 F | 128 F | 267 F | 44 % | 71 % | ⚠️ marge < 75 % → 306 F |
+| Ultra | `deepseek-v4.1-flash-1017` | 579 k / 1 799 k | 135 k / 768 k | 74 F | 128 F | 667 F | 77 % | 89 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Recherche sourcée (synthèse) | `qwen/qwen3.5-9b` | 14 / 54 | 84,0 k / 486 k | 16,8 k / 82,9 k | 6,3 F / 35 F |
-| Rédaction des sections | `google/gemini-3.8-flash` | 12 / 18 | 144 k / 288 k | 30,0 k / 180 k | 127 F / 514 F |
-| Vérification des chiffres | `qwen/qwen3.5-9b` | 12 / 18 | 96,0 k / 216 k | 7,2 k / 18,4 k | 6,2 F / 14 F |
-| Correction après vérification | `google/gemini-3.8-flash` | 3 / 18 | 42,0 k / 324 k | 7,5 k / 180 k | 34 F / 530 F |
-| Direction du document | `qwen/qwen3.5-27b` | 1 / 2 | 12,0 k / 32,0 k | 2,0 k / 5,0 k | 4,8 F / 12 F |
-| Écriture des pages (HTML) | `qwen/qwen3-coder-next` | 13 / 19 | 182 k / 342 k | 65,0 k / 228 k | 43 F / 129 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 1 / 6 | 16,0 k / 108 k | 5,0 k / 72,0 k | 5,7 F / 60 F |
-| Couverture (sur-titre et promesse) | `qwen/qwen3.5-9b` | 1 / 1 | 3,0 k / 3,0 k | 1,2 k / 1,5 k | 0,3 F / 0,3 F |
-| Résultats de recherche web | `web_result` | 112 / 648 | — | — | 258 F / 1 496 F |
+| Recherche sourcée (synthèse) | `deepseek/deepseek-v4.1-flash-1017` | 14 / 54 | 84,0 k / 486 k | 16,8 k / 82,9 k | 2,6 F / 15 F |
+| Rédaction des sections | `deepseek/deepseek-v4.1-flash-1017` | 12 / 18 | 144 k / 288 k | 30,0 k / 180 k | 4,5 F / 14 F |
+| Vérification des chiffres | `deepseek/deepseek-v4.1-flash-1017` | 12 / 18 | 96,0 k / 216 k | 7,2 k / 18,4 k | 2,5 F / 5,7 F |
+| Correction après vérification | `deepseek/deepseek-v4.1-flash-1017` | 3 / 18 | 42,0 k / 324 k | 7,5 k / 180 k | 1,3 F / 15 F |
+| Direction du document | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 12,0 k / 32,0 k | 2,0 k / 5,0 k | 0,4 F / 0,9 F |
+| Écriture des pages (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 13 / 19 | 182 k / 342 k | 65,0 k / 228 k | 6,8 F / 17 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 6 | 16,0 k / 108 k | 5,0 k / 72,0 k | 0,6 F / 5,4 F |
+| Couverture (sur-titre et promesse) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 3,0 k / 3,0 k | 1,2 k / 1,5 k | 0,1 F / 0,1 F |
+| Résultats de recherche web | `web_result` | 24 / 24 | — | — | 55 F / 55 F |
 
-Budget d’exécution : alerte au-delà de 567 F, arrêt (mode `enforce`) au-delà de 5 581 F.
+Budget d’exécution : alerte au-delà de 227 F, arrêt (mode `enforce`) au-delà de 259 F.
 
 </details>
 
-> La recherche web pèse la moitié du coût typique (jusqu’à 3 recherches de 12 résultats par section). Leviers : 6 résultats par recherche, 2 recherches par section, réutilisation des recherches déjà payées (secteur × pays), rédacteur sur un modèle ouvert (DeepSeek V4 Flash : sortie ~20× moins chère que Gemini 3.8 Flash).
+> Recherche web plafonnée à 24 résultats par plan (WEB_RESULT_BUDGETS) : une recherche partagée du secteur et du pays (CITI rév. 4), puis les sections les plus utiles ; les autres relisent la recherche partagée.
 
 #### Business plan — nouvelle mise en page
 
@@ -615,20 +615,20 @@ Points d’entrée : `POST /project/businessPlans/:projectId/relayout`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `qwen3-coder-30b-a3b-instruct`, `qwen3-coder-next` | 210 k / 430 k | 72,0 k / 279 k | 22 F | 79 F | 500 F | 81 % | 95 % | ✅ |
-| Medium | `qwen3-coder-next`, `qwen3-coder` | 210 k / 430 k | 72,0 k / 279 k | 53 F | 175 F | 500 F | 59 % | 89 % | ✅ |
-| High | `qwen3-coder`, `deepseek-v4-pro` | 210 k / 430 k | 72,0 k / 279 k | 83 F | 242 F | 500 F | 43 % | 83 % | ✅ |
-| Ultra | `deepseek-v4-pro` | 210 k / 430 k | 72,0 k / 279 k | 88 F | 245 F | 500 F | 42 % | 82 % | ✅ |
+| Low | `deepseek-v4.1-flash-1017` | 210 k / 430 k | 72,0 k / 279 k | 7,8 F | 21 F | 200 F | 88 % | 96 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 210 k / 430 k | 72,0 k / 279 k | 7,8 F | 21 F | 200 F | 88 % | 96 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 210 k / 430 k | 72,0 k / 279 k | 7,8 F | 21 F | 200 F | 88 % | 96 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 210 k / 430 k | 72,0 k / 279 k | 7,8 F | 21 F | 200 F | 88 % | 96 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Direction du document | `qwen/qwen3.5-27b` | 1 / 1 | 12,0 k / 16,0 k | 2,0 k / 2,5 k | 4,8 F / 6,2 F |
-| Écriture des pages (HTML) | `qwen/qwen3-coder-next` | 13 / 19 | 182 k / 342 k | 65,0 k / 228 k | 43 F / 129 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 1 / 4 | 16,0 k / 72,0 k | 5,0 k / 48,0 k | 5,7 F / 40 F |
+| Direction du document | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 12,0 k / 16,0 k | 2,0 k / 2,5 k | 0,4 F / 0,5 F |
+| Écriture des pages (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 13 / 19 | 182 k / 342 k | 65,0 k / 228 k | 6,8 F / 17 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 4 | 16,0 k / 72,0 k | 5,0 k / 48,0 k | 0,6 F / 3,6 F |
 
-Budget d’exécution : alerte au-delà de 425 F, arrêt (mode `enforce`) au-delà de 485 F.
+Budget d’exécution : alerte au-delà de 170 F, arrêt (mode `enforce`) au-delà de 194 F.
 
 </details>
 
@@ -640,22 +640,22 @@ Points d’entrée : `GET /project/pitch-deck/generate/:projectId`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `gemini-3.8-flash`, `qwen3-coder-30b-a3b-instruct` | 202 k / 387 k | 60,0 k / 185 k | 84 F | 238 F | 333 F | 16 % | 74 % | ⚠️ marge < 75 % → 346 F |
-| Medium | `gemini-3.8-flash`, `qwen3-coder-next` | 202 k / 387 k | 60,0 k / 185 k | 103 F | 287 F | 333 F | -1 % | 68 % | ⚠️ perte possible au plancher, marge < 75 % → 426 F |
-| High | `gemini-3.8-flash`, `qwen3-coder` | 202 k / 387 k | 60,0 k / 185 k | 122 F | 324 F | 333 F | -14 % | 62 % | ⚠️ perte possible au plancher, marge < 75 % → 502 F |
-| Ultra | `gemini-3.8-flash`, `deepseek-v4-pro` | 202 k / 387 k | 60,0 k / 185 k | 123 F | 321 F | 1333 F | 72 % | 90 % | ✅ |
+| Low | `deepseek-v4.1-flash-1017` | 202 k / 387 k | 60,0 k / 185 k | 7,1 F | 16 F | 133 F | 86 % | 95 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 202 k / 387 k | 60,0 k / 185 k | 7,1 F | 16 F | 133 F | 86 % | 95 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 202 k / 387 k | 60,0 k / 185 k | 7,1 F | 16 F | 133 F | 86 % | 95 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 202 k / 387 k | 60,0 k / 185 k | 7,1 F | 16 F | 533 F | 96 % | 99 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Rédaction des slides | `google/gemini-3.8-flash` | 9 / 11 | 72,0 k / 132 k | 18,0 k / 66,0 k | 70 F / 200 F |
-| Direction du document | `qwen/qwen3.5-27b` | 1 / 2 | 10,0 k / 28,0 k | 2,0 k / 5,0 k | 4,5 F / 12 F |
-| Écriture des slides (HTML) | `qwen/qwen3-coder-next` | 9 / 11 | 108 k / 176 k | 36,0 k / 88,0 k | 24 F / 53 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 1 / 3 | 12,0 k / 48,0 k | 4,0 k / 24,0 k | 4,4 F / 22 F |
-| Couverture (sur-titre et promesse) | `qwen/qwen3.5-9b` | 0 / 1 | 0 / 3,0 k | 0 / 1,5 k | 0,0 F / 0,3 F |
+| Rédaction des slides | `deepseek/deepseek-v4.1-flash-1017` | 9 / 11 | 72,0 k / 132 k | 18,0 k / 66,0 k | 2,4 F / 5,7 F |
+| Direction du document | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 10,0 k / 28,0 k | 2,0 k / 5,0 k | 0,3 F / 0,8 F |
+| Écriture des slides (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 9 / 11 | 108 k / 176 k | 36,0 k / 88,0 k | 3,9 F / 7,6 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 3 | 12,0 k / 48,0 k | 4,0 k / 24,0 k | 0,4 F / 2,1 F |
+| Couverture (sur-titre et promesse) | `deepseek/deepseek-v4.1-flash-1017` | 0 / 1 | 0 / 3,0 k | 0 / 1,5 k | 0,0 F / 0,1 F |
 
-Budget d’exécution : alerte au-delà de 283 F, arrêt (mode `enforce`) au-delà de 574 F.
+Budget d’exécution : alerte au-delà de 113 F, arrêt (mode `enforce`) au-delà de 129 F.
 
 </details>
 
@@ -667,20 +667,20 @@ Points d’entrée : `POST /project/pitch-deck/:projectId/relayout`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `qwen3-coder-30b-a3b-instruct`, `qwen3-coder-next` | 130 k / 222 k | 42,0 k / 107 k | 14 F | 32 F | 300 F | 87 % | 95 % | ✅ |
-| Medium | `qwen3-coder-next`, `qwen3-coder` | 130 k / 222 k | 42,0 k / 107 k | 33 F | 73 F | 300 F | 71 % | 89 % | ✅ |
-| High | `qwen3-coder`, `deepseek-v4-pro` | 130 k / 222 k | 42,0 k / 107 k | 51 F | 106 F | 300 F | 58 % | 82 % | ✅ |
-| Ultra | `deepseek-v4-pro` | 130 k / 222 k | 42,0 k / 107 k | 53 F | 108 F | 300 F | 58 % | 82 % | ✅ |
+| Low | `deepseek-v4.1-flash-1017` | 130 k / 222 k | 42,0 k / 107 k | 4,7 F | 9,4 F | 125 F | 91 % | 96 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 130 k / 222 k | 42,0 k / 107 k | 4,7 F | 9,4 F | 125 F | 91 % | 96 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 130 k / 222 k | 42,0 k / 107 k | 4,7 F | 9,4 F | 125 F | 91 % | 96 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 130 k / 222 k | 42,0 k / 107 k | 4,7 F | 9,4 F | 125 F | 91 % | 96 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Direction du document | `qwen/qwen3.5-27b` | 1 / 1 | 10,0 k / 14,0 k | 2,0 k / 2,5 k | 4,5 F / 5,9 F |
-| Écriture des slides (HTML) | `qwen/qwen3-coder-next` | 9 / 11 | 108 k / 176 k | 36,0 k / 88,0 k | 24 F / 53 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 1 / 2 | 12,0 k / 32,0 k | 4,0 k / 16,0 k | 4,4 F / 15 F |
+| Direction du document | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 10,0 k / 14,0 k | 2,0 k / 2,5 k | 0,3 F / 0,4 F |
+| Écriture des slides (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 9 / 11 | 108 k / 176 k | 36,0 k / 88,0 k | 3,9 F / 7,6 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 12,0 k / 32,0 k | 4,0 k / 16,0 k | 0,4 F / 1,4 F |
 
-Budget d’exécution : alerte au-delà de 255 F, arrêt (mode `enforce`) au-delà de 291 F.
+Budget d’exécution : alerte au-delà de 106 F, arrêt (mode `enforce`) au-delà de 121 F.
 
 </details>
 
@@ -692,25 +692,25 @@ Points d’entrée : `GET /project/brandings/generate/:projectId`, `POST /projec
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `gemini-3.8-flash`, `deepseek-v4-pro` | 364 k / 662 k | 133 k / 397 k | 289 F | 608 F | 500 F | -43 % | 40 % | ⚠️ perte possible au plancher, marge < 75 % → 1192 F |
-| Medium | `gemini-3.8-flash`, `deepseek-v4-pro` | 364 k / 662 k | 133 k / 397 k | 317 F | 670 F | 500 F | -58 % | 35 % | ⚠️ perte possible au plancher, marge < 75 % → 1306 F |
-| High | `gemini-3.8-flash`, `qwen3-coder` | 364 k / 662 k | 133 k / 397 k | 342 F | 714 F | 500 F | -68 % | 30 % | ⚠️ perte possible au plancher, marge < 75 % → 1409 F |
-| Ultra | `gemini-3.8-flash`, `deepseek-v4-pro` | 364 k / 662 k | 133 k / 397 k | 344 F | 715 F | 1500 F | 44 % | 76 % | ✅ |
+| Low | `deepseek-v4.1-flash-1017` | 364 k / 662 k | 133 k / 397 k | 22 F | 47 F | 200 F | 72 % | 89 % | ✅ |
+| Medium | `deepseek-v4.1-flash-1017` | 364 k / 662 k | 133 k / 397 k | 22 F | 47 F | 200 F | 72 % | 89 % | ✅ |
+| High | `deepseek-v4.1-flash-1017` | 364 k / 662 k | 133 k / 397 k | 22 F | 47 F | 200 F | 72 % | 89 % | ✅ |
+| Ultra | `deepseek-v4.1-flash-1017` | 364 k / 662 k | 133 k / 397 k | 22 F | 47 F | 600 F | 91 % | 96 % | ✅ |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Moteur de logos (toujours Ultra) | `deepseek/deepseek-v4-pro` | 8 / 16 | 64,0 k / 160 k | 24,0 k / 96,0 k | 28 F / 87 F |
-| Direction artistique, couleurs, typographie | `google/gemini-3.8-flash` | 3 / 4 | 24,0 k / 48,0 k | 9,0 k / 32,0 k | 30 F / 90 F |
-| Sections de la charte | `google/gemini-3.8-flash` | 11 / 12 | 110 k / 168 k | 33,0 k / 96,0 k | 119 F / 280 F |
-| Direction du document | `qwen/qwen3.5-27b` | 1 / 1 | 10,0 k / 14,0 k | 2,0 k / 2,5 k | 4,5 F / 5,9 F |
-| Écriture des pages (HTML) | `qwen/qwen3-coder-next` | 12 / 14 | 144 k / 224 k | 60,0 k / 140 k | 38 F / 80 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 1 / 3 | 12,0 k / 48,0 k | 5,0 k / 30,0 k | 5,0 F / 26 F |
-| Mises en situation (Gemini Image) | `image_gemini` | 2 / 2 | — | — | 89 F / 89 F |
+| Moteur de logos (toujours Ultra) | `deepseek/deepseek-v4.1-flash-1017` | 8 / 16 | 64,0 k / 160 k | 24,0 k / 96,0 k | 2,4 F / 7,6 F |
+| Direction artistique, couleurs, typographie | `deepseek/deepseek-v4.1-flash-1017` | 3 / 4 | 24,0 k / 48,0 k | 9,0 k / 32,0 k | 0,9 F / 2,4 F |
+| Sections de la charte | `deepseek/deepseek-v4.1-flash-1017` | 11 / 12 | 110 k / 168 k | 33,0 k / 96,0 k | 3,9 F / 7,8 F |
+| Direction du document | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 10,0 k / 14,0 k | 2,0 k / 2,5 k | 0,3 F / 0,4 F |
+| Écriture des pages (HTML) | `deepseek/deepseek-v4.1-flash-1017` | 12 / 14 | 144 k / 224 k | 60,0 k / 140 k | 5,7 F / 11 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 3 | 12,0 k / 48,0 k | 5,0 k / 30,0 k | 0,5 F / 2,3 F |
+| Mises en situation (FLUX.2) | `image` | 2 / 2 | — | — | 3,9 F / 3,9 F |
 | Motifs et visuels (FLUX.2) | `image` | 2 / 6 | — | — | 3,9 F / 12 F |
 
-Budget d’exécution : alerte au-delà de 425 F, arrêt (mode `enforce`) au-delà de 1 340 F.
+Budget d’exécution : alerte au-delà de 170 F, arrêt (mode `enforce`) au-delà de 194 F.
 
 </details>
 
@@ -724,16 +724,16 @@ Points d’entrée : `POST /project/legal-docs/generate/:projectId`, `GET /proje
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b`, `qwen3.5-9b` | 36,0 k / 84,0 k | 20,8 k / 75,0 k | 29 F | 98 F | 500 F | 77 % | 94 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 36,0 k / 84,0 k | 20,8 k / 75,0 k | 1,7 F | 5,0 F | 200 F | 97 % | 99 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Rédaction des actes (statuts, pacte, CGV/CGU…) | `qwen/qwen3.5-122b-a10b` | 4 / 6 | 32,0 k / 72,0 k | 20,0 k / 72,0 k | 29 F / 97 F |
-| Contexte et recommandations | `qwen/qwen3.5-9b` | 1 / 2 | 4,0 k / 12,0 k | 800 / 3,0 k | 0,3 F / 1,0 F |
+| Rédaction des actes (statuts, pacte, CGV/CGU…) | `deepseek/deepseek-v4.1-flash-1017` | 4 / 6 | 32,0 k / 72,0 k | 20,0 k / 72,0 k | 1,5 F / 4,6 F |
+| Contexte et recommandations | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 4,0 k / 12,0 k | 800 / 3,0 k | 0,1 F / 0,4 F |
 
-Budget d’exécution : alerte au-delà de 425 F, arrêt (mode `enforce`) au-delà de 485 F.
+Budget d’exécution : alerte au-delà de 170 F, arrêt (mode `enforce`) au-delà de 194 F.
 
 </details>
 
@@ -745,16 +745,16 @@ Points d’entrée : `POST /project/finance/:projectId/ai-fill-all`, `GET /proje
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-397b-a17b`, `qwen3.5-9b` | 14,0 k / 126 k | 6,3 k / 74,0 k | 16 F | 185 F | 333 F | 35 % | 95 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 14,0 k / 126 k | 6,3 k / 74,0 k | 0,6 F | 5,9 F | 133 F | 95 % | 100 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Remplissage du prévisionnel | `qwen/qwen3.5-397b-a17b` | 1 / 6 | 12,0 k / 120 k | 6,0 k / 72,0 k | 16 F / 184 F |
-| Lecture de l’intention | `qwen/qwen3.5-9b` | 1 / 2 | 2,0 k / 6,0 k | 300 / 2,0 k | 0,1 F / 0,5 F |
+| Remplissage du prévisionnel | `deepseek/deepseek-v4.1-flash-1017` | 1 / 6 | 12,0 k / 120 k | 6,0 k / 72,0 k | 0,5 F / 5,7 F |
+| Lecture de l’intention | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 2,0 k / 6,0 k | 300 / 2,0 k | 0,1 F / 0,2 F |
 
-Budget d’exécution : alerte au-delà de 283 F, arrêt (mode `enforce`) au-delà de 369 F.
+Budget d’exécution : alerte au-delà de 113 F, arrêt (mode `enforce`) au-delà de 129 F.
 
 </details>
 
@@ -766,15 +766,15 @@ Clé `business.procedures_manual` · groupe **Livrables complets** · hors jauge
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-122b-a10b` | 64,0 k / 144 k | 24,0 k / 96,0 k | 38 F | 137 F | 0 F | — | — | inclus |
+| — | `deepseek-v4.1-flash-1017` | 64,0 k / 144 k | 24,0 k / 96,0 k | 2,4 F | 7,2 F | 0 F | — | — | inclus |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Rédaction des procédures | `qwen/qwen3.5-122b-a10b` | 8 / 12 | 64,0 k / 144 k | 24,0 k / 96,0 k | 38 F / 137 F |
+| Rédaction des procédures | `deepseek/deepseek-v4.1-flash-1017` | 8 / 12 | 64,0 k / 144 k | 24,0 k / 96,0 k | 2,4 F / 7,2 F |
 
-Budget d’exécution : alerte au-delà de 137 F, arrêt (mode `enforce`) au-delà de 410 F.
+Budget d’exécution : alerte au-delà de 7,2 F, arrêt (mode `enforce`) au-delà de 22 F.
 
 </details>
 
@@ -790,25 +790,25 @@ Points d’entrée : `POST /project/communication/:projectId/videos`, `POST /pro
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Low | `qwen3-coder-30b-a3b-instruct`, `qwen3-coder-next` | 93,0 k / 184 k | 29,8 k / 101 k | 16 F | 742 F | 300 F | -191 % | 95 % | ⚠️ perte possible au plancher → 873 F |
-| Medium | `qwen3-coder-next`, `qwen3-coder` | 93,0 k / 184 k | 29,8 k / 101 k | 35 F | 790 F | 300 F | -210 % | 88 % | ⚠️ perte possible au plancher → 929 F |
-| High | `qwen3-coder`, `qwen3.5-397b-a17b` | 93,0 k / 184 k | 29,8 k / 101 k | 49 F | 820 F | 300 F | -221 % | 83 % | ⚠️ perte possible au plancher → 965 F |
-| Ultra | `deepseek-v4-pro`, `gemini-3.8-flash` | 93,0 k / 184 k | 29,8 k / 101 k | 43 F | 804 F | 300 F | -215 % | 85 % | ⚠️ perte possible au plancher → 946 F |
+| Low | `deepseek-v4.1-flash-1017` | 93,0 k / 184 k | 29,8 k / 101 k | 7,4 F | 713 F | 125 F | -571 % | 94 % | ⚠️ perte possible au plancher → 839 F |
+| Medium | `deepseek-v4.1-flash-1017` | 93,0 k / 184 k | 29,8 k / 101 k | 7,4 F | 713 F | 125 F | -571 % | 94 % | ⚠️ perte possible au plancher → 839 F |
+| High | `deepseek-v4.1-flash-1017` | 93,0 k / 184 k | 29,8 k / 101 k | 7,4 F | 713 F | 125 F | -571 % | 94 % | ⚠️ perte possible au plancher → 839 F |
+| Ultra | `deepseek-v4.1-flash-1017` | 93,0 k / 184 k | 29,8 k / 101 k | 7,4 F | 713 F | 125 F | -571 % | 94 % | ⚠️ perte possible au plancher → 839 F |
 
 <details><summary>Détail des étapes (cran Medium)</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Compréhension de la demande | `google/gemini-3.8-flash` | 1 / 2 | 3,0 k / 8,0 k | 300 / 1,2 k | 1,9 F / 6,1 F |
-| Concept du film | `qwen/qwen3.5-27b` | 1 / 1 | 8,0 k / 10,0 k | 1,5 k / 2,5 k | 3,5 F / 5,3 F |
-| Storyboard | `qwen/qwen3.5-27b` | 1 / 1 | 10,0 k / 12,0 k | 4,0 k / 9,0 k | 7,5 F / 15 F |
-| Code de chaque scène | `qwen/qwen3-coder-next` | 5 / 8 | 60,0 k / 112 k | 20,0 k / 64,0 k | 13 F / 37 F |
-| Réparation technique (cran +1) | `qwen/qwen3-coder` | 1 / 3 | 12,0 k / 42,0 k | 4,0 k / 24,0 k | 4,4 F / 21 F |
+| Compréhension de la demande | `deepseek/deepseek-v4.1-flash-1017` | 1 / 2 | 3,0 k / 8,0 k | 300 / 1,2 k | 0,1 F / 0,2 F |
+| Concept du film | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 8,0 k / 10,0 k | 1,5 k / 2,5 k | 0,2 F / 0,3 F |
+| Storyboard | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 10,0 k / 12,0 k | 4,0 k / 9,0 k | 0,4 F / 0,6 F |
+| Code de chaque scène | `deepseek/deepseek-v4.1-flash-1017` | 5 / 8 | 60,0 k / 112 k | 20,0 k / 64,0 k | 2,2 F / 5,2 F |
+| Réparation technique (cran +1) | `deepseek/deepseek-v4.1-flash-1017` | 1 / 3 | 12,0 k / 42,0 k | 4,0 k / 24,0 k | 0,4 F / 1,9 F |
 | Photos générées (FLUX.2) | `image` | 2 / 6 | — | — | 3,9 F / 12 F |
 | Clips générés (Seedance / Veo) | `video_second` | 0 / 10 | — | — | 0,0 F / 692 F |
 | Voix off (Kokoro) | `speech_char` | 300 / 1 200 | — | — | 0,1 F / 0,4 F |
 
-Budget d’exécution : alerte au-delà de 255 F, arrêt (mode `enforce`) au-delà de 1 579 F.
+Budget d’exécution : alerte au-delà de 106 F, arrêt (mode `enforce`) au-delà de 1 426 F.
 
 </details>
 
@@ -822,16 +822,16 @@ Points d’entrée : `POST /project/communication/:projectId/videos/:videoId/exp
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3-coder-next`, `qwen3.5-27b` | 0 / 36,0 k | 0 / 16,8 k | 0,0 F | 12 F | 100 F | 86 % | 100 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 0 / 36,0 k | 0 / 16,8 k | 0,0 F | 1,5 F | 50 F | 96 % | 100 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Lecture de la retouche | `qwen/qwen3.5-27b` | 0 / 1 | 0 / 8,0 k | 0 / 800 | 0,0 F / 2,4 F |
-| Scènes réécrites | `qwen/qwen3-coder-next` | 0 / 2 | 0 / 28,0 k | 0 / 16,0 k | 0,0 F / 9,3 F |
+| Lecture de la retouche | `deepseek/deepseek-v4.1-flash-1017` | 0 / 1 | 0 / 8,0 k | 0 / 800 | 0,0 F / 0,2 F |
+| Scènes réécrites | `deepseek/deepseek-v4.1-flash-1017` | 0 / 2 | 0 / 28,0 k | 0 / 16,0 k | 0,0 F / 1,3 F |
 
-Budget d’exécution : alerte au-delà de 85 F, arrêt (mode `enforce`) au-delà de 97 F.
+Budget d’exécution : alerte au-delà de 43 F, arrêt (mode `enforce`) au-delà de 49 F.
 
 </details>
 
@@ -841,13 +841,13 @@ Clé `business.short_video` · groupe **Vidéos** · hors jauge
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `gemini-3.8-flash` | 3,0 k / 4,0 k | 500 / 1,6 k | 556 F | 559 F | 1500 F | 56 % | 62 % | ⚠️ marge < 75 % → 2295 F |
+| — | `deepseek-v4.1-flash-1017` | 3,0 k / 4,0 k | 500 / 1,6 k | 554 F | 554 F | 1500 F | 57 % | 62 % | ⚠️ marge < 75 % → 2285 F |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Prompt du clip | `google/gemini-3.8-flash` | 1 / 1 | 3,0 k / 4,0 k | 500 / 1,6 k | 2,4 F / 5,2 F |
+| Prompt du clip | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 3,0 k / 4,0 k | 500 / 1,6 k | 0,1 F / 0,2 F |
 | Clip généré | `video_second` | 8 / 8 | — | — | 554 F / 554 F |
 
 Budget d’exécution : alerte au-delà de 1 275 F, arrêt (mode `enforce`) au-delà de 1 455 F.
@@ -866,15 +866,15 @@ Points d’entrée : `AppGen · première demande (POST /billing/consume)`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3-coder-next` | 50,0 k / 300 k | 12,0 k / 80,0 k | 9,0 F | 58 F | 0 F | — | — | inclus |
+| — | `deepseek-v4.1-flash-1017` | 50,0 k / 300 k | 12,0 k / 80,0 k | 1,6 F | 10 F | 0 F | — | — | inclus |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Agent de code | `qwen/qwen3-coder-next` | 2 / 5 | 50,0 k / 300 k | 12,0 k / 80,0 k | 9,0 F / 58 F |
+| Agent de code | `deepseek/deepseek-v4.1-flash-1017` | 2 / 5 | 50,0 k / 300 k | 12,0 k / 80,0 k | 1,6 F / 10 F |
 
-Budget d’exécution : alerte au-delà de 58 F, arrêt (mode `enforce`) au-delà de 173 F.
+Budget d’exécution : alerte au-delà de 10 F, arrêt (mode `enforce`) au-delà de 30 F.
 
 </details>
 
@@ -890,15 +890,15 @@ Points d’entrée : `AppGen · chat (POST /billing/consume)`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3-coder-next` | 20,0 k / 60,0 k | 1,0 k / 4,0 k | 1,8 F | 6,0 F | 25 F | 72 % | 92 % | ✅ |
+| — | `deepseek-v4.1-flash-1017` | 20,0 k / 60,0 k | 1,0 k / 4,0 k | 0,5 F | 1,5 F | 10 F | 82 % | 95 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Agent de code | `qwen/qwen3-coder-next` | 1 / 1 | 20,0 k / 60,0 k | 1,0 k / 4,0 k | 1,8 F / 6,0 F |
+| Agent de code | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 20,0 k / 60,0 k | 1,0 k / 4,0 k | 0,5 F / 1,5 F |
 
-Budget d’exécution : alerte au-delà de 21 F, arrêt (mode `enforce`) au-delà de 24 F.
+Budget d’exécution : alerte au-delà de 8,5 F, arrêt (mode `enforce`) au-delà de 8,5 F.
 
 </details>
 
@@ -910,15 +910,15 @@ Points d’entrée : `AppGen · modification (POST /billing/consume)`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3-coder-next` | 40,0 k / 360 k | 6,0 k / 48,0 k | 5,5 F | 47 F | 25 F | -122 % | 77 % | ⚠️ perte possible au plancher → 56 F |
+| — | `deepseek-v4.1-flash-1017` | 40,0 k / 360 k | 6,0 k / 48,0 k | 1,2 F | 10 F | 10 F | -21 % | 88 % | ⚠️ perte possible au plancher → 13 F |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Agent de code | `qwen/qwen3-coder-next` | 1 / 3 | 40,0 k / 360 k | 6,0 k / 48,0 k | 5,5 F / 47 F |
+| Agent de code | `deepseek/deepseek-v4.1-flash-1017` | 1 / 3 | 40,0 k / 360 k | 6,0 k / 48,0 k | 1,2 F / 10 F |
 
-Budget d’exécution : alerte au-delà de 21 F, arrêt (mode `enforce`) au-delà de 94 F.
+Budget d’exécution : alerte au-delà de 8,5 F, arrêt (mode `enforce`) au-delà de 20 F.
 
 </details>
 
@@ -932,15 +932,15 @@ Points d’entrée : `AppGen · modèle premium (POST /billing/consume)`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3-coder` | 40,0 k / 360 k | 6,0 k / 48,0 k | 10 F | 90 F | 75 F | -41 % | 86 % | ⚠️ perte possible au plancher → 106 F |
+| — | `deepseek-v4.1-flash-1017` | 40,0 k / 360 k | 6,0 k / 48,0 k | 1,2 F | 10 F | 30 F | 60 % | 96 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Agent de code (480B) | `qwen/qwen3-coder` | 1 / 3 | 40,0 k / 360 k | 6,0 k / 48,0 k | 10 F / 90 F |
+| Agent de code | `deepseek/deepseek-v4.1-flash-1017` | 1 / 3 | 40,0 k / 360 k | 6,0 k / 48,0 k | 1,2 F / 10 F |
 
-Budget d’exécution : alerte au-delà de 64 F, arrêt (mode `enforce`) au-delà de 180 F.
+Budget d’exécution : alerte au-delà de 26 F, arrêt (mode `enforce`) au-delà de 29 F.
 
 </details>
 
@@ -952,7 +952,7 @@ Points d’entrée : `POST /appgen/media/image`
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — |  | 0 / 0 | 0 / 0 | 2,0 F | 3,9 F | 25 F | 82 % | 92 % | ✅ |
+| — |  | 0 / 0 | 0 / 0 | 2,0 F | 3,9 F | 10 F | 54 % | 80 % | ✅ |
 
 <details><summary>Détail des étapes</summary>
 
@@ -960,7 +960,7 @@ Points d’entrée : `POST /appgen/media/image`
 |---|---|---|---|---|---|
 | Image générée | `image` | 1 / 2 | — | — | 2,0 F / 3,9 F |
 
-Budget d’exécution : alerte au-delà de 21 F, arrêt (mode `enforce`) au-delà de 24 F.
+Budget d’exécution : alerte au-delà de 8,5 F, arrêt (mode `enforce`) au-delà de 9,7 F.
 
 </details>
 
@@ -994,18 +994,18 @@ Points d’entrée : `POST /project/simulation/:projectId`, `POST /project/simul
 
 | Cran | Modèles dominants | Entrée typ. / max | Sortie typ. / max | Coût typ. | Coût max | Prix | Marge au plafond (plancher) | Marge typique (référence) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| — | `qwen3.5-397b-a17b`, `qwen3.5-122b-a10b` | 54,0 k / 176 k | 20,0 k / 93,7 k | 100 F | 334 F | 0 | — | — | gratuit — borné par le quota |
+| — | `deepseek-v4.1-flash-1017` | 54,0 k / 176 k | 20,0 k / 93,7 k | 2,1 F | 36 F | 0 | — | — | gratuit — borné par le quota |
 
 <details><summary>Détail des étapes</summary>
 
 | Étape | Modèle | Appels typ. / max | Entrée typ. / max | Sortie typ. / max | Coût typ. / max |
 |---|---|---|---|---|---|
-| Facteurs du secteur | `qwen/qwen3.5-122b-a10b` | 1 / 1 | 10,0 k / 20,0 k | 6,0 k / 20,0 k | 8,7 F / 27 F |
-| Scénarios | `qwen/qwen3.5-397b-a17b` | 2 / 6 | 20,0 k / 96,0 k | 8,0 k / 49,2 k | 22 F / 130 F |
-| Analyse et recommandations | `qwen/qwen3.5-122b-a10b` | 2 / 3 | 24,0 k / 60,0 k | 6,0 k / 24,6 k | 11 F / 38 F |
-| Résultats de recherche web | `web_result` | 25 / 60 | — | — | 58 F / 138 F |
+| Facteurs du secteur | `deepseek/deepseek-v4.1-flash-1017` | 1 / 1 | 10,0 k / 20,0 k | 6,0 k / 20,0 k | 0,5 F / 1,3 F |
+| Scénarios | `deepseek/deepseek-v4.1-flash-1017` | 2 / 6 | 20,0 k / 96,0 k | 8,0 k / 49,2 k | 0,8 F / 4,2 F |
+| Analyse et recommandations | `deepseek/deepseek-v4.1-flash-1017` | 2 / 3 | 24,0 k / 60,0 k | 6,0 k / 24,6 k | 0,8 F / 2,4 F |
+| Résultats de recherche web | `web_result` | 0 / 12 | — | — | 0,0 F / 28 F |
 
-Budget d’exécution : alerte au-delà de 334 F, arrêt (mode `enforce`) au-delà de 1 001 F.
+Budget d’exécution : alerte au-delà de 36 F, arrêt (mode `enforce`) au-delà de 107 F.
 
 </details>
 
@@ -1015,27 +1015,15 @@ Budget d’exécution : alerte au-delà de 334 F, arrêt (mode `enforce`) au-del
 
 | Action | Cran | Prix actuel | Coût typ. | Coût max | Prix minimum (R1 + R2) |
 |---|---|---|---|---|---|
-| Business plan complet | Low | 667 F | 455 F | 2 683 F | **3157 F** |
-| Business plan complet | Medium | 667 F | 486 F | 2 790 F | **3283 F** |
-| Business plan complet | High | 667 F | 516 F | 2 862 F | **3368 F** |
-| Business plan complet | Ultra | 1667 F | 521 F | 2 860 F | **3366 F** |
-| Pitch deck | Low | 333 F | 84 F | 238 F | **346 F** |
-| Pitch deck | Medium | 333 F | 103 F | 287 F | **426 F** |
-| Pitch deck | High | 333 F | 122 F | 324 F | **502 F** |
-| Logo et charte graphique | Low | 500 F | 289 F | 608 F | **1192 F** |
-| Logo et charte graphique | Medium | 500 F | 317 F | 670 F | **1306 F** |
-| Logo et charte graphique | High | 500 F | 342 F | 714 F | **1409 F** |
-| Visuel 100 % généré par IA | Low | 100 F | 49 F | 51 F | **203 F** |
-| Visuel 100 % généré par IA | Medium | 100 F | 50 F | 54 F | **208 F** |
-| Visuel 100 % généré par IA | High | 100 F | 51 F | 55 F | **213 F** |
-| Visuel 100 % généré par IA | Ultra | 100 F | 52 F | 56 F | **214 F** |
-| Vidéo motion design (15 s, 1 format, HD) | Low | 300 F | 16 F | 742 F | **873 F** |
-| Vidéo motion design (15 s, 1 format, HD) | Medium | 300 F | 35 F | 790 F | **929 F** |
-| Vidéo motion design (15 s, 1 format, HD) | High | 300 F | 49 F | 820 F | **965 F** |
-| Vidéo motion design (15 s, 1 format, HD) | Ultra | 300 F | 43 F | 804 F | **946 F** |
-| Clip vidéo IA (8 s) | — | 1500 F | 556 F | 559 F | **2295 F** |
-| iCode — build standard | — | 25 F | 5,5 F | 47 F | **56 F** |
-| iCode — action premium | — | 75 F | 10 F | 90 F | **106 F** |
+| Business plan complet | Low | 267 F | 74 F | 128 F | **306 F** |
+| Business plan complet | Medium | 267 F | 74 F | 128 F | **306 F** |
+| Business plan complet | High | 267 F | 74 F | 128 F | **306 F** |
+| Vidéo motion design (15 s, 1 format, HD) | Low | 125 F | 7,4 F | 713 F | **839 F** |
+| Vidéo motion design (15 s, 1 format, HD) | Medium | 125 F | 7,4 F | 713 F | **839 F** |
+| Vidéo motion design (15 s, 1 format, HD) | High | 125 F | 7,4 F | 713 F | **839 F** |
+| Vidéo motion design (15 s, 1 format, HD) | Ultra | 125 F | 7,4 F | 713 F | **839 F** |
+| Clip vidéo IA (8 s) | — | 1500 F | 554 F | 554 F | **2285 F** |
+| iCode — build standard | — | 10 F | 1,2 F | 10 F | **13 F** |
 | iCode — clip vidéo de site (5-6 s) | — | 1000 F | 346 F | 415 F | **1428 F** |
 
 ## 5. Exposition maximale par offre (pire cas mensuel)
@@ -1044,11 +1032,11 @@ Chaque groupe consommé jusqu’à sa limite mensuelle, chaque fois au coût pla
 
 | Offre | Pire cas sans plafond | Plafond de dépense mensuel |
 |---|---|---|
-| Gratuit (Découverte / Hobby) | $479.625 (276 744 F) | $1.500 (866 F) |
-| Essentiel / Starter | $2510.798 (1 448 730 F) | $18.000 (10 386 F) |
-| Croissance / Pro | $5073.279 (2 927 282 F) | $45.000 (25 965 F) |
-| Cabinet / Studio / Scale | $12551.975 (7 242 490 F) | $110.000 (63 470 F) |
-| Bêta premium (offerte) | $1228.666 (708 940 F) | $15.000 (8 655 F) |
+| Gratuit (Découverte / Hobby) | $308.294 (177 886 F) | $1.500 (866 F) |
+| Essentiel / Starter | $1875.199 (1 081 990 F) | $18.000 (10 386 F) |
+| Croissance / Pro | $3766.109 (2 173 045 F) | $45.000 (25 965 F) |
+| Cabinet / Studio / Scale | $9061.050 (5 228 226 F) | $110.000 (63 470 F) |
+| Bêta premium (offerte) | $901.374 (520 093 F) | $15.000 (8 655 F) |
 
 ## 6. Scénario cible : coûts après optimisation et prix recommandés
 
@@ -1064,63 +1052,63 @@ Les mêmes enveloppes, rejouées avec les leviers de la phase 1 du plan d’acti
 
 | Action | Cran | Coût typ. aujourd’hui → cible | Coût max aujourd’hui → cible | Prix actuel | Prix recommandé | Marge typique | Marge au plafond |
 |---|---|---|---|---|---|---|---|
-| Business plan complet | Low | 455 F → 178 F | 2 683 F → 700 F | 667 F | **1040 F** | 82 % | 21 % |
-| Business plan complet | Medium | 486 F → 209 F | 2 790 F → 808 F | 667 F | **1040 F** | 79 % | 9 % |
-| Business plan complet | High | 516 F → 239 F | 2 862 F → 879 F | 667 F | **1040 F** | 76 % | 1 % |
-| Business plan complet | Ultra | 521 F → 244 F | 2 860 F → 878 F | 1667 F | **1040 F** | 76 % | 1 % |
-| Business plan — nouvelle mise en page | Low | 22 F → 22 F | 79 F → 79 F | 500 F | 500 F | 95 % | 81 % |
-| Business plan — nouvelle mise en page | Medium | 53 F → 53 F | 175 F → 175 F | 500 F | 500 F | 89 % | 59 % |
-| Business plan — nouvelle mise en page | High | 83 F → 83 F | 242 F → 242 F | 500 F | 500 F | 83 % | 43 % |
-| Business plan — nouvelle mise en page | Ultra | 88 F → 88 F | 245 F → 245 F | 500 F | 500 F | 82 % | 42 % |
-| Pitch deck | Low | 84 F → 19 F | 238 F → 52 F | 333 F | 333 F | 94 % | 82 % |
-| Pitch deck | Medium | 103 F → 39 F | 287 F → 101 F | 333 F | 333 F | 88 % | 64 % |
-| Pitch deck | High | 122 F → 57 F | 324 F → 138 F | 333 F | 333 F | 82 % | 51 % |
-| Pitch deck | Ultra | 123 F → 59 F | 321 F → 135 F | 1333 F | **333 F** | 82 % | 52 % |
-| Pitch deck — nouvelle mise en page | Low | 14 F → 14 F | 32 F → 32 F | 300 F | 300 F | 95 % | 87 % |
-| Pitch deck — nouvelle mise en page | Medium | 33 F → 33 F | 73 F → 73 F | 300 F | 300 F | 89 % | 71 % |
-| Pitch deck — nouvelle mise en page | High | 51 F → 51 F | 106 F → 106 F | 300 F | 300 F | 82 % | 58 % |
-| Pitch deck — nouvelle mise en page | Ultra | 53 F → 53 F | 108 F → 108 F | 300 F | 300 F | 82 % | 58 % |
-| Logo et charte graphique | Low | 289 F → 151 F | 608 F → 263 F | 500 F | **860 F** | 82 % | 64 % |
-| Logo et charte graphique | Medium | 317 F → 179 F | 670 F → 325 F | 500 F | **860 F** | 79 % | 56 % |
-| Logo et charte graphique | High | 342 F → 204 F | 714 F → 369 F | 500 F | **860 F** | 76 % | 50 % |
-| Logo et charte graphique | Ultra | 344 F → 207 F | 715 F → 370 F | 1500 F | **860 F** | 75 % | 49 % |
-| Kit juridique OHADA | — | 29 F → 29 F | 98 F → 98 F | 500 F | 500 F | 94 % | 77 % |
-| Prévisions financières 3 ans | — | 16 F → 16 F | 185 F → 185 F | 333 F | 333 F | 95 % | 35 % |
-| Manuel de procédures (feuille de route) | — | 38 F → 38 F | 137 F → 137 F | 0 F | 0 F | — | — |
-| Stratégie de communication | — | 16 F → 16 F | 38 F → 38 F | 1000 F | 1000 F | 98 % | 96 % |
-| Calendrier éditorial | — | 20 F → 20 F | 46 F → 46 F | 500 F | 500 F | 96 % | 89 % |
-| Période de communication | — | 28 F → 28 F | 65 F → 65 F | 500 F | 500 F | 94 % | 85 % |
-| Visuel / flyer | Low | 5,7 F → 2,1 F | 12 F → 7,3 F | 100 F | 100 F | 98 % | 91 % |
-| Visuel / flyer | Medium | 6,8 F → 3,3 F | 16 F → 11 F | 100 F | 100 F | 97 % | 87 % |
-| Visuel / flyer | High | 8,0 F → 4,4 F | 18 F → 13 F | 100 F | 100 F | 95 % | 85 % |
-| Visuel / flyer | Ultra | 8,4 F → 4,8 F | 19 F → 13 F | 100 F | 100 F | 95 % | 84 % |
-| Visuel 100 % généré par IA | Low | 49 F → 3,1 F | 51 F → 3,8 F | 100 F | 100 F | 97 % | 95 % |
-| Visuel 100 % généré par IA | Medium | 50 F → 4,2 F | 54 F → 5,9 F | 100 F | 100 F | 96 % | 93 % |
-| Visuel 100 % généré par IA | High | 51 F → 5,4 F | 55 F → 7,6 F | 100 F | 100 F | 94 % | 91 % |
-| Visuel 100 % généré par IA | Ultra | 52 F → 5,8 F | 56 F → 7,9 F | 100 F | 100 F | 94 % | 91 % |
-| Carrousel (jusqu’à 10 vues) | Low | 12 F → 5,4 F | 22 F → 13 F | 200 F | 200 F | 97 % | 92 % |
-| Carrousel (jusqu’à 10 vues) | Medium | 19 F → 12 F | 40 F → 31 F | 200 F | 200 F | 94 % | 82 % |
-| Carrousel (jusqu’à 10 vues) | High | 26 F → 19 F | 56 F → 47 F | 200 F | 200 F | 90 % | 72 % |
-| Carrousel (jusqu’à 10 vues) | Ultra | 28 F → 21 F | 60 F → 50 F | 200 F | 200 F | 89 % | 70 % |
-| Carte de visite | Low | 7,5 F → 2,2 F | 22 F → 11 F | 167 F | 167 F | 99 % | 92 % |
-| Carte de visite | Medium | 9,9 F → 4,5 F | 30 F → 19 F | 167 F | 167 F | 97 % | 87 % |
-| Carte de visite | High | 12 F → 7,1 F | 34 F → 23 F | 167 F | 167 F | 96 % | 84 % |
-| Carte de visite | Ultra | 13 F → 7,9 F | 35 F → 24 F | 1167 F | **167 F** | 95 % | 83 % |
-| Vidéo motion design (15 s, 1 format, HD) | Low | 16 F → 14 F | 742 F → 736 F | 300 F | **960 F** | 98 % | 10 % |
-| Vidéo motion design (15 s, 1 format, HD) | Medium | 35 F → 33 F | 790 F → 784 F | 300 F | **960 F** | 96 % | 4 % |
-| Vidéo motion design (15 s, 1 format, HD) | High | 49 F → 48 F | 820 F → 814 F | 300 F | **960 F** | 95 % | 0 % |
-| Vidéo motion design (15 s, 1 format, HD) | Ultra | 43 F → 41 F | 804 F → 798 F | 300 F | **960 F** | 96 % | 2 % |
-| Vidéo — nouvel export | — | 0,0 F → 0,0 F | 12 F → 12 F | 100 F | 100 F | 100 % | 86 % |
-| Clip vidéo IA (8 s) | — | 556 F → 554 F | 559 F → 554 F | 1500 F | **2290 F** | 75 % | 72 % |
-| Retouche IA (révision) | — | 7,0 F → 0,5 F | 18 F → 1,2 F | 0 F | 0 F | — | — |
-| Nouvelles palettes / polices | — | 6,9 F → 0,5 F | 17 F → 1,2 F | 100 F | 100 F | 99 % | 99 % |
-| Relance de logos | — | 14 F → 14 F | 48 F → 48 F | 100 F | 100 F | 86 % | 44 % |
-| Nouveaux logos depuis le panneau | — | 14 F → 14 F | 44 F → 44 F | 100 F | 100 F | 86 % | 49 % |
-| Génération initiale d’une application (gratuite) | — | 9,0 F → 8,1 F | 58 F → 53 F | 0 F | 0 F | — | — |
-| iCode — message / planification | — | 1,8 F → 1,5 F | 6,0 F → 5,0 F | 25 F | 25 F | 94 % | 77 % |
-| iCode — build standard | — | 5,5 F → 4,8 F | 47 F → 41 F | 25 F | **50 F** | 90 % | 4 % |
-| iCode — action premium | — | 10 F → 7,6 F | 90 F → 65 F | 75 F | **80 F** | 90 % | 4 % |
-| iCode — image de site générée | — | 2,0 F → 2,0 F | 3,9 F → 3,9 F | 25 F | 25 F | 92 % | 82 % |
+| Business plan complet | Low | 74 F → 46 F | 128 F → 86 F | 267 F | 267 F | 82 % | 62 % |
+| Business plan complet | Medium | 74 F → 46 F | 128 F → 86 F | 267 F | 267 F | 82 % | 62 % |
+| Business plan complet | High | 74 F → 46 F | 128 F → 86 F | 267 F | 267 F | 82 % | 62 % |
+| Business plan complet | Ultra | 74 F → 46 F | 128 F → 86 F | 667 F | **267 F** | 82 % | 62 % |
+| Business plan — nouvelle mise en page | Low | 7,8 F → 7,8 F | 21 F → 21 F | 200 F | 200 F | 96 % | 88 % |
+| Business plan — nouvelle mise en page | Medium | 7,8 F → 7,8 F | 21 F → 21 F | 200 F | 200 F | 96 % | 88 % |
+| Business plan — nouvelle mise en page | High | 7,8 F → 7,8 F | 21 F → 21 F | 200 F | 200 F | 96 % | 88 % |
+| Business plan — nouvelle mise en page | Ultra | 7,8 F → 7,8 F | 21 F → 21 F | 200 F | 200 F | 96 % | 88 % |
+| Pitch deck | Low | 7,1 F → 7,1 F | 16 F → 16 F | 133 F | 133 F | 95 % | 86 % |
+| Pitch deck | Medium | 7,1 F → 7,1 F | 16 F → 16 F | 133 F | 133 F | 95 % | 86 % |
+| Pitch deck | High | 7,1 F → 7,1 F | 16 F → 16 F | 133 F | 133 F | 95 % | 86 % |
+| Pitch deck | Ultra | 7,1 F → 7,1 F | 16 F → 16 F | 533 F | **133 F** | 95 % | 86 % |
+| Pitch deck — nouvelle mise en page | Low | 4,7 F → 4,7 F | 9,4 F → 9,4 F | 125 F | 125 F | 96 % | 91 % |
+| Pitch deck — nouvelle mise en page | Medium | 4,7 F → 4,7 F | 9,4 F → 9,4 F | 125 F | 125 F | 96 % | 91 % |
+| Pitch deck — nouvelle mise en page | High | 4,7 F → 4,7 F | 9,4 F → 9,4 F | 125 F | 125 F | 96 % | 91 % |
+| Pitch deck — nouvelle mise en page | Ultra | 4,7 F → 4,7 F | 9,4 F → 9,4 F | 125 F | 125 F | 96 % | 91 % |
+| Logo et charte graphique | Low | 22 F → 22 F | 47 F → 47 F | 200 F | 200 F | 89 % | 72 % |
+| Logo et charte graphique | Medium | 22 F → 22 F | 47 F → 47 F | 200 F | 200 F | 89 % | 72 % |
+| Logo et charte graphique | High | 22 F → 22 F | 47 F → 47 F | 200 F | 200 F | 89 % | 72 % |
+| Logo et charte graphique | Ultra | 22 F → 22 F | 47 F → 47 F | 600 F | **200 F** | 89 % | 72 % |
+| Kit juridique OHADA | — | 1,7 F → 1,7 F | 5,0 F → 5,0 F | 200 F | 200 F | 99 % | 97 % |
+| Prévisions financières 3 ans | — | 0,6 F → 0,6 F | 5,9 F → 5,9 F | 133 F | 133 F | 100 % | 95 % |
+| Manuel de procédures (feuille de route) | — | 2,4 F → 2,4 F | 7,2 F → 7,2 F | 0 F | 0 F | — | — |
+| Stratégie de communication | — | 0,7 F → 0,7 F | 1,4 F → 1,4 F | 400 F | 400 F | 100 % | 100 % |
+| Calendrier éditorial | — | 0,6 F → 0,6 F | 1,1 F → 1,1 F | 225 F | 225 F | 100 % | 99 % |
+| Période de communication | — | 0,9 F → 0,9 F | 1,9 F → 1,9 F | 200 F | 200 F | 100 % | 99 % |
+| Visuel / flyer | Low | 1,4 F → 1,4 F | 3,1 F → 3,1 F | 50 F | 50 F | 97 % | 93 % |
+| Visuel / flyer | Medium | 1,4 F → 1,4 F | 3,1 F → 3,1 F | 50 F | 50 F | 97 % | 93 % |
+| Visuel / flyer | High | 1,4 F → 1,4 F | 3,1 F → 3,1 F | 50 F | 50 F | 97 % | 93 % |
+| Visuel / flyer | Ultra | 1,4 F → 1,4 F | 3,1 F → 3,1 F | 50 F | 50 F | 97 % | 93 % |
+| Visuel 100 % généré par IA | Low | 2,4 F → 2,4 F | 2,6 F → 2,6 F | 50 F | 50 F | 95 % | 94 % |
+| Visuel 100 % généré par IA | Medium | 2,4 F → 2,4 F | 2,6 F → 2,6 F | 50 F | 50 F | 95 % | 94 % |
+| Visuel 100 % généré par IA | High | 2,4 F → 2,4 F | 2,6 F → 2,6 F | 50 F | 50 F | 95 % | 94 % |
+| Visuel 100 % généré par IA | Ultra | 2,4 F → 2,4 F | 2,6 F → 2,6 F | 50 F | 50 F | 95 % | 94 % |
+| Carrousel (jusqu’à 10 vues) | Low | 2,1 F → 2,1 F | 4,6 F → 4,6 F | 75 F | 75 F | 97 % | 93 % |
+| Carrousel (jusqu’à 10 vues) | Medium | 2,1 F → 2,1 F | 4,6 F → 4,6 F | 75 F | 75 F | 97 % | 93 % |
+| Carrousel (jusqu’à 10 vues) | High | 2,1 F → 2,1 F | 4,6 F → 4,6 F | 75 F | 75 F | 97 % | 93 % |
+| Carrousel (jusqu’à 10 vues) | Ultra | 2,1 F → 2,1 F | 4,6 F → 4,6 F | 75 F | 75 F | 97 % | 93 % |
+| Carte de visite | Low | 0,9 F → 0,9 F | 2,3 F → 2,3 F | 67 F | 67 F | 99 % | 96 % |
+| Carte de visite | Medium | 0,9 F → 0,9 F | 2,3 F → 2,3 F | 67 F | 67 F | 99 % | 96 % |
+| Carte de visite | High | 0,9 F → 0,9 F | 2,3 F → 2,3 F | 67 F | 67 F | 99 % | 96 % |
+| Carte de visite | Ultra | 0,9 F → 0,9 F | 2,3 F → 2,3 F | 467 F | **67 F** | 99 % | 96 % |
+| Vidéo motion design (15 s, 1 format, HD) | Low | 7,4 F → 7,4 F | 713 F → 713 F | 125 F | **840 F** | 99 % | 0 % |
+| Vidéo motion design (15 s, 1 format, HD) | Medium | 7,4 F → 7,4 F | 713 F → 713 F | 125 F | **840 F** | 99 % | 0 % |
+| Vidéo motion design (15 s, 1 format, HD) | High | 7,4 F → 7,4 F | 713 F → 713 F | 125 F | **840 F** | 99 % | 0 % |
+| Vidéo motion design (15 s, 1 format, HD) | Ultra | 7,4 F → 7,4 F | 713 F → 713 F | 125 F | **840 F** | 99 % | 0 % |
+| Vidéo — nouvel export | — | 0,0 F → 0,0 F | 1,5 F → 1,5 F | 50 F | 50 F | 100 % | 96 % |
+| Clip vidéo IA (8 s) | — | 554 F → 554 F | 554 F → 554 F | 1500 F | **2290 F** | 75 % | 72 % |
+| Retouche IA (révision) | — | 0,4 F → 0,2 F | 1,2 F → 0,5 F | 0 F | 0 F | — | — |
+| Nouvelles palettes / polices | — | 0,2 F → 0,2 F | 0,5 F → 0,5 F | 50 F | 50 F | 100 % | 99 % |
+| Relance de logos | — | 1,2 F → 1,2 F | 7,7 F → 7,7 F | 50 F | 50 F | 97 % | 82 % |
+| Nouveaux logos depuis le panneau | — | 1,2 F → 1,2 F | 3,8 F → 3,8 F | 50 F | 50 F | 97 % | 91 % |
+| Génération initiale d’une application (gratuite) | — | 1,6 F → 1,1 F | 10 F → 6,7 F | 0 F | 0 F | — | — |
+| iCode — message / planification | — | 0,5 F → 0,3 F | 1,5 F → 0,9 F | 10 F | 10 F | 97 % | 90 % |
+| iCode — build standard | — | 1,2 F → 0,7 F | 10 F → 6,1 F | 10 F | 10 F | 93 % | 28 % |
+| iCode — action premium | — | 1,2 F → 0,7 F | 10 F → 6,1 F | 30 F | 30 F | 98 % | 76 % |
+| iCode — image de site générée | — | 2,0 F → 2,0 F | 3,9 F → 3,9 F | 10 F | 10 F | 80 % | 54 % |
 | iCode — clip vidéo de site (5-6 s) | — | 346 F → 346 F | 415 F → 415 F | 1000 F | **1430 F** | 75 % | 66 % |
-| Retouche de page (page réécrite par l’auteur) *(nouvelle)* | — | 3,8 F → 3,8 F | 6,0 F → 6,0 F | — | **20 F** | 80 % | 65 % |
-| Analyse de document importé (relevé, plan existant) *(nouvelle)* | — | 1,3 F → 1,3 F | 5,5 F → 5,5 F | — | **7 F** | 81 % | 8 % |
+| Retouche de page (page réécrite par l’auteur) *(nouvelle)* | — | 0,8 F → 0,8 F | 1,2 F → 1,2 F | — | **4 F** | 80 % | 65 % |
+| Analyse de document importé (relevé, plan existant) *(nouvelle)* | — | 0,5 F → 0,5 F | 2,3 F → 2,3 F | — | **5 F** | 89 % | 45 % |

@@ -39,7 +39,7 @@
         "title": "C'est en ligne",
         "body": "Adresse web et certificat compris."
       },
-      "renderUrl": "boutique.idem.africa",
+      "renderUrl": "boutique.ideploy.site",
       "renderDone": "En ligne · 42 s"
     },
     "where": {
@@ -176,22 +176,22 @@
       }
     },
     "pricingTeaser": {
-      "title": "Votre première application est offerte",
-      "subtitle": "Le forfait gratuit suffit pour un vrai projet en production, usage commercial compris. Vous payez le jour où vous avez besoin de plus.",
+      "title": "5 sites statiques offerts",
+      "subtitle": "Graine héberge gratuitement vos sites statiques, usage commercial compris. Vous payez le jour où il vous faut un nom de domaine, plus de trafic ou une application.",
       "cta": "Commencer gratuitement",
       "secondaryCta": "Comparer les forfaits",
       "freePrice": "0 F",
-      "freeLabel": "pour toujours",
+      "freeLabel": "par mois, sans limite de durée",
       "free": {
-        "apps": "2 applications hébergées",
-        "deployments": "5 déploiements offerts",
-        "domain": "Adresse .idem.africa + 1 domaine personnalisé avec HTTPS",
-        "database": "1 base de données",
+        "apps": "5 sites statiques par compte",
+        "deployments": "Déploiements illimités",
+        "domain": "Adresse .ideploy.site avec HTTPS",
+        "database": "0,5 Go de trafic par site et par mois",
         "commercial": "Usage commercial autorisé"
       },
-      "paidNote": "Forfaits payants à partir de 2 999 F/mois.",
+      "paidNote": "Vitrine à 125 F par mois, ou 1 400 F par an.",
       "receipt": {
-        "plan": "Forfait gratuit · reçu mensuel",
+        "plan": "Graine · relevé du mois",
         "total": "Total du mois",
         "stamp": "Offert"
       }
@@ -213,42 +213,39 @@
   },
   "pricing": {
     "heroTitle": "Une application,",
-    "heroTitleAccent": "un compteur au jour.",
-    "heroSubtitle": "Pas d’abonnement. Chaque application a son compteur, payé au jour depuis votre portefeuille IDEM, rechargé en mobile money dès 100 F.",
-    "heroNote": "Sans carte bancaire. Déploiements illimités. Changez de compteur quand vous voulez.",
+    "heroTitleAccent": "un abonnement en crédits.",
+    "heroSubtitle": "5 sites statiques hébergés gratuitement. Au-delà, chaque application a son abonnement, au mois ou à l’année, payé en crédits rechargés en mobile money dès 100 F.",
+    "heroNote": "Sans carte bancaire. Déploiements illimités. Changez d’offre quand vous voulez : les jours non utilisés vous reviennent en crédits.",
     "mostPopular": "Recommandé",
     "perMonth": "/mois",
-    "managedSubtitle": "Ajoutez une option à une application quand vous en avez besoin, retirez-la quand vous n’en avez plus besoin. Elle se paie au jour, comme le compteur.",
+    "managedSubtitle": "Ajoutez une option à une application quand vous en avez besoin, retirez-la quand vous n’en avez plus besoin. Elle se paie avec l’abonnement, au mois ou à l’année.",
     "overagesSubtitle": "Prix indicatifs relevés en septembre 2026, convertis à 575 F le dollar.",
     "colResource": "Ressource",
     "byosBody": "Vous avez déjà un serveur ? Connectez-le : iDeploy s’occupe des déploiements, du SSL, de la supervision et des sauvegardes. Votre code et vos données restent exportables à tout moment.",
     "ctaTitle": "Votre site en ligne ce soir, gratuitement.",
-    "ctaSubtitle": "Adresse en .idem.africa et SSL offerts. Vous ne payez que lorsque votre site doit rester allumé.",
+    "ctaSubtitle": "Adresse en .ideploy.site et SSL offerts. 5 sites statiques gratuits ; vous ne payez que pour un nom de domaine, plus de trafic ou une application.",
     "getStartedFree": "Commencer gratuitement",
-    "perDay": "/jour",
     "meters": {
-      "choose": "Choisir ce compteur",
-      "veille": {
-        "name": "Veille",
-        "monthly": "gratuit",
-        "tagline": "Votre site en ligne sans rien payer : il se réveille à la première visite.",
-        "f1": "Site sur monprojet.idem.africa",
-        "f2": "Réveillé à la visite",
-        "f3": "Certificat SSL automatique",
-        "f4": "Gratuit 7 jours après la création, puis endormi jusqu’à ce que vous choisissiez un compteur"
+      "choose": "Choisir cette offre",
+      "graine": {
+        "name": "Graine",
+        "monthly": "5 sites par compte",
+        "tagline": "Votre site statique en ligne sans rien payer.",
+        "f1": "Adresse en .ideploy.site, SSL automatique",
+        "f2": "0,5 Go de trafic par mois, environ 500 visites",
+        "f3": "Alertes à 80 % et 100 %, puis 7 jours avant la veille",
+        "f4": "Veille après 60 jours sans visite ni modification ; rien n’est supprimé"
       },
       "vitrine": {
         "name": "Vitrine",
-        "monthly": "≈ 300 F par mois",
-        "tagline": "Le site vitrine toujours allumé, pour le prix d’un SMS par jour.",
-        "f1": "Site toujours allumé",
+        "tagline": "Le site toujours en ligne, avec votre nom de domaine et un référencement complet.",
+        "f1": "Toujours en ligne, sans veille",
         "f2": "Votre nom de domaine, SSL inclus",
         "f3": "Inclus dans le forfait IDEM Croissance",
         "f4": "3 mois inclus dans le Pack Lancement"
       },
       "application": {
         "name": "Application",
-        "monthly": "≈ 1 500 F par mois",
         "tagline": "Votre application et sa base de données, en production.",
         "f1": "Application + base de données",
         "f2": "Déploiements illimités",
@@ -257,12 +254,11 @@
       },
       "application_plus": {
         "name": "Application+",
-        "monthly": "≈ 4 500 F par mois",
         "tagline": "Pour un produit qui grandit vraiment.",
         "f1": "2 Go de mémoire",
         "f2": "Sauvegardes quotidiennes",
         "f3": "Déploiements illimités",
-        "f4": "Options à la journée selon le besoin"
+        "f4": "Options au mois selon le besoin"
       }
     },
     "options": {
@@ -290,24 +286,23 @@
       "domain": "Nom de domaine .africa (1re année)",
       "unlimited": "illimités"
     },
-    "seeMeters": "Voir les compteurs",
-    "metersTitle": "Choisissez le compteur de chaque application",
-    "metersHint": "Commencez gratuitement en Veille. Passez à un compteur payant quand votre site doit rester allumé.",
+    "seeMeters": "Voir les offres",
+    "metersTitle": "Choisissez l’offre de chaque application",
+    "metersHint": "Commencez gratuitement avec Graine. Passez à la Vitrine pour votre nom de domaine, plus de trafic et un référencement complet.",
     "stepsTitle": "Comment on paie",
-    "step1T": "Rechargez votre portefeuille",
-    "step1D": "En mobile money, dès 100 F. Bonus de 5 % dès 5 000 F, de 10 % dès 10 000 F.",
-    "step2T": "Le compteur tourne au jour",
-    "step2D": "Chaque jour, le prix du compteur est retiré du solde. Vous changez de compteur au jour près.",
+    "step1T": "Rechargez vos crédits",
+    "step1D": "En mobile money, dès 100 F. 1 crédit vaut 25 F. Bonus de 5 % dès 5 000 F, de 10 % dès 10 000 F.",
+    "step2T": "Au mois ou à l’année",
+    "step2D": "L’abonnement se paie au début de chaque période ; l’année coûte 11 mois. Aucun renouvellement annuel sans rappel à J-30, J-7 et J-1.",
     "step3T": "Rien n’est supprimé",
-    "step3D": "Un e-mail 3 jours avant la fin du solde. Sans recharge, l’application s’endort, puis se réveille dès la recharge.",
-    "optionsTitle": "Des options à la journée",
+    "step3D": "Un e-mail avant l’échéance. Sans recharge, l’application passe en veille, puis se réveille dès la recharge.",
+    "optionsTitle": "Des options au mois",
     "compareTitle": "Comparé aux autres hébergeurs",
     "perYear": "/an",
-    "monthlyApprox": "≈ {{amount}} F par mois",
     "tonight": {
       "online": {
-        "title": "En ligne, en Veille gratuite",
-        "text": "Il se réveille à la première visite. Un compteur payé au jour seulement s'il doit rester allumé.",
+        "title": "En ligne, sur Graine gratuite",
+        "text": "Un site statique reste gratuit. Une application ou un site toujours allumé prend un abonnement au mois ou à l’année, en crédits.",
         "when": "Ce soir"
       },
       "connect": {
@@ -318,12 +313,15 @@
       "note": "Sans carte bancaire. Payé en mobile money quand vous le voulez.",
       "address": {
         "title": "Votre adresse et le SSL, offerts",
-        "text": "Votre site répond tout de suite sur votreprojet.idem.africa, en https.",
+        "text": "Votre site répond tout de suite sur votreprojet.ideploy.site, en https.",
         "when": "Dans la foulée"
       },
-      "url": "votreprojet.idem.africa",
+      "url": "votreprojet.ideploy.site",
       "live": "En ligne"
-    }
+    },
+    "free": "Gratuit",
+    "yearlyApprox": "ou {{amount}} par an (1 mois offert)",
+    "creditsLine": "Soit {{amount}} par mois, payés en crédits"
   },
   "dashboard": {
     "searchProjects": "Rechercher des projets…",
@@ -2312,33 +2310,30 @@
   },
   "meters": {
     "insteadOf": "au lieu de {{price}}",
-    "title": "Compteurs",
-    "subtitle": "Chaque application a son compteur, payé au jour depuis votre portefeuille IDEM. Rien à souscrire : changez de compteur quand vous voulez.",
-    "wallet": "Portefeuille IDEM",
+    "title": "Hébergement",
+    "subtitle": "5 sites statiques sont hébergés gratuitement (Graine). Au-delà, chaque application a son abonnement, au mois ou à l’année, payé en crédits.",
+    "wallet": "Vos crédits",
     "nothingToPay": "Aucune application payante en ce moment.",
-    "daysCovered": "Votre solde couvre {{days}} jour(s) au rythme actuel ({{perDay}} F par jour).",
+    "daysCovered": "Votre solde couvre environ {{days}} jour(s) au rythme actuel.",
     "topUp": "Recharger",
     "apps": "Vos applications",
-    "noApps": "Aucune application pour le moment. Mettez-en une en ligne : elle démarre en Veille, gratuite.",
+    "noApps": "Aucune application pour le moment. Mettez un site en ligne : un site statique est hébergé gratuitement.",
     "status": {
-      "active": "Allumée",
-      "asleep": "Endormie — réveillez-la pour la remettre en ligne",
+      "active": "En ligne",
+      "asleep": "En veille",
       "archived": "Archivée"
     },
-    "freeUntil": "Veille gratuite jusqu’au {{date}}",
     "coveredBy": {
       "wallet": "payé par le portefeuille",
       "pass": "inclus dans votre forfait",
-      "prepaid": "jour prépayé",
+      "prepaid": "couvert par votre pack",
       "free": "gratuit"
     },
-    "perDay": "par jour",
-    "day": "jour",
     "year": "an",
     "firstYear": "la 1re année",
-    "tier": "Compteur",
-    "wake": "Réveiller",
-    "options": "Options à la journée",
+    "tier": "Offre",
+    "wake": "Remettre en ligne",
+    "options": "Options",
     "domainTitle": "Votre nom de domaine",
     "orderDomain": "Acheter un nom",
     "domainStatus": {
@@ -2349,9 +2344,26 @@
       "transferring": "en transfert",
       "failed": "échec"
     },
-    "missing": "Il manque {{missing}} F dans votre portefeuille : rechargez-le pour continuer.",
-    "loading": "Chargement des compteurs…",
-    "chip": "{{amount}} F"
+    "missing": "Il vous manque {{missing}} : rechargez vos crédits pour continuer.",
+    "loading": "Chargement…",
+    "chip": "{{amount}}",
+    "perMonth": "par mois",
+    "perYear": "par an",
+    "period": "Paiement",
+    "monthly": "Au mois",
+    "yearly": "À l’année",
+    "yearlyHint": "soit {{monthly}} par mois, 1 mois offert",
+    "paidUntil": "payé jusqu’au {{date}}",
+    "graineTraffic": "Trafic gratuit du mois : {{percent}} %",
+    "graineHint": "Hébergement gratuit : 0,5 Go de trafic par mois (environ 500 visites), adresse en .ideploy.site, mention « Créé avec IDEM ». Passez à la Vitrine pour votre nom de domaine et un référencement complet.",
+    "graineFull": "Vos 5 sites gratuits sont utilisés.",
+    "asleepReason": {
+      "traffic": "Trafic gratuit du mois épuisé : passez à la Vitrine, ou le site revient le mois prochain.",
+      "inactive": "Aucune visite ni modification depuis 60 jours. Rien n’est supprimé.",
+      "balance": "Le solde ne couvrait plus l’abonnement.",
+      "trial": "Les jours offerts sont terminés : choisissez un abonnement."
+    },
+    "report": "Signaler ce site"
   },
   "cli": {
     "authorize": {

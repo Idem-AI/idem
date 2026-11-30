@@ -1,0 +1,115 @@
+<!-- IDEM Compétitions. La balance akan à peser l'or dit « juger juste » ; l'échelle dogon, « une marche à la fois »
+     pour l'ouverture de l'espace ; chaque service garde son objet (AGENTS.md § 4). -->
+<div class="ed-page">
+  <header class="ed-section ed-section-hero ed-wrap">
+    <p class="cp-eyebrow ed-rise">{{ text.eyebrow }}</p>
+    <h1 class="ed-display ed-rise ed-mt-4">
+      <span>{{ text.line1 }}</span><br />
+      <span class="i-underline">{{ text.line2 }}</span>
+    </h1>
+
+    <div class="grid gap-12 ed-mt-12 ed-mt-lg-16 lg:grid-cols-12 lg:gap-16 lg:items-center">
+      <div class="lg:col-span-6 ed-rise ed-rise-2">
+        <p class="ed-lede ed-lede-wide">{{ text.lede }}</p>
+        <div class="flex flex-col gap-3 sm:flex-row ed-mt-10">
+          <a [href]="openUrl" class="inner-button">{{ text.ctaOpen }}</a>
+          <a [href]="applyUrl" class="outer-button">{{ text.ctaApply }}</a>
+        </div>
+      </div>
+      <figure class="lg:col-span-6 ed-art ed-art-fill ed-rise ed-rise-3">
+        <app-page-art scene="scales" />
+      </figure>
+    </div>
+  </header>
+
+  <!-- ═══ Les cinq services, chacun vers sa page ═══════════════════════ -->
+  <section class="ed-rule">
+    <div class="ed-section ed-wrap">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-5">
+          <h2 class="ed-h2">{{ text.servicesTitle }}</h2>
+          <p class="ed-body ed-mt-6">{{ text.servicesLede }}</p>
+        </div>
+        <ul class="lg:col-span-7 ed-rows">
+          @for (s of services; track s.key) {
+            <li>
+              <a [routerLink]="['/competitions', s.key]" class="ed-link-row">
+                <span class="flex items-center gap-6">
+                  <app-page-art [scene]="s.scene" class="cp-row-art" />
+                  <span>
+                    <span class="cp-name block">{{ s.name }} · {{ s.tagline }}</span>
+                    <span class="ed-h3 block ed-mt-1">{{ s.title }}</span>
+                  </span>
+                </span>
+                <svg class="ed-link-arrow" width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Ouvert en quatre étapes ══════════════════════════════════════ -->
+  <section class="ed-rule">
+    <div class="ed-section ed-wrap">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-5">
+          <h2 class="ed-h2">{{ text.stepsTitle }}</h2>
+          <p class="ed-body ed-mt-6">{{ text.stepsBody }}</p>
+          <figure class="ed-art ed-art-sm ed-mt-10 hidden lg:block">
+            <app-page-art scene="ladder" />
+          </figure>
+        </div>
+        <ol class="lg:col-span-7 ed-rows ed-rows-closed">
+          @for (step of steps; track step.title; let i = $index) {
+            <li class="ed-row grid gap-x-8 gap-y-3 sm:grid-cols-[5rem_1fr] sm:items-baseline">
+              <p class="cp-step">{{ i + 1 }}</p>
+              <div>
+                <h3 class="ed-h3">{{ step.title }}</h3>
+                <p class="ed-body ed-mt-2">{{ step.body }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Ce que l'analyse ne fait jamais ══════════════════════════════ -->
+  <section class="ed-rule">
+    <div class="ed-section ed-wrap">
+      <h2 class="ed-h2 max-w-3xl">{{ text.guaranteesTitle }}</h2>
+      <p class="ed-lede ed-lede-wide ed-mt-8">{{ text.guaranteesLede }}</p>
+      <ul class="ed-rows ed-rows-2 ed-rows-closed ed-mt-12">
+        @for (g of guarantees; track g) {
+          <li class="ed-row">
+            <p class="ed-body">{{ g }}</p>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══ Les packs : les prix vivent dans la console, source unique ═══ -->
+  <section class="ed-rule">
+    <div class="ed-section ed-wrap">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-16 lg:items-center">
+        <div class="lg:col-span-7">
+          <h2 class="ed-h2">{{ text.pricesTitle }}</h2>
+          <p class="ed-lede ed-mt-8">{{ text.pricesBody }}</p>
+          <div class="ed-mt-10 flex flex-col gap-3 sm:flex-row">
+            <a [href]="packsUrl" class="inner-button">{{ text.pricesCta }}</a>
+            <a [href]="applyUrl" class="outer-button">{{ text.openCta }}</a>
+          </div>
+          <p class="ed-body ed-mt-6">{{ text.openBody }}</p>
+        </div>
+        <figure class="lg:col-span-5 ed-art ed-art-md mx-auto">
+          <app-page-art scene="basket" />
+        </figure>
+      </div>
+    </div>
+  </section>
+</div>

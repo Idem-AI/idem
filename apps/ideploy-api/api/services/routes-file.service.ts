@@ -56,6 +56,12 @@ export interface RoutesInput {
   /** Hosts allowed to be routed (verified or automatic). */
   routable: ReadonlySet<string>;
   context: Pick<LabelContext, 'forceHttps' | 'gzip' | 'stripPrefix' | 'redirect' | 'hsts' | 'redirectToPrimary' | 'basicAuth' | 'customLabels'>;
+  /**
+   * Site servi par le serveur commun des sites gratuits (docker/graine-shared.ts) : Traefik pose l'en-tête qui dit à
+   * nginx quel dossier servir. Il ÉCRASE celui qu'enverrait un visiteur : un site ne peut pas se faire passer pour
+   * un autre.
+   */
+  siteHeader?: { name: string; value: string };
 }
 
 /** The file's content: routers, their middlewares, one service. */
@@ -81,6 +87,8 @@ export function routesFileContent(input: RoutesInput): string {
   if (context.basicAuth) {
     middlewares[auth] = { basicAuth: { users: [`${context.basicAuth.username}:${hashBasicAuthPassword(context.basicAuth.password)}`] } };
   }
+  const site = `site-${uuid}`;
+  if (input.siteHeader) middlewares[site] = { headers: { customRequestHeaders: { [input.siteHeader.name]: input.siteHeader.value } } };
   // The user's own middlewares are docker labels: named with their provider.
   const custom = extractMiddlewareNames(context.customLabels).map((m) => (m.includes('@') ? m : `${m}@docker`));
 
@@ -104,6 +112,7 @@ export function routesFileContent(input: RoutesInput): string {
         middlewares[strip] = { stripPrefix: { prefixes: [domain.path] } };
         chain.push(strip);
       }
+      if (input.siteHeader) chain.push(site);
       if (context.gzip) chain.push(gzip);
       const isWww = domain.host.startsWith('www.');
       if (context.redirect === 'non-www' && isWww) {
@@ -226,6 +235,8 @@ export async function applyRoutes(
   opts: {
     port?: number;
     look?: typeof lookup;
+    /** Servi par le serveur commun des sites gratuits : cible et en-tête du site (docker/graine-shared.ts). */
+    shared?: { target: string; header: { name: string; value: string } };
     /**
      * A deployment: wait up to this long for a platform address just written at
      * Namecheap to be served by the zone, so the site is routed on this deployment
@@ -242,10 +253,11 @@ export async function applyRoutes(
   const port = context.isStatic ? 80 : opts.port ?? (Number((app.ports_exposes ?? '').split(',')[0]) || 3000);
   const content = routesFileContent({
     uuid: app.uuid,
-    target: `${containerHost(app)}:${port}`,
+    target: opts.shared?.target ?? `${containerHost(app)}:${port}`,
     domains: context.domains,
     routable,
     context,
+    ...(opts.shared ? { siteHeader: opts.shared.header } : {}),
   });
   const file = routesFilePath(app.uuid);
   const b64 = Buffer.from(content, 'utf8').toString('base64');
@@ -343,7 +355,10 @@ export async function sweepDomains(
                       AND (v.status NOT IN ('ok', 'automatic', 'ipv6_conflict', 'proxied')
                            OR v.checked_at < now() - interval '1 hour'))
         )
-      ORDER BY a.id LIMIT $1`,
+      -- Least recently checked first: ordered by id, 50 applications whose DNS never comes (a custom domain
+      -- left unconfigured) took every run, and an address migrated to ideploy.site was never routed.
+      ORDER BY (SELECT min(v.checked_at) FROM domain_verifications v WHERE v.application_id = a.id) ASC NULLS FIRST, a.id
+      LIMIT $1`,
     [limit]
   );
   for (const r of rows) {
