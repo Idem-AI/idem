@@ -41,7 +41,6 @@ info "Cleaning sub-projects..."
 PROJECTS=(
   "apps/api"
   "apps/appgen"
-  "apps/chart"
   "apps/ideploy"
   "apps/landing"
   "apps/main-dashboard"

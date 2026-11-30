@@ -148,7 +148,7 @@ The public texts match this page, and the code checks that they do.
 | Terms of service | `/terms-of-service` | The contract. Replaces the version that still carried `[Jurisdiction]` and `[Arbitration Organization]` in production |
 | Cookies and trackers | `/cookie-policy` | Every cookie by name, and how to refuse the landing's audience measurement — which is not preceded by a consent screen, as stated |
 | Sub-processors | `/subprocessors` | The `PROCESSORS` registry, published |
-| Per-service addenda | `/privacy/{icode,ideploy,ivision,idomain,simulator}`, `/terms/{icode,ideploy,ivision,idomain}` | What one service does that the others do not: a GitHub token, a surveyed site, a visitor's IP seen by the firewall, a voice, WHOIS data, an imported business plan |
+| Per-service addenda | `/privacy/{icode,ideploy,ivision,simulator}`, `/terms/{icode,ideploy,ivision}` | What one service does that the others do not: a GitHub token, a surveyed site, a visitor's IP seen by the firewall, a voice, WHOIS data, an imported business plan |
 
 They are written once, in both languages, in `apps/landing/src/app/shared/legal/`
 and rendered by one page. The registry of what exists and where

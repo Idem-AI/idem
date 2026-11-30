@@ -45,4 +45,3 @@ Vilevile is Jura, extended to weight 900, retracked, carrying PrimeIcons redrawn
 
 ## Exception
 
-The Chart editor (`apps/chart`) does not consume this package; it ships its own copy of the font files.

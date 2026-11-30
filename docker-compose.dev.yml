@@ -27,7 +27,6 @@ volumes:
   # et doivent survivre à un redéploiement, sinon chaque atelier repart sur
   # trois minutes de `npm install`. Voir docs/ICODE_STARTUP.md.
   dev_appgen_deps_cache:
-  dev_node_modules_chart:
 
 services:
   # ==================== INFRASTRUCTURE ====================
@@ -325,7 +324,7 @@ services:
       # IPv6 egress to Google's endpoints (googleapis.com, used by Vertex AI) is
       # blackholed in this environment: calls hang ~12s. Force IPv4 DNS resolution.
       NODE_OPTIONS: '--dns-result-order=ipv4first'
-      CORS_ALLOWED_ORIGINS: 'http://localhost:4200,http://localhost:4201,http://localhost:4202,http://localhost:3003,http://localhost:3004,http://localhost:8000'
+      CORS_ALLOWED_ORIGINS: 'http://localhost:4200,http://localhost:4201,http://localhost:4202,http://localhost:3003,http://localhost:8000'
       MONGODB_URI: 'mongodb://${MONGODB_USERNAME}:${MONGODB_PASSWORD}@mongodb:27017/${MONGODB_DATABASE}?authSource=admin'
       # MinIO Configuration
       MINIO_ENDPOINT: 'minio'
@@ -560,28 +559,3 @@ services:
     depends_on:
       - api
 
-  # ==================== CHART ====================
-
-  chart:
-    image: idem-chart:dev
-    container_name: idem-chart-dev
-    pull_policy: never
-    build:
-      context: .
-      dockerfile: ./Dockerfile/dev/Dockerfile.chart
-    restart: unless-stopped
-    env_file:
-      - .env.dev
-    ports:
-      - '${CHART_PORT:-3004}:3004'
-    environment:
-      NODE_ENV: development
-      NEXT_PUBLIC_API_URL: 'http://localhost:3000'
-    volumes:
-      - ./apps/chart:/app/apps/chart:cached
-      - ./packages:/app/packages:cached
-      - dev_node_modules_chart:/app/apps/chart/node_modules
-    networks:
-      - idem-dev
-    depends_on:
-      - api

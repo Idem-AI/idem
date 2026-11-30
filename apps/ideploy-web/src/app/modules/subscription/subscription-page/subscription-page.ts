@@ -5,6 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
 import { AppMeter, MeterCatalog, MeterPeriod, MeterService, MeterTier, UserDomain } from '../../../shared/services/meter.service';
 import { environment } from '../../../../environments/environment';
+import { IDOMAIN_AVAILABLE } from '@idem/shared-idomain';
 import { DomainPurchaseComponent } from '@idem/shared-idomain/angular';
 import { BalanceCreditsPipe, CreditsPipe, PromoBannerComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
 import { creditsOf, formatCredits, freeLabel } from '@idem/shared-promotions';
@@ -146,35 +147,37 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
         }
       </div>
 
-      <!-- 3. Le nom de domaine -->
-      <section class="glass-card mt-8 p-5">
-        <div class="flex flex-wrap items-center gap-4">
-          <app-illustration name="facade" [width]="72" />
-          <div class="min-w-0 flex-1">
-            <h2 class="font-semibold">{{ 'meters.domainTitle' | translate }}</h2>
-            <p class="text-xs" style="color: var(--color-text-secondary)">
-              @for (entry of domainPrices(); track entry.ext) {
-                <span class="mr-3">.{{ entry.ext }} : {{ entry.priceXaf | credits }} {{ 'meters.firstYear' | translate }} · {{ entry.renewalXaf | credits }}/{{ 'meters.year' | translate }}</span>
-              }
-            </p>
+      @if (idomainAvailable) {
+        <!-- 3. Le nom de domaine -->
+        <section class="glass-card mt-8 p-5">
+          <div class="flex flex-wrap items-center gap-4">
+            <app-illustration name="facade" [width]="72" />
+            <div class="min-w-0 flex-1">
+              <h2 class="font-semibold">{{ 'meters.domainTitle' | translate }}</h2>
+              <p class="text-xs" style="color: var(--color-text-secondary)">
+                @for (entry of domainPrices(); track entry.ext) {
+                  <span class="mr-3">.{{ entry.ext }} : {{ entry.priceXaf | credits }} {{ 'meters.firstYear' | translate }} · {{ entry.renewalXaf | credits }}/{{ 'meters.year' | translate }}</span>
+                }
+              </p>
+            </div>
           </div>
-        </div>
-        <div class="mt-3 flex flex-wrap items-end gap-2">
-          <button type="button" class="outer-button" (click)="buyingDomain.set(true)">{{ 'meters.orderDomain' | translate }}</button>
-        </div>
-        @if (orders().length) {
-          <ul class="mt-3 space-y-1 text-xs">
-            @for (order of orders(); track order.id) {
-              <li class="flex justify-between gap-3">
-                <span>{{ order.name }}</span>
-                <span style="color: var(--color-text-tertiary)">{{ 'meters.domainStatus.' + order.status | translate }}</span>
-              </li>
-            }
-          </ul>
+          <div class="mt-3 flex flex-wrap items-end gap-2">
+            <button type="button" class="outer-button" (click)="buyingDomain.set(true)">{{ 'meters.orderDomain' | translate }}</button>
+          </div>
+          @if (orders().length) {
+            <ul class="mt-3 space-y-1 text-xs">
+              @for (order of orders(); track order.id) {
+                <li class="flex justify-between gap-3">
+                  <span>{{ order.name }}</span>
+                  <span style="color: var(--color-text-tertiary)">{{ 'meters.domainStatus.' + order.status | translate }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+        @if (buyingDomain()) {
+          <idem-domain-purchase [apiUrl]="idomainApi" [lang]="lang" [topupUrl]="topUpUrl()" (closed)="buyingDomain.set(false); reloadDomains()" (finished)="reloadDomains()" />
         }
-      </section>
-      @if (buyingDomain()) {
-        <idem-domain-purchase [apiUrl]="idomainApi" [lang]="lang" [topupUrl]="topUpUrl()" (closed)="buyingDomain.set(false); reloadDomains()" (finished)="reloadDomains()" />
       }
     } @else if (!error()) {
       <idem-loader block [label]="'meters.loading' | translate" />
@@ -182,6 +185,7 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
   `,
 })
 export class SubscriptionPageComponent implements OnInit {
+  protected readonly idomainAvailable = IDOMAIN_AVAILABLE;
   private readonly meters = inject(MeterService);
   private readonly translate = inject(TranslateService);
 

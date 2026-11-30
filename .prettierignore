@@ -52,7 +52,6 @@ yarn.lock
 **/yarn.lock
 
 # Apps with separate formatting
-apps/chart
 
 # Build scripts (Node.js CommonJS)
 apps/landing/mynode.js

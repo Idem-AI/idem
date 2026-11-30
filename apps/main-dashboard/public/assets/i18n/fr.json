@@ -5215,7 +5215,6 @@
         "generating": "Dessin du plan en cours",
         "preparing": "Préparation…",
         "redraw": "Redessiner",
-        "edit": "Modifier",
         "emptyTitle": "Le plan n'est pas encore dessiné",
         "emptyBody": "Recommandé avant de construire votre application : avec lui, iCode construit exactement ce qu'il vous faut. Vous pouvez aussi construire sans lui.",
         "readyTitle": "Le plan est prêt",

@@ -129,7 +129,6 @@ The knobs are at the top of `build-fonts.py`:
 
 `fonts.css` is generated: do not edit it by hand.
 
-The `chart` application (mermaid-live-editor) does not consume `@idem/shared-styles`: it carries its own copy of the two `.woff2` files in `static/fonts/` and its `@font-face` rules in `src/app.html`. After a rebuild, copy the files there.
 
 ## Measured impact on layouts
 

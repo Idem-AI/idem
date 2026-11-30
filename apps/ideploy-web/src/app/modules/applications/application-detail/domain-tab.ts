@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../../shared/services/api.service';
+import { IDOMAIN_AVAILABLE } from '@idem/shared-idomain';
 import { DomainManageComponent, DomainPurchaseComponent } from '@idem/shared-idomain/angular';
 import { environment } from '../../../../environments/environment';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
@@ -68,10 +69,14 @@ interface DomainRow {
             </ul>
             <!-- Deux chemins : acheter un nom (iDomain règle tout), ou brancher celui qu'on a déjà. -->
             <div class="mt-5 flex flex-wrap gap-2">
-              <button type="button" class="inner-button" (click)="buying.set(true)">{{ 'applications.domain.buy' | translate }}</button>
+              @if (idomainAvailable) {
+                <button type="button" class="inner-button" (click)="buying.set(true)">{{ 'applications.domain.buy' | translate }}</button>
+              }
               <button type="button" class="outer-button" (click)="openWizard([])">{{ 'applications.domain.connect' | translate }}</button>
             </div>
-            <p class="mt-2 text-xs" style="color:var(--color-text-tertiary);">{{ 'applications.domain.buyHint' | translate }}</p>
+            @if (idomainAvailable) {
+              <p class="mt-2 text-xs" style="color:var(--color-text-tertiary);">{{ 'applications.domain.buyHint' | translate }}</p>
+            }
           </div>
         </section>
       }
@@ -92,7 +97,9 @@ interface DomainRow {
             <p class="mt-1 text-sm" style="color:var(--color-text-secondary);">{{ 'applications.domain.listHint' | translate }}</p>
           </div>
           @if (customCount() > 0 && !wizardOpen()) {
-            <button type="button" class="button-ghost button-sm" (click)="buying.set(true)">{{ 'applications.domain.buyAnother' | translate }}</button>
+            @if (idomainAvailable) {
+              <button type="button" class="button-ghost button-sm" (click)="buying.set(true)">{{ 'applications.domain.buyAnother' | translate }}</button>
+            }
             <button type="button" class="outer-button button-sm" (click)="openWizard([])">
               <i class="pi pi-plus mr-1.5 text-xs" aria-hidden="true"></i>{{ 'applications.domain.addAnother' | translate }}
             </button>
@@ -157,6 +164,7 @@ interface DomainRow {
   `,
 })
 export class DomainTabComponent implements OnInit {
+  protected readonly idomainAvailable = IDOMAIN_AVAILABLE;
   private api = inject(ApiService);
   private translate = inject(TranslateService);
 

@@ -135,7 +135,6 @@ Purchases on a project are summed under the cap key `kit:<projectId>`; the payme
 | `pricing_changes` | Append-only history of price changes, with their reason. |
 | `deliverable_unlocks` | Final versions owned, one per (user, project, deliverable), with tier (`final`/`signature`) and source. |
 | `idem_codes` | Wallet and Pack Lancement codes, with agent and redemption. |
-| `idomain_charges` | Wallet debits requested by iDomain, one per order reference (idempotent charge and refunds). The former `domain_orders` collection was imported into iDomain and is no longer written. |
 | `deploy_meters` | One iDeploy meter per application: tier, options, status, last charged day. Its desired state is written to the iDeploy Postgres table `idem_app_meters`, applied by the `idem-meters` job of `ideploy-api`. |
 
 ### Invariants guaranteed by the database

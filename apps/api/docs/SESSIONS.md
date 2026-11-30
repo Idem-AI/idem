@@ -68,7 +68,7 @@ A session belongs to the device that opened it. Presented from another device, i
 
 A mismatch answers `401 { code: "suspicious_device" }` and logs `auth.suspicious_device` (expected and presented fingerprints, IP, path). Front ends then fall back to the login page: signing in again on the new device opens a new, legitimate session.
 
-**Satellite servers.** AppGen, iVision, iDomain and iDeploy check sessions server to server: they send the browser's User-Agent in `X-Idem-Client-User-Agent`, and include it in their verification cache key. A new server that relays IDEM cookies must do the same, or every call it relays will be refused as another device.
+**Satellite servers.** AppGen, iVision and iDeploy check sessions server to server: they send the browser's User-Agent in `X-Idem-Client-User-Agent`, and include it in their verification cache key. A new server that relays IDEM cookies must do the same, or every call it relays will be refused as another device.
 
 **The e-mail.** At most one per hour for a given session and device (Redis `auth:device-alert:*`). It links to `GET /auth/device-check/:token` on the API (`API_URL`), a page that shows the device, IP and time and changes nothing: mail scanners open links before the recipient. The button posts the answer (`POST`, `decision=approve|deny`). The link is valid 48 hours, single use, stored hashed in Redis (`auth:device-check:*`).
 

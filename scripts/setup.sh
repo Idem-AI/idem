@@ -84,15 +84,6 @@ info "Compiling shared packages..."
 npm run prepare:packages || error "Failed to compile shared packages."
 success "Shared packages compiled successfully."
 
-# --- Step 4: Install app-specific dependencies using pnpm ---
-if [ -d "apps/chart" ]; then
-  info "Installing Diagram Editor dependencies (apps/chart)..."
-  (cd apps/chart && pnpm install) || error "Failed to install Diagram Editor dependencies."
-  success "Diagram Editor setup complete."
-else
-  warn "apps/chart directory not found. Skipping."
-fi
-
 if [ -d "apps/appgen" ]; then
   info "Installing App Generator dependencies (apps/appgen)..."
   (cd apps/appgen && pnpm install) || error "Failed to install App Generator dependencies."
@@ -146,6 +137,5 @@ echo ""
 info "To run applications individually without Docker:"
 echo "   npm run dev:dashboard       # Angular main dashboard"
 echo "   npm run dev:api             # Express API backend"
-echo "   npm run dev:chart           # Svelte Mermaid diagram editor"
 echo "   npm run dev:appgen-client   # React App Generator client"
 echo ""

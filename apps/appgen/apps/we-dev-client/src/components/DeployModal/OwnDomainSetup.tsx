@@ -4,7 +4,7 @@ import { Check, Copy, ExternalLink } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { ChoiceList } from '@/components/ui/ChoiceList';
 import { IdemLoader } from '@idem/shared-loader/react';
-import { createIdomainClient, type Connection } from '@idem/shared-idomain';
+import { IDOMAIN_AVAILABLE, createIdomainClient, type Connection } from '@idem/shared-idomain';
 
 const API_BASE = process.env.REACT_APP_NEXT_API_BASE_URL || 'http://localhost:3000';
 
@@ -220,7 +220,7 @@ export function OwnDomainSetup({
             busy={busy ? busyChoice : null}
             choices={[
               { value: 'other', label: t('deployModal.ownDomain.other'), description: t('deployModal.ownDomain.otherHint') },
-              { value: 'idomain', label: t('deployModal.ownDomain.idomain'), description: t('deployModal.ownDomain.idomainHint') },
+              ...(IDOMAIN_AVAILABLE ? [{ value: 'idomain', label: t('deployModal.ownDomain.idomain'), description: t('deployModal.ownDomain.idomainHint') }] : []),
             ]}
             onChoose={(value) => {
               setBusyChoice(value);

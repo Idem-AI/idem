@@ -19,7 +19,6 @@ This repository is the monorepo that contains every IDEM application and shared 
 | AppGen | [`apps/appgen`](apps/appgen/README.md) | React/Vite + Express | Application generator running in the browser |
 | iDeploy API | [`apps/ideploy-api`](apps/ideploy-api/README.md) | Express, TypeScript, PostgreSQL, BullMQ | Deployment platform back end |
 | iDeploy web | [`apps/ideploy-web`](apps/ideploy-web/README.md) | Angular 20 | Deployment platform front end |
-| Chart | [`apps/chart`](apps/chart/README.md) | SvelteKit | Mermaid diagram editor |
 
 Shared packages (`packages/`): design system, models and pricing, loader, product tours, trusted-by logos. See [docs/PACKAGES.md](docs/PACKAGES.md).
 
@@ -67,4 +66,4 @@ This repository is the **community edition** of IDEM: it builds and runs on its 
 
 ## License
 
-[Apache License 2.0 with Commons Clause](LICENSE): you may use, study, modify and self-host IDEM, but you may not sell it, or offer it as a paid hosted service or paid support. For commercial licensing, contact the maintainers. The brand typeface and forked components keep their own licences (see [NOTICE](NOTICE), `apps/appgen/LICENSE`, `apps/chart/LICENSE`, `packages/shared-styles/fonts/OFL.txt`).
+[Apache License 2.0 with Commons Clause](LICENSE): you may use, study, modify and self-host IDEM, but you may not sell it, or offer it as a paid hosted service or paid support. For commercial licensing, contact the maintainers. The brand typeface and forked components keep their own licences (see [NOTICE](NOTICE), `apps/appgen/LICENSE`, `packages/shared-styles/fonts/OFL.txt`).

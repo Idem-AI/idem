@@ -17,7 +17,6 @@ Read these before changing code in this repository.
 | `apps/simulation` | Angular 22 | 4203 | [README](../apps/simulation/README.md) |
 | `apps/ideploy-api` | Express, TypeScript, PostgreSQL, BullMQ | 3002 | [README](../apps/ideploy-api/README.md) |
 | `apps/appgen` | React/Vite client + Express server (pnpm) | 5173 / 3000 | [README](../apps/appgen/README.md) |
-| `apps/chart` | SvelteKit (pnpm) | 3000 | [README](../apps/chart/README.md) |
 
 Shared packages live in `packages/` ([docs/PACKAGES.md](../docs/PACKAGES.md)). Node 24 (`.nvmrc`).
 

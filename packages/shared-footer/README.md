@@ -3,7 +3,7 @@
 Le pied de page d'IDEM — et le registre des textes juridiques auquel il renvoie.
 
 Un seul pied de page sert les six applications du dépôt : la landing, iCode,
-iDeploy, iVision, iDomain et le simulateur. Avant, chacune avait le sien :
+iDeploy, iVision et le simulateur. Avant, chacune avait le sien :
 iVision portait une ligne sans aucun lien juridique, le simulateur n'avait rien,
 et le tableau de bord obligeait à quitter l'application pour lire les conditions
 générales.
@@ -44,7 +44,7 @@ la ligne de signature : la bascule de langue et celle de thème agissent sur
 l'application hôte, elles ne peuvent donc pas être partagées.
 
 Une application qui dessine sa marque au lieu de servir deux fichiers (iVision,
-iDomain) le déclare et projette son signe :
+votre application) le déclare et projette son signe :
 
 ```html
 <idem-footer app="ivision" [brandSlot]="true">

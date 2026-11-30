@@ -10,9 +10,7 @@ flowchart LR
         Simulation["Simulator"]
         AppGenClient["AppGen client"]
         IDeployWeb["iDeploy web"]
-        Chart["Chart editor"]
         IVisionWeb["iVision web"]
-        IDomainWeb["iDomain web"]
     end
 
     subgraph Backends
@@ -20,7 +18,6 @@ flowchart LR
         AppGenServer["AppGen server<br/>we-dev-next"]
         IDeployAPI["iDeploy API<br/>apps/ideploy-api"]
         IVisionAPI["iVision API<br/>apps/ivision/api"]
-        IDomainAPI["iDomain API<br/>apps/idomain/api"]
     end
 
     subgraph Data
@@ -49,10 +46,6 @@ flowchart LR
     IVisionWeb --> IVisionAPI
     IVisionAPI -- "session check, models, credits, project brands" --> API
     IVisionAPI --> Mongo & MinIO
-    IDomainWeb --> IDomainAPI
-    IDomainAPI -- "session check, wallet" --> API
-    IDomainAPI -- "apps, attach domain, DNS/HTTPS status" --> IDeployAPI
-    IDomainAPI --> PG & Redis
     API --> Mongo & Redis & MinIO
     API -- "billing sync" --> PG
     IDeployAPI --> PG & Redis
@@ -73,14 +66,11 @@ flowchart LR
 | Simulator | `apps/simulation` | Angular 22, zoneless, signals | 4203 | Stress-tests a business before launch |
 | iDeploy web | `apps/ideploy-web` | Angular 20 | 4202 | UI of the deployment platform |
 | AppGen client | `apps/appgen/apps/we-dev-client` | React 18, Vite, WebContainer | 5173 | Generates and runs web applications in the browser |
-| Chart editor | `apps/chart` | SvelteKit, Mermaid | 3004 (Docker) | Diagram editor opened from the dashboard |
 | API | `apps/api` | Express, TypeScript, Mongoose | 3001 | Identity, projects, AI generation, PDFs, billing and payments |
 | AppGen server | `apps/appgen/apps/we-dev-next` | Express 5, Vercel AI SDK | 3000 | LLM chat for AppGen, Netlify deployment |
 | iDeploy API | `apps/ideploy-api` | Express, TypeScript, raw SQL, BullMQ | 3002 | Servers, applications, databases, deployments over SSH |
 | iVision web | `apps/ivision/web` | Angular 20, Tailwind 4, ngx-translate | 4204 | Landing and chat studio for visuals and motion-design videos |
 | iVision API | `apps/ivision/api` | Express, TypeScript, MongoDB driver | 3006 | Brands (site scan), conversations, model references, videos and visuals |
-| iDomain web | `apps/idomain/web` | Angular 20, Tailwind 4, ngx-translate | 4205 | Domain search and prices, checkout, my domains, DNS, connection to an application |
-| iDomain API | `apps/idomain/api` | Express, TypeScript, raw SQL, BullMQ (+ worker) | 3007 | Single source of domain prices and orders: pricing engine (cheapest admissible registrar), registration, DNS, connection to iDeploy apps |
 
 Shared code lives in `packages/` (models, auth client, design system, loader, guided tours, "trusted by" band): see [Packages](PACKAGES.md).
 
@@ -89,9 +79,9 @@ Shared code lives in `packages/` (models, auth client, design system, loader, gu
 | Store | Used by | Holds |
 | --- | --- | --- |
 | MongoDB | API, iVision API | Users, projects and every generated deliverable, revisions, billing ledger, payments, AI usage. iVision: `ivision_*` collections (brands, conversations, references, videos, visuals) |
-| Redis | API, iDeploy API, iDomain API | API: cache, rate limits, one-time SSO tokens, AppGen hand-offs. iDeploy: BullMQ job queues |
+| Redis | API, iDeploy API | API: cache, rate limits, one-time SSO tokens, AppGen hand-offs. iDeploy: BullMQ job queues |
 | MinIO (S3) | API, iVision API | Logos, fonts, PDFs, images; served through `MINIO_PUBLIC_URL`. iVision writes under `ivision/` |
-| PostgreSQL | iDeploy API, API, iDomain API | iDeploy's schema (inherited from Coolify). The API writes paid plans to `billing_sync_jobs` there. iDomain has its own database (`idomain`) on the same server |
+| PostgreSQL | iDeploy API, API | iDeploy's schema (inherited from Coolify). The API writes paid plans to `billing_sync_jobs` there. |
 | PostgreSQL (auth) | Supabase Auth | Sign-in accounts only (e-mail/password, Google, LinkedIn), in `infra/supabase-auth`. Session state is owned by the API |
 
 ## Authentication

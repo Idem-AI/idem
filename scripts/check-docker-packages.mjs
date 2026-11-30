@@ -41,7 +41,6 @@ const IMAGES = [
     app: 'apps/appgen/apps/we-dev-client',
   },
   { dockerfile: 'Dockerfile/dev/Dockerfile.appgen', app: 'apps/appgen' },
-  { dockerfile: 'Dockerfile/prod/Dockerfile.chart', app: 'apps/chart' },
 ];
 
 /**
@@ -57,16 +56,7 @@ const WITHOUT_IMAGE = ['apps/idomain/web', 'apps/idomain/api'];
  * qu'il faudrait décider pour la lever. Elles sont relevées, affichées à
  * chaque passage, et ne font pas échouer le contrôle.
  */
-const KNOWN_GAPS = {
-  'Dockerfile/prod/Dockerfile.chart': {
-    packages: ['shared-auth-client', 'shared-models'],
-    reason:
-      "l'éditeur de diagrammes importe ces deux paquets dans ses sources mais ne les " +
-      'déclare pas dans son package.json (seuls shared-loader et shared-styles y sont, ' +
-      'en `file:`). Les copier ne suffirait donc pas : pnpm ne les lierait pas. À ' +
-      'trancher — déclarer les dépendances, ou retirer les imports morts',
-  },
-};
+const KNOWN_GAPS = {};
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.mjs', '.html', '.css', '.json']);
 const SKIP_DIRECTORIES = new Set(['node_modules', 'dist', '.angular', '.next', 'coverage', 'tmp']);

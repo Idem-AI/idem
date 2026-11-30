@@ -12,7 +12,6 @@ import { DiagramsService } from '../../services/ai-agents/diagrams.service';
 import { MermaidLoaderService } from '../../../../shared/services/mermaid-loader.service';
 import { SectionModel } from '../../models/section.model';
 import { SiteAppIllustrationComponent } from '../development/site-app-illustration';
-import { WriteOnlyDirective } from '../../../team/directives/write-only.directive';
 
 /**
  * Le plan de l'application (diagrammes), première étape d'une application
@@ -24,7 +23,7 @@ import { WriteOnlyDirective } from '../../../team/directives/write-only.directiv
  */
 @Component({
   selector: 'app-show-diagrams',
-  imports: [WriteOnlyDirective, 
+  imports: [
     RouterLink,
     MarkdownModule,
     TranslateModule,
@@ -43,7 +42,6 @@ export class ShowDiagramsComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly diagenUrl = environment.services.diagen.url;
   private readonly webgenUrl = environment.services.webgen.url;
 
   protected readonly projectId = signal<string | null>(null);
@@ -101,12 +99,6 @@ export class ShowDiagramsComponent implements OnInit {
       .map((section) => section.data || '')
       .join('\n');
     if (content) generatePdf(content);
-  }
-
-  /** L'éditeur de schémas, dans un nouvel onglet. */
-  protected openEditor(): void {
-    const projectId = this.projectId();
-    if (projectId) window.open(`${this.diagenUrl}/edit/${projectId}`, '_blank', 'noopener');
   }
 
   /** Étape suivante : iCode bâtit l'application sur ce plan. */

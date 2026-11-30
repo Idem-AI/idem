@@ -62,9 +62,6 @@ export const environment = {
     ideploy: {
       url: '${isProduction ? 'https://deploy.idem.africa' : 'http://localhost:8000'}',
     },
-    diagen: {
-      url: '${isProduction ? 'http://chart.idem.africa' : 'http://localhost:3002'}',
-    },
     ivision: {
       url: '${isProduction ? 'https://ivision.idem.africa' : 'http://localhost:4204'}',
     },

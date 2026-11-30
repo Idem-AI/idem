@@ -184,7 +184,6 @@ they exist.
 
 | Area | Description | Workaround | Tracked issue |
 |---|---|---|---|
-| Chart editor | The Mermaid diagram editor (`apps/chart`) is not yet keyboard-navigable. | Download the generated diagram instead of editing it interactively. | #chart-a11y |
 | Generated documents | PDF and DOCX exports are not tagged for screen readers. | The text content is available in plain text inside the IDEM console before export. | #pdf-a11y |
 | Video previews | AppGen's live preview iframe does not yet expose ARIA landmarks. | The generated code can be downloaded and reviewed directly. | #appgen-a11y |
 

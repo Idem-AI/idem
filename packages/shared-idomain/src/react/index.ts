@@ -1,5 +1,8 @@
-export { DomainPurchase, useDomainConnections } from './DomainPurchase';
-export type { DomainPurchaseProps } from './DomainPurchase';
-export { DomainConnect } from './DomainConnect';
-export type { DomainConnectProps } from './DomainConnect';
-export { idomainText, formatXaf } from '../index';
+import type { Connection } from '../index';
+
+export { idomainText } from '../index';
+
+/** Édition communautaire : aucun nom acheté à lister. */
+export function useDomainConnections(_apiUrl: string, _appUuid: string | null | undefined, _refreshKey = 0, _options: { includeExternal?: boolean } = {}): Connection[] {
+  return [];
+}

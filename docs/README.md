@@ -28,7 +28,6 @@ IDEM turns a business idea into the assets a founder needs: brand identity, busi
 | iDeploy API | `apps/ideploy-api` | [README](../apps/ideploy-api/README.md) |
 | iDeploy web | `apps/ideploy-web` | [README](../apps/ideploy-web/README.md) |
 | Simulator | `apps/simulation` | [README](../apps/simulation/README.md) |
-| Chart editor | `apps/chart` | [README](../apps/chart/README.md) |
 | Shared packages | `packages/*` | [Packages](PACKAGES.md) |
 
 ## Conventions for this documentation

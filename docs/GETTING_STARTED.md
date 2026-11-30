@@ -5,7 +5,7 @@ Run the platform on your machine. The infrastructure (MongoDB, PostgreSQL, Redis
 ## Prerequisites
 
 - **Node.js 24** (`.nvmrc`). The simulator (Angular 22) and several dependencies do not run on older versions.
-- npm 10+, and pnpm (used by `apps/chart` and the AppGen client).
+- npm 10+, and pnpm (used by the AppGen client).
 - Docker with Compose v2.
 
 ## 1. Install
@@ -22,7 +22,6 @@ npm run prepare:packages     # builds @idem/shared-models and @idem/shared-auth-
 Some applications have their own dependencies and are not npm workspaces of the root:
 
 ```bash
-(cd apps/chart && pnpm install)
 (cd apps/appgen/apps/we-dev-next && npm install)
 (cd apps/appgen/apps/we-dev-client && npm install)
 ```
@@ -59,7 +58,7 @@ docker compose -f docker-compose.dev.yml down
 ```bash
 docker compose -f docker-compose.dev.yml up -d mongodb redis minio postgres mailpit soketi
 npm run dev:api            # or dev:dashboard, dev:landing, dev:simulation, dev:ideploy-api,
-                           #    dev:ideploy-web, dev:appgen-next, dev:appgen-client, dev:chart
+                           #    dev:ideploy-web, dev:appgen-next, dev:appgen-client
 ```
 
 ### Ports
@@ -74,7 +73,6 @@ npm run dev:api            # or dev:dashboard, dev:landing, dev:simulation, dev:
 | iDeploy API | http://localhost:3002 (Swagger: `/api-docs`) |
 | AppGen server | http://localhost:3000 with npm, 3003 in Compose |
 | AppGen client | http://localhost:5173 |
-| Chart editor | http://localhost:3004 in Compose |
 | MinIO console | http://localhost:9001 |
 | Mailpit (captured e-mails) | http://localhost:8025 |
 

@@ -40,7 +40,6 @@ const TARGETS = [
   { name: 'landing', dir: 'apps/landing', paths: ['apps/landing/', 'packages/'], cmd: 'npx ng build' },
   { name: 'simulation', dir: 'apps/simulation', paths: ['apps/simulation/', 'packages/'], cmd: 'npm run build', ownDeps: true },
   { name: 'ideploy-web', dir: 'apps/ideploy-web', paths: ['apps/ideploy-web/', 'packages/shared-models/'], cmd: 'npx ng build' },
-  { name: 'chart', dir: 'apps/chart', paths: ['apps/chart/'], cmd: 'pnpm run build', ownDeps: true },
 ];
 
 const ZERO = /^0+$/;

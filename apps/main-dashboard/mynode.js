@@ -57,10 +57,6 @@ export const environment = {
     webgen: {
       url: '${process.env.SERVICES_WEBGEN_URL || process.env.WEBGEN_URL || (isProduction ? 'https://webgen.idem.africa' : 'http://localhost:3003')}',
     },
-    diagen: {
-      url: '${process.env.SERVICES_DIAGEN_URL || process.env.DIAGEN_URL || (isProduction ? 'https://diagen.idem.africa' : 'http://localhost:3004')}',
-
-    },
   },
 };
 `;

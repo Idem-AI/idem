@@ -20,7 +20,6 @@ import { DiagramModel } from '../../../../models/diagram.model';
 import { GenerationService } from '../../../../../../shared/services/generation.service';
 import { SSEGenerationState } from '../../../../../../shared/models/sse-step.model';
 import { generatePdf } from '../../../../../../utils/pdf-generator';
-import { environment } from '../../../../../../../environments/environment';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
 import { ErrorStateComponent } from '../../../../../../shared/components/error-state/error-state';
@@ -69,9 +68,6 @@ export class DiagramGeneration implements OnInit, OnDestroy {
   });
 
   protected readonly finalDiagram = signal<DiagramModel | null>(null);
-
-  // Environment URL
-  protected readonly diagenUrl = environment.services.diagen.url;
 
   // Computed properties using the new generation state
   protected readonly isGenerating = computed(() => this.generationState().isGenerating);

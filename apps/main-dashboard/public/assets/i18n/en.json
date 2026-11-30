@@ -5212,7 +5212,6 @@
         "generating": "Drawing the plan",
         "preparing": "Getting ready…",
         "redraw": "Redraw",
-        "edit": "Edit",
         "emptyTitle": "The plan has not been drawn yet",
         "emptyBody": "Recommended before building your application: with it, iCode builds exactly what you need. You can also build without it.",
         "readyTitle": "The plan is ready",
