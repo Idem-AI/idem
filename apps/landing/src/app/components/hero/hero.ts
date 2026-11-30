@@ -163,7 +163,8 @@ export class Hero implements AfterViewInit, OnDestroy {
   /** Jump to a chapter; the film plays from there. */
   protected seek(index: number): void {
     const film = this.filmRef().nativeElement;
-    film.currentTime = this.chapters[index].start + 0.01;
+    // Lands on the chapter's card, past its fade-in.
+    film.currentTime = this.chapters[index].start + (index === 0 ? 0 : 0.3);
     this.active.set(index);
     this.pausedByUser = false;
     void film.play().catch(() => undefined);
