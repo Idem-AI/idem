@@ -13,6 +13,8 @@ import { composeDirFile, composeProject } from '../docker/compose';
 import { GRAINE_SHARED_CONTAINER, graineRoot, graineSiteDir, SHARED_SLEEP_PAGE, sharedCompose, sharedNginxConf, SITE_HEADER } from '../docker/graine-shared';
 import { writeFirewallFile } from '../services/firewall-file.service';
 import { applyRoutes } from '../services/routes-file.service';
+import { ensureProxyReaches } from '../services/proxy-reach.service';
+import logger from '../config/logger';
 import { pagesScript, reviewSite, splitPages } from '../services/site-review.client';
 import { buildSite } from './static-build';
 import type { FastStaticContext } from './static-fast-path';
@@ -152,6 +154,24 @@ export async function deploySharedStatic(ctx: FastStaticContext, meter: { status
     }
     await log('✓ The site answers.');
   });
+
+  // 3 bis. …et le proxy joint le serveur commun : ce que voit le visiteur (« Bad Gateway » sinon, 30/11/2026).
+  if (ctx.network) {
+    const network = ctx.network;
+    await ctx.step('Checking the proxy reaches the site', async () => {
+      const reach = await ensureProxyReaches(server, key, GRAINE_SHARED_CONTAINER, 80, network);
+      if (reach.status === 'ok') {
+        await log(reach.repaired ? '✓ The proxy reaches the site (reconnected to its network).' : '✓ The proxy reaches the site.');
+        return;
+      }
+      if (reach.status === 'unknown') {
+        await log(`Proxy check skipped: ${reach.detail || 'no answer'}.`);
+        return;
+      }
+      logger.error('Proxy cannot reach the shared web server', { event: 'deploy.proxy_unreachable', appUuid: app.uuid, detail: reach.detail, alert: 'critical' });
+      throw new Error(`The site is running but the proxy cannot reach it: visitors would see "Bad Gateway".\n${reach.detail}`);
+    });
+  }
 
   // 4. Le ménage : les vieilles versions.
   void executeRemoteCommand(server, key, `cd ${q(`${siteDir}/releases`)} && ls -1t | grep -vx ${q(id)} | tail -n +${RELEASES_KEPT} | xargs -r rm -rf; true`, { noRetry: true }).catch(() => undefined);
