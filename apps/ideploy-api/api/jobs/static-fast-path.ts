@@ -30,11 +30,14 @@ import { STATIC_NGINX_CONF } from '../docker/build-packs';
 import { composeDirFile, composeProject, composeServiceName, generateComposeFile } from '../docker/compose';
 import { writeFirewallFile } from '../services/firewall-file.service';
 import { applyRoutes, retryPlatformCertificates } from '../services/routes-file.service';
+import { ensureProxyReaches } from '../services/proxy-reach.service';
+import logger from '../config/logger';
 import { ApplicationRow, PrivateKeyRow, ServerRow } from '../models/ideploy.types';
 import { buildSite, SiteBuild } from './static-build';
 import pool from '../config/db.config';
 import { SLEEP_NGINX_CONF, SLEEP_PAGE_HTML, staticConfForTier } from '../docker/graine-site';
 import { pagesScript, reviewSite, splitPages } from '../services/site-review.client';
+import { applySharedMeterState, isOnSharedServer } from './graine-shared-deploy';
 
 /** Versions gardées sur le serveur : la servie et deux d'avant. */
 const STATIC_RELEASES_KEPT = 3;
@@ -80,6 +83,14 @@ export function fastStaticCompose(app: ApplicationRow, siteDir: string, labels?:
 }
 
 export async function deployPrebuiltStatic(ctx: FastStaticContext): Promise<void> {
+  // Un site gratuit (Graine), ou un site Graine passé à la Vitrine, est servi par le serveur web commun.
+  {
+    const state = await meterStateOf(ctx.app.uuid);
+    if (state.tier === 'graine' || (state.tier === 'vitrine' && (await isOnSharedServer(ctx.server, ctx.key, ctx.app.uuid)))) {
+      const { deploySharedStatic } = await import('./graine-shared-deploy');
+      return deploySharedStatic(ctx, state);
+    }
+  }
   const { app, server, key, workdir, deploymentUuid, log } = ctx;
   const siteDir = `${workdir}/static`;
   const id = deploymentUuid.slice(0, 8);
@@ -246,6 +257,25 @@ export async function deployPrebuiltStatic(ctx: FastStaticContext): Promise<void
     await log('✓ The site answers.');
   });
 
+  // 3 bis. …et le proxy le joint : ce que voit le visiteur. Sans ce contrôle, un conteneur hors du réseau partagé
+  // passait le contrôle ci-dessus (fait depuis le conteneur) et le site affichait « Bad Gateway » (30/11/2026).
+  if (ctx.network) {
+    const network = ctx.network;
+    await ctx.step('Checking the proxy reaches the site', async () => {
+      const reach = await ensureProxyReaches(server, key, service, 80, network);
+      if (reach.status === 'ok') {
+        await log(reach.repaired ? '✓ The proxy reaches the site (reconnected to its network).' : '✓ The proxy reaches the site.');
+        return;
+      }
+      if (reach.status === 'unknown') {
+        await log(`Proxy check skipped: ${reach.detail || 'no answer'}.`);
+        return;
+      }
+      logger.error('Proxy cannot reach a deployed site', { event: 'deploy.proxy_unreachable', appUuid: app.uuid, detail: reach.detail, alert: 'critical' });
+      throw new Error(`The site is running but the proxy cannot reach it: visitors would see "Bad Gateway".\n${reach.detail}`);
+    });
+  }
+
   // Une adresse dont le certificat avait échoué avant ce correctif : redemandé une fois.
   void retryPlatformCertificates(server, key, app, 80);
 
@@ -285,6 +315,9 @@ export async function applyStaticMeterState(
   key: PrivateKeyRow,
   state: { status: 'active' | 'asleep' | 'archived'; tier: string | null }
 ): Promise<{ handled: boolean; success: boolean; output: string }> {
+  // Un site du serveur commun des sites gratuits : un fichier témoin suffit.
+  const shared = await applySharedMeterState(server, key, app.uuid, state);
+  if (shared.handled) return shared;
   const q = shellQuote;
   const service = composeServiceName(app);
   const project = composeProject(app);

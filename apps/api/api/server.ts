@@ -121,6 +121,8 @@ import { simulationRoutes } from './routes/simulation.routes';
 import { blogRoutes, blogInternalRoutes } from './routes/blog.routes';
 import { buildersRoutes, buildersInternalRoutes } from './routes/builders.routes';
 import { programsInternalRoutes } from './routes/programs.routes';
+import { transcribeRoutes } from './routes/transcribe.routes';
+import walletInternalRoutes from './routes/wallet-internal.routes';
 import { compressionMiddleware } from './middleware/compression.middleware';
 
 // Tout ce qui s'écrit désormais — y compris les `console.*` restants et les
@@ -296,6 +298,10 @@ app.use('/builders', buildersRoutes);
 app.use('/internal/builders', buildersInternalRoutes);
 // Crédits de programme (iÉlan, cohortes, partenaires) : panel idem-admin et offre institutionnelle, par clé de service.
 app.use('/internal/programs', programsInternalRoutes);
+// Transcription locale (Whisper) pour les services qui lisent des vidéos (iJury), par clé de service.
+app.use('/internal/transcribe', transcribeRoutes);
+// Débit du portefeuille pour un service interne sans portefeuille (offre aux organisations), par clé de service.
+app.use('/internal/wallet', walletInternalRoutes);
 
 // L'API n'a rien à indexer, sauf les images de partage : les robots des
 // réseaux sociaux respectent robots.txt avant de les télécharger.

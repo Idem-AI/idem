@@ -56,13 +56,19 @@ export const publicGuard: CanActivateFn = async (route) => {
       // Les autres applications lisent le cookie `session` :
       // s'il a expiré, on le rétablit avant de les y renvoyer, sinon elles
       // reviendraient aussitôt ici sans utilisateur.
-      if (redirectParam === 'simulation' || redirectParam === 'ideploy' || redirectParam === 'ivision' || redirectParam === 'idomain' || fromAppGen) {
+      if (redirectParam === 'simulation' || redirectParam === 'ideploy' || redirectParam === 'ivision' || redirectParam === 'idomain' || redirectParam === 'competitions' || fromAppGen) {
         await authService.ensureServerSession();
       }
 
       if (fromAppGen) {
         console.log('User already authenticated, redirecting back to AppGen...');
         redirectToApp('appgen', route.queryParamMap.get('returnUrl'));
+        return false;
+      }
+
+      if (redirectParam === 'competitions') {
+        // Déjà connecté : retour direct dans la console de l'offre institutionnelle.
+        redirectToApp('competitions', route.queryParamMap.get('returnUrl'));
         return false;
       }
 

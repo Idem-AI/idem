@@ -81,6 +81,37 @@ export const routes: Routes = [
     data: { layout: 'public', seo: 'ivision' },
   },
   {
+    // IDEM Compétitions : l'offre aux organisations, puis une page par service.
+    path: 'competitions',
+    loadComponent: () => import('./pages/competitions-page/competitions-page').then((m) => m.CompetitionsPage),
+    data: { layout: 'public', seo: 'competitions' },
+  },
+  {
+    path: 'competitions/ijury',
+    loadComponent: () => import('./pages/competitions-page/competition-service-page').then((m) => m.CompetitionServicePage),
+    data: { layout: 'public', seo: 'competitions-ijury', service: 'ijury' },
+  },
+  {
+    path: 'competitions/iprepa',
+    loadComponent: () => import('./pages/competitions-page/competition-service-page').then((m) => m.CompetitionServicePage),
+    data: { layout: 'public', seo: 'competitions-iprepa', service: 'iprepa' },
+  },
+  {
+    path: 'competitions/ielan',
+    loadComponent: () => import('./pages/competitions-page/competition-service-page').then((m) => m.CompetitionServicePage),
+    data: { layout: 'public', seo: 'competitions-ielan', service: 'ielan' },
+  },
+  {
+    path: 'competitions/ipont',
+    loadComponent: () => import('./pages/competitions-page/competition-service-page').then((m) => m.CompetitionServicePage),
+    data: { layout: 'public', seo: 'competitions-ipont', service: 'ipont' },
+  },
+  {
+    path: 'competitions/isceau',
+    loadComponent: () => import('./pages/competitions-page/competition-service-page').then((m) => m.CompetitionServicePage),
+    data: { layout: 'public', seo: 'competitions-isceau', service: 'isceau' },
+  },
+  {
     // La fiche d'un projet admis : rendue dans le navigateur (voir app.routes.server.ts).
     path: 'builders/:slug',
     loadComponent: () =>

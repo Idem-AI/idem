@@ -179,7 +179,9 @@ export async function findApplicationsToMigrate(): Promise<AppToMigrate[]> {
 /** The proxy serves the new address now, or a deployment is started to do it. */
 async function applyNewAddress(app: AppToMigrate): Promise<'routed' | 'redeploying' | 'next_start'> {
   const { applyDomainsLive } = await import('./domain-options.service');
-  const live = await applyDomainsLive(app.teamId, app.uuid).catch((err) => {
+  // The new record was written a moment ago: routed before the zone served it, the address was left out of the
+  // routes file, and the old one too since `fqdn` no longer names it — both answered 404 (30/11/2026).
+  const live = await applyDomainsLive(app.teamId, app.uuid, { waitForPlatformDnsMs: 90_000 }).catch((err) => {
     logger.warn('Domain migration: routes not applied live', { event: 'domain_migration.routes_failed', appUuid: app.uuid, reason: (err as Error).message });
     return { applied: false as const };
   });

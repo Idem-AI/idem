@@ -56,13 +56,17 @@
 
             @if (activeDropdown() === item.id && item.items) {
               <div [@fadeIn] class="nav-dropdown glass-dropdown">
-                @for (subItem of item.items; track subItem.route) {
+                @for (subItem of item.items; track subItem.route; let first = $first) {
+                  @if (subItem.group) {
+                    <p class="nav-group-label" [class.nav-group-label-next]="!first">{{ subItem.group }}</p>
+                  }
                   <a
                     [routerLink]="subItem.route"
                     (click)="closeAllDropdowns()"
                     class="dropdown-link block px-4 py-3 text-sm text-text-secondary hover:text-text-primary"
                   >
                     {{ subItem.label }}
+                    @if (subItem.hint) { <span class="block text-xs text-text-tertiary">{{ subItem.hint }}</span> }
                   </a>
                 }
               </div>
@@ -145,6 +149,9 @@
                   {{ item.label }}
                 </div>
                 @for (subItem of item.items; track subItem.route) {
+                  @if (subItem.group) {
+                    <p class="px-4 pt-3 pb-1 text-xs text-text-tertiary">{{ subItem.group }}</p>
+                  }
                   <a
                     [routerLink]="subItem.route"
                     (click)="toggleMenu()"

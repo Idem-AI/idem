@@ -29,6 +29,9 @@
     "header.nav.about": "About",
     "header.nav.contact": "Contact",
     "header.menu.blog": "Blog",
-    "header.badge.new": "New"
+    "header.badge.new": "New",
+    "header.menu.group.build": "To build your business",
+    "header.menu.group.organisations": "For organisations",
+    "header.menu.competitions": "IDEM Competitions"
   }
 }

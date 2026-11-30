@@ -27,7 +27,8 @@ export type PageArtScene =
   | 'basket'
   | 'key-shield'
   | 'commemorative-cloth'
-  | 'kora';
+  | 'kora'
+  | 'net';
 
 /**
  * Les illustrations des pages de présentation du site (Société, Produit),
@@ -661,6 +662,18 @@ export type PageArtScene =
               <rect x="55" y="47" width="10" height="5" rx="0.8" stroke-width="1.6" />
               <rect x="57" y="42" width="6" height="5" rx="0.8" stroke-width="1.6" />
             </g>
+          </g>
+        }
+        @case ('net') {
+          <!-- Un réseau : l'épervier, le filet de pêche dont chaque nœud tient les autres (même tracé que la console des compétitions). -->
+          <path d="M60 3 V12" stroke-width="1.6" />
+          <path d="M60 12 L22 72 M60 12 L98 72" stroke-width="2" />
+          <path d="M22 72 Q60 84 98 72" stroke-width="2" />
+          <path d="M60 12 L34.9 75.4 M60 12 L47.8 77.4 M60 12 V78 M60 12 L72.2 77.4 M60 12 L85.1 75.4" stroke-width=".9" opacity=".6" />
+          <path d="M46.7 33 Q60 37 73.3 33 M37.2 48 Q60 55 82.8 48 M28.8 61.2 Q60 70 91.2 61.2" stroke-width="1" opacity=".7" />
+          <path d="M22 75 h0.01 M34.9 78.4 h0.01 M47.8 80.4 h0.01 M60 81 h0.01 M72.2 80.4 h0.01 M85.1 78.4 h0.01 M98 75 h0.01" stroke-width="3.2" />
+          <g class="accent">
+            <path d="M60 47 L64.5 51.5 L60 56 L55.5 51.5Z" stroke-width="1.8" />
           </g>
         }
         @case ('scales') {

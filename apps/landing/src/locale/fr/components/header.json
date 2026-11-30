@@ -30,6 +30,9 @@
     "header.nav.contact": "Contact",
     "header.menu.blog": "Blog",
     "header.badge.new": "Nouveau",
-    "header.aria.main": "Navigation principale"
+    "header.aria.main": "Navigation principale",
+    "header.menu.group.build": "Pour créer votre business",
+    "header.menu.group.organisations": "Pour les organisations",
+    "header.menu.competitions": "IDEM Compétitions"
   }
 }

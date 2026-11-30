@@ -125,6 +125,48 @@ export function pageSeoText(id: LandingPageId, locale: 'fr' | 'en'): PageSeoText
         crumb: $localize`:@@seo.contact.crumb:Contact`,
         imageAlt: $localize`:@@seo.contact.imageAlt:Contact IDEM — A talking drum.`,
       };
+    case 'competitions':
+      return {
+        title: $localize`:@@seo.competitions.title:IDEM Competitions — Competitions judged fairly`,
+        description: $localize`:@@seo.competitions.description:Applicant portal, applications analysed with quoted evidence, a report per application and IDEM credits for applicants and winners. Your jury decides.`,
+        crumb: $localize`:@@seo.competitions.crumb:IDEM Competitions`,
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-ijury':
+      return {
+        title: $localize`:@@seo.competitionsIjury.title:iJury — Applications read in full, scores justified`,
+        description: $localize`:@@seo.competitionsIjury.description:iJury reads every document, ties each claim to its quote, compares figures and explains each score. A report per application; your jury decides.`,
+        crumb: 'iJury',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-iprepa':
+      return {
+        title: $localize`:@@seo.competitionsIprepa.title:iPrépa — Better-prepared applicants, on equal terms`,
+        description: $localize`:@@seo.competitionsIprepa.description:Give your applicants IDEM credits to prepare their business plan and presentation. Optional, invisible to the jury, with a template open to all.`,
+        crumb: 'iPrépa',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-ielan':
+      return {
+        title: $localize`:@@seo.competitionsIelan.title:iÉlan — The winners’ pack, after the award`,
+        description: $localize`:@@seo.competitionsIelan.description:IDEM credits and partner benefits for your winners, followed for the whole agreement, with an aggregated usage report for your sponsors.`,
+        crumb: 'iÉlan',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-ipont':
+      return {
+        title: $localize`:@@seo.competitionsIpont.title:iPont — A partner network without favourites`,
+        description: $localize`:@@seo.competitionsIpont.description:Banks, incubators, experts: a public directory in a neutral order that changes every day. No partner pays to be first.`,
+        crumb: 'iPont',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
+    case 'competitions-isceau':
+      return {
+        title: $localize`:@@seo.competitionsIsceau.title:iSceau — An expert report verified with one code`,
+        description: $localize`:@@seo.competitionsIsceau.description:A registered expert signs the report; a banker or a jury enters its code and sees whether it is intact and who signed it.`,
+        crumb: 'iSceau',
+        imageAlt: $localize`:@@seo.competitions.imageAlt:IDEM Competitions — An Akan gold-weighing scale, which weighs fairly.`,
+      };
     case 'builders':
       return {
         title: $localize`:@@seo.builders.title:Idem Builders — African projects built with IDEM`,

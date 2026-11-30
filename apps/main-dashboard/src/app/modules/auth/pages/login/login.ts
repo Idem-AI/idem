@@ -81,6 +81,10 @@ export class Login implements OnInit {
         redirectToApp('idomain', this.returnUrl);
         return;
       }
+      if (this.redirectTarget === 'competitions') {
+        redirectToApp('competitions', this.returnUrl);
+        return;
+      }
       if (this.from === 'appgen') {
         redirectToApp('appgen', this.returnUrl);
         return;
