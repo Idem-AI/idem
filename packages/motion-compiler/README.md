@@ -1,6 +1,6 @@
 # @idem/motion-compiler — le système de design du film
 
-Le système de design partagé par le moteur vidéo d'IDEM et d'iVision (HyperFrames, catalogue `idem-templates`) :
+Le système de design partagé par le moteur vidéo d'IDEM et d'iVision (HyperFrames) :
 direction artistique, rôles de couleur et contraste, dégradé des médias, typographie, zones sûres par plateforme,
 énergie et coutures des scènes. Calculé une fois par film (`buildFilmDesign`), résolu par scène et par format
 (`resolveSceneDesign`). Package pur (aucune dépendance au moteur de rendu). Doc complète :

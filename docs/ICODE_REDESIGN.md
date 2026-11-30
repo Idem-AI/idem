@@ -30,7 +30,7 @@ La règle désormais : **le contenu reste, la forme est neuve**. Les faits, les 
 - **« Surtout le design »** : les pages de l'ancien site restent des pages, et l'ancien menu est repris.
 - **Forme d'avant** : le code devine la forme qu'avait chaque section (`oldShapeOf`, `redesign/inventory.ts`) : grille de cartes, liste, texte + image, galerie, bandeau, formulaire. L'architecte la voit dans le plan (« forme actuelle : … »).
 - **Contrôle après l'architecte** : `departFromOld` remplace une composition qui reproduit la forme d'avant, sauf pour les ouvertures, les galeries et les formulaires. Par exemple, les cartes deviennent une mosaïque, des rangées ou des onglets ; un texte + image devient une mise en page éditoriale ou un visuel pleine largeur.
-- **Gabarits** : une refonte prend au moins la gamme `high`. Le prix est le même à tous les crans.
+- **Mise en page** : une refonte est composée au moins au cran `high`. Le prix est le même à tous les crans.
 
 ### Design (`redesign/brief.ts`, API `siteProject.service.ts`)
 
@@ -111,8 +111,8 @@ Pas encore vu sur une vraie refonte : aucun essai payant n'a été lancé. Il re
 
 ### Chaque image avec son élément (26/11/2026)
 
-Sur une page d'équipe refaite, les visages ne correspondaient plus aux noms. Cause générale : les sections du
-catalogue qui illustrent une liste (équipe, projets, services, cartes, articles : 15 gabarits) posent le visuel n°i
+Sur une page d'équipe refaite, les visages ne correspondaient plus aux noms. Cause générale : les sections
+qui illustrent une liste (équipe, projets, services, cartes, articles) posent le visuel n°i
 sur l'élément n°i, alors que l'ordre des éléments vient du rédacteur et celui des visuels du relevé, du tri par
 netteté et de l'agent média. Le relevé, lui, rangeait images et textes dans deux listes séparées : le lien « cette
 photo ↔ ce nom » était perdu dès le départ, et aucune description visuelle ne peut le retrouver (un visage ne dit pas
@@ -132,7 +132,7 @@ son nom).
   compte qu'à moitié). Les éléments appariés passent en tête ; un élément sans image n'en reçoit qu'une sans légende ;
   une image légendée sans élément n'est posée nulle part. La section est recomposée si l'ordre a bougé, et ses visuels
   n'entrent dans `media.ts` qu'après (`heldForBinding`) : jamais, même un instant, une photo sous le mauvais nom.
-- **Auteur de code** (section hors catalogue) : chaque visuel lui est donné avec sa légende, et la consigne de le poser
+- **Auteur de code** (section sans composition prête) : chaque visuel lui est donné avec sa légende, et la consigne de le poser
   dans la carte de cet élément-là.
 
 Banc : `npm run check:image-binding` (we-dev-next, 27 vérifications, sans modèle).

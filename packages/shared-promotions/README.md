@@ -12,7 +12,7 @@ Campagnes, codes promo, bonus de recharge et crédits du jour. **Un seul calcul*
 | `usageQuotaService` | limites d'usage élargies (jamais réduites) par les crédits du jour |
 | `GET /billing/promotions` | public (session lue si présente) : ce que les écrans barrent |
 | `POST /billing/promotions/claim`, `/billing/codes/redeem` | saisie d'un code promo (même champ que les codes IDEM) |
-| `/billing/internal/promotions*` | panel admin (`idem-admin` → page **Promotions**) |
+| `/billing/internal/promotions*` | panel d’administration (page **Promotions**) |
 
 Écrans : landing (offres + tarifs), console (forfaits, packs, barre des livrables, bandeau),
 iDeploy (compteurs), iCode (tarifs), iVision (export HD), iSimulate (niveaux).

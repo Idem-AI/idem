@@ -23,7 +23,7 @@ IDEM turns a business idea into the assets a founder needs: brand identity, busi
 | --- | --- | --- |
 | API (central backend) | `apps/api` | [README](../apps/api/README.md) · [docs](../apps/api/docs) |
 | Main dashboard | `apps/main-dashboard` | [README](../apps/main-dashboard/README.md) · [docs](../apps/main-dashboard/docs) |
-| Landing site | `apps/landing` | [README](../apps/landing/README.md) · [docs](../apps/landing/docs) |
+| Landing site | `apps/landing` | — |
 | AppGen (application generator) | `apps/appgen` | [README](../apps/appgen/README.md) · [docs](../apps/appgen/docs) |
 | iDeploy API | `apps/ideploy-api` | [README](../apps/ideploy-api/README.md) |
 | iDeploy web | `apps/ideploy-web` | [README](../apps/ideploy-web/README.md) |

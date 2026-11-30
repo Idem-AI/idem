@@ -75,6 +75,11 @@ export interface VideoIntentSpec {
   scripted: boolean;
   /** `montage` : la vidéo de l'utilisateur est retravaillée (sous-titres, montage) plutôt que réinventée. */
   pipeline: 'motion' | 'montage';
+  /**
+   * La demande veut une DÉMO DE L'APPLICATION de l'utilisateur (la parcourir à l'écran) : décidé par l'agent de
+   * lecture, seulement quand le projet a une application à filmer (`refineVideoIntent`, `force`).
+   */
+  appDemo?: boolean;
   decided: Record<'objective' | 'productionModes' | 'motionDirection', Decision>;
   /** La traduction dans le contrat du pipeline existant. */
   legacy: { type: VideoType | 'auto'; objective: VideoObjective; direction?: DirectionId };
@@ -330,9 +335,12 @@ export function legacyOf(intent: Pick<VideoIntentSpec, 'objective' | 'production
  * Un agent relit une demande que le code a lue sans assurance (< 0,55). Il ne peut que CHOISIR dans les
  * valeurs admises, et jamais contredire une décision explicite ou un scénario.
  */
-export async function refineVideoIntent(intent: VideoIntentSpec, request: string, writer?: CopyWriter): Promise<VideoIntentSpec> {
-  if (!writer || intent.confidence >= 0.55 || !request.trim()) return intent;
-  const system = `You classify a video request. Answer with JSON only: {"objective":"${VIDEO_GOALS.join('|')}","modes":["${PRODUCTION_MODES.join('|')}"],"motion":["${MOTION_LANGUAGES.join('|')}"]}. objective = why the video exists; modes = what material is worked (1-2); motion = how it moves (1-2).`;
+export async function refineVideoIntent(intent: VideoIntentSpec, request: string, writer?: CopyWriter, opts: { appAvailable?: boolean } = {}): Promise<VideoIntentSpec> {
+  // Le projet a une application à filmer : l'agent relit TOUJOURS la demande, pour décider s'il s'agit d'une démo.
+  if (!writer || (intent.confidence >= 0.55 && !opts.appAvailable) || !request.trim()) return intent;
+  const appField = opts.appAvailable ? `,"appDemo":true|false` : '';
+  const appRule = opts.appAvailable ? ' appDemo = true only when the video must present the client\'s OWN software, web app or mobile app by showing its screens in use.' : '';
+  const system = `You classify a video request. Answer with JSON only: {"objective":"${VIDEO_GOALS.join('|')}","modes":["${PRODUCTION_MODES.join('|')}"],"motion":["${MOTION_LANGUAGES.join('|')}"]${appField}}. objective = why the video exists; modes = what material is worked (1-2); motion = how it moves (1-2).${appRule}`;
   try {
     const raw = await writer(system, request.slice(0, 4000));
     const o = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
@@ -342,6 +350,7 @@ export async function refineVideoIntent(intent: VideoIntentSpec, request: string
     if (intent.decided.productionModes === 'auto' && modes.length) next.productionModes = modes;
     const motion = (Array.isArray(o.motion) ? o.motion : []).filter((m: string) => (MOTION_LANGUAGES as readonly string[]).includes(m)).slice(0, 2);
     if (intent.decided.motionDirection === 'auto' && motion.length) next.motionDirection = motion;
+    if (opts.appAvailable && typeof o.appDemo === 'boolean') next.appDemo = o.appDemo;
     next.confidence = Math.min(0.75, intent.confidence + 0.25);
     return next;
   } catch {

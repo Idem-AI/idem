@@ -83,21 +83,21 @@ Ce que l'aiguillage (`planEdit`) sait maintenant faire :
 | Clé | Quoi | Par qui |
 |---|---|---|
 | `targets` | texte, taille, couleur, élément ajouté ou retiré DANS une section | modèle : blocs RECHERCHER / REMPLACER, sinon **fichier réécrit en entier** (mêmes vérifications) |
-| `restyle` | une autre mise en page pour une section | **catalogue idem-templates** (`editRestyle.ts`) : variante choisie et textes repris dans son schéma ; si aucune ne passe, le code de la section est modifié directement |
+| `restyle` | une autre mise en page pour une section | `restyleSection` (`sectionCatalog/`, via `editRestyle.ts`) quand l'édition a des compositions prêtes ; sinon, le code de la section est modifié directement |
 | `remove` / `order` | retirer ou réordonner des sections | code seul (`removeSectionFromPage`, `reorderSections`) |
 | `code` | tout autre fichier du site (pages, `src/site/*`, traductions) | modèle, vérification de syntaxe |
 | `theme`, `data.*`, `newSection` | inchangés | |
 
 Une réponse qui ne change rien n'est jamais acceptée. Quand rien n'a pu être fait, la personne le lit, et l'invitation à reformuler décrit ce qu'elle veut voir à l'écran.
 
-`npm run check:site-edit` enchaîne `check-site-edit.ts` (46 contrôles) et `check-site-edit-flow.ts` (18). Le second rejoue une retouche de bout en bout avec un modèle scripté : blocs faux puis réécriture, juge des couleurs, réponse sans effet, retrait, ordre, catalogue, repli hors catalogue, fichier hors carte, aiguillage sans projet.
+`npm run check:site-edit` lance `check-site-edit.ts` (46 contrôles).
 
 ## Retouche fidèle et économe (26/11/2026)
 
 **Le problème.** La première génération se passe bien, mais les retouches suivantes peinent à faire ce que la personne demande, et ajoutent parfois des éléments sans rapport.
 
 **Ce que montrent les journaux du 22/11 :**
-- une même section a été à la fois retouchée et remise en forme depuis le catalogue ;
+- une même section a été à la fois retouchée et remise en forme ;
 - une retouche du héros a échoué, alors que la réponse disait « c'est fait » ;
 - un changement de police est parti dans du code ;
 - des blocs posés à moitié passaient sans que personne le dise.
@@ -118,7 +118,7 @@ Une réponse qui ne change rien n'est jamais acceptée. Quand rien n'a pu être 
 | Réécriture complète réservée | `editFile` | Le fichier entier n'est réécrit que si les blocs n'ont pas pu être posés (format). Un refus de contenu (police, couleurs, fait inventé, mauvais élément) ne déclenche plus une réécriture qui heurterait la même règle. |
 | Relecture du diff | `editVerify.reviewEdit` (`edit:verify`) | Le juge reçoit la demande et seulement les lignes changées, en diff compact de quelques centaines de jetons, jamais le fichier. Il répond fait ou pas fait, ce qui manque et ce qui est sans rapport. Si besoin, une seule seconde passe, par blocs, part de la version déjà retouchée. Sans réponse du juge, la retouche passe. |
 | Échec partiel dit | `createSiteEditStream` | Si une partie est faite et une autre non, la réponse dit les deux. |
-| Préfixe en cache | `planEdit` | Le rôle, les règles, la forme de la réponse et le catalogue (environ 2 350 jetons) passent dans l'invite système, en tête. La carte et la demande suivent. DeepSeek facture un préfixe relu environ dix fois moins cher, à condition que l'hébergeur reste le même (non mesuré). |
+| Préfixe en cache | `planEdit` | Le rôle, les règles, la forme de la réponse et la liste des compositions (environ 2 350 jetons) passent dans l'invite système, en tête. La carte et la demande suivent. DeepSeek facture un préfixe relu environ dix fois moins cher, à condition que l'hébergeur reste le même (non mesuré). |
 | Sélectionner, puis « Demander à l'IA » | client (`chat:target`) | La sélection part comme désignation exacte (`pointed`), avec la section qui la porte, à la place d'un texte « fichier@position ». Une pastille « Modification limitée à : … » s'affiche au-dessus de la saisie, et le message suivant ne touche que cet élément. |
 
 ## Contrôles

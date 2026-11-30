@@ -26,7 +26,7 @@ export interface HyperFramesRenderInput {
   sfx?: { files: Partial<Record<SfxKind, string | string[]>>; cues: (SfxCue & { db: number; take?: number })[] };
   voice?: { file: string; at: number }[];
   /** Les bruitages des clips (serveur MMAudio d'IDEM, facultatif) : mixés bas, à leur instant, sur leur durée. */
-  ambience?: { file: string; at: number; duration: number }[];
+  ambience?: { file: string; at: number; duration: number; db?: number }[];
   posterAt?: number;
   onProgress?: (ratio: number) => void;
 }

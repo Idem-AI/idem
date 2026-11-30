@@ -1,6 +1,6 @@
 /**
- * L'API d'administration (`/admin/v1`, clé `IDOMAIN_ADMIN_KEY`), appelée par l'API d'idem-admin,
- * de serveur à serveur. La console elle-même vit dans idem-admin (décision du 17/10/2026).
+ * L'API d'administration (`/admin/v1`, clé `IDOMAIN_ADMIN_KEY`), appelée par l'API d'admin-console,
+ * de serveur à serveur. La console elle-même vit dans admin-console (décision du 17/10/2026).
  * Chaque écriture porte l'identité de l'administrateur (`x-admin-actor`) dans le journal d'audit.
  */
 import { Request, Router } from 'express';
@@ -19,7 +19,7 @@ import { orderItems } from '../modules/orders/orders.service';
 export const admin = Router();
 admin.use(requireKey('admin'));
 
-const actor = (req: Request): string => String(req.headers['x-admin-actor'] || 'idem-admin').slice(0, 128);
+const actor = (req: Request): string => String(req.headers['x-admin-actor'] || 'admin-console').slice(0, 128);
 
 admin.get('/dashboard', validate({ query: z.object({ days: z.coerce.number().int().min(1).max(365).optional() }) }), asyncRoute(async (req, res) => {
   res.json(await dashboard(req.query.days ? Number(req.query.days) : 30));

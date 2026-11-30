@@ -24,7 +24,7 @@
 
 import { withoutBannedFonts } from './bannedFonts.js';
 import { contrastRatio, hexToOklch, oklchToHex } from './color.js';
-import { catalogDirection } from '../siteEngine/sectionCatalog/registry.js';
+import { catalogDirection } from '../siteEngine/sectionCatalog/index.js';
 
 export type PaletteRole = 'primary' | 'secondary' | 'accent' | 'background' | 'text';
 const PALETTE_ROLES: PaletteRole[] = ['primary', 'secondary', 'accent', 'background', 'text'];

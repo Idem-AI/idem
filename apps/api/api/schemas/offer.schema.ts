@@ -129,7 +129,7 @@ export interface DeployMeterDocument extends Document {
   /** Rappels de renouvellement de l'annuel déjà envoyés (jours avant l'échéance). */
   renewalReminders?: number[];
   /** Pourquoi le site dort : solde, essai, trafic de Graine, inactivité. */
-  /** `report` : mis en veille par l'équipe après un signalement (idem-admin) ; seule l'équipe le réveille. */
+  /** `report` : mis en veille par l'équipe après un signalement (admin-console) ; seule l'équipe le réveille. */
   asleepReason?: 'balance' | 'trial' | 'traffic' | 'inactive' | 'report';
   /** Site statique (Graine possible). */
   isStatic?: boolean;

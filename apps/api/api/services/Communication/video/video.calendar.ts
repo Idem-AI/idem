@@ -7,6 +7,7 @@
  * le valide, le complète quand il manque, et garantit la part de vidéos — une
  * contrainte de proportion n'a rien à faire dans un prompt.
  */
+import type { DemoTarget } from '../../../../../ivision/core/src/video/demo/types';
 import { ContentChannel, ContentFormat, ContentIdea, ContentVideoPlan, VIDEO_PLAN_MUSIC, VIDEO_PLAN_VOICES, VideoPlanBeat, VideoPlanMusic, VideoPlanVoice, VisualIntent } from '../../../models/communication.model';
 import { VIDEO_TYPES, VideoObjective, VideoType } from '../../../models/motionVideo.model';
 import { narrationTarget } from '../plan/placement';
@@ -108,7 +109,9 @@ export function objectiveForContent(item: Pick<ContentIdea, 'intent' | 'title' |
 }
 
 /** Le type proposé par le modèle s'il est valide, sinon celui déduit du contenu. */
-export function normaliseVideoType(proposed: unknown, item: ContentIdea, hasPhotos: boolean): VideoType {
+export function normaliseVideoType(proposed: unknown, item: ContentIdea, hasPhotos: boolean, hasApp = false): VideoType {
+  // Une démo d'app n'a de sens que si le projet a une application à filmer.
+  if (proposed === 'appdemo' && !hasApp) return suggestVideoType(item, hasPhotos);
   return VIDEO_TYPES.includes(proposed as VideoType) ? (proposed as VideoType) : suggestVideoType(item, hasPhotos);
 }
 
@@ -117,8 +120,13 @@ export function normaliseVideoType(proposed: unknown, item: ContentIdea, hasPhot
  * des publications sur des réseaux vidéo deviennent des vidéos, réparties sur la
  * période (jamais deux conversions de suite). Chaque vidéo reçoit son type.
  */
-export function ensureVideoShare(items: ContentIdea[], hasPhotos: boolean): ContentIdea[] {
-  const out = items.map((item) => (isVideoFormat(item.format) ? { ...item, videoType: normaliseVideoType(item.videoType, item, hasPhotos), videoPlan: normaliseVideoPlan(item.videoPlan) } : { ...item, videoType: undefined, videoPlan: undefined }));
+export function ensureVideoShare(items: ContentIdea[], hasPhotos: boolean, apps: DemoTarget[] = []): ContentIdea[] {
+  const out = items.map((item): ContentIdea => {
+    if (!isVideoFormat(item.format)) return { ...item, videoType: undefined, videoPlan: undefined, demoTarget: undefined };
+    const videoType = normaliseVideoType(item.videoType, item, hasPhotos, apps.length > 0);
+    // Une démo d'app prévue : l'application du projet à filmer (la première), gardée avec le contenu.
+    return { ...item, videoType, videoPlan: normaliseVideoPlan(item.videoPlan), ...(videoType === 'appdemo' ? { demoTarget: apps[0] } : { demoTarget: undefined }) };
+  });
   const target = Math.ceil(out.length * VIDEO_SHARE);
   let count = out.filter((i) => isVideoFormat(i.format)).length;
   if (count >= target) return assignVideoDurations(out);

@@ -63,6 +63,7 @@ import { AGENT_MOMENT_CONTENT_PROMPT } from './prompts/agent-moment-content.prom
 import { AGENT_OCCASIONS_PROMPT } from './prompts/agent-occasions.prompt';
 import { AGENT_PLAN_BRIEF_PROMPT } from './prompts/agent-plan-brief.prompt';
 import { AGENT_PLAN_CONTENT_PROMPT } from './prompts/agent-plan-content.prompt';
+import { demoTargetsOf } from '../video/demo-target.service';
 import { AGENT_PLAN_VIDEO_PROMPT } from './prompts/agent-plan-video.prompt';
 import { AGENT_PLAN_TRENDS_PROMPT } from './prompts/agent-plan-trends.prompt';
 import { EDITORIAL_PRINCIPLES, PlanTrend, arcLine, checkItem, franchisesLine, keepTrends, normaliseFranchises, pillarQuota, quotaLine, sameAngle, snapToWeekday, toPillar, weekdayOf } from './plan/editorial';
@@ -1417,6 +1418,9 @@ export class CommunicationService extends GenericService {
       plan.objective;
     const briefJson = JSON.stringify(brief);
     const themes = brief.themes.map((t) => t.label);
+    // Les applications du projet (iCode, iDeploy) : une vidéo peut alors être une démo de l'app (`appdemo`).
+    const apps = projectId ? await demoTargetsOf(userId, projectId).catch(() => []) : [];
+    const appsJson = apps.length ? `\n\nCONTEXT.apps (the brand's own apps, can be filmed):\n${JSON.stringify(apps.map((a) => ({ name: a.name, url: a.url })))}` : '';
     const franchises = normaliseFranchises(brief.franchises);
 
     const runSlice = async (slice: (typeof slices)[number]): Promise<Partial<ContentIdea>[]> => {
@@ -1454,7 +1458,7 @@ export class CommunicationService extends GenericService {
             promptConfigFor(AI_CONFIG.communication.planContent, userId),
             [
               { role: 'system', content: systemPrompt },
-              { role: 'user', content: contextJson },
+              { role: 'user', content: contextJson + appsJson },
             ]
           );
           const parsed = this.safeJson<{ items: Partial<ContentIdea>[] }>(raw);
@@ -1512,7 +1516,7 @@ export class CommunicationService extends GenericService {
 
     // Vidéos : une sur trois au moins, chacune avec son type et sa durée (cf. video.calendar.ts).
     const hasPhotos = await this.projectHasPhotos(userId, projectId);
-    const shared = ensureVideoShare(checked, hasPhotos);
+    const shared = ensureVideoShare(checked, hasPhotos, apps);
 
     // Le plan de chaque vidéo, écrit à part (durée connue) et en parallèle.
     const videos = shared.filter((item) => isVideoFormat(item.format));

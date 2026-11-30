@@ -26,6 +26,7 @@ import {
   VideoFormat,
   VideoQuality,
   VideoScope,
+  VideoType,
 } from './contracts/model';
 
 /** Le barème de l'hôte : prix de référence (2 × la charte) et prix d'une révision. */
@@ -47,6 +48,11 @@ export const VIDEO_PRICING = {
   qualityFactor: { standard: 0.8, hd: 1, premium: 1.3 } as Record<VideoQuality, number>,
   /** Un nouvel export coûte 10 % du périmètre (minimum : une révision). */
   rerenderFactor: 0.1,
+  /**
+   * Les familles plus chères à produire : la démo de l'app filme l'application de l'utilisateur (navigateur, connexion,
+   * captures pleine page, saisie image par image) — 1,5 fois le prix, à la création comme aux exports.
+   */
+  typeFactor: { appdemo: 1.5 } as Partial<Record<VideoType, number>>,
   get minRerender(): number {
     return base.minRerender;
   },
@@ -82,15 +88,16 @@ export function normalizeScope(raw: unknown): VideoScope {
   };
 }
 
-/** Prix complet d'une vidéo pour ce périmètre. */
-export function videoCost(scope: VideoScope): number {
+/** Prix complet d'une vidéo pour ce périmètre (et cette famille : la démo de l'app coûte plus). */
+export function videoCost(scope: VideoScope, type?: VideoType | string): number {
   const s = normalizeScope(scope);
   const formatsFactor = 1 + VIDEO_PRICING.extraFormatFactor * (s.formats.length - 1);
   return Math.ceil(
     VIDEO_PRICING.referenceCost *
       VIDEO_PRICING.durationFactor[s.durationSec] *
       formatsFactor *
-      VIDEO_PRICING.qualityFactor[s.quality]
+      VIDEO_PRICING.qualityFactor[s.quality] *
+      (VIDEO_PRICING.typeFactor[type as VideoType] ?? 1)
   );
 }
 
@@ -101,9 +108,9 @@ export function videoCost(scope: VideoScope): number {
  * - ensuite : 10 % du périmètre demandé, plus la différence avec ce qui a déjà
  *   été payé si le périmètre grandit (ajouter un format, passer en premium).
  */
-export function exportCost(opts: { paidCredits: number; exportCount: number; scope: VideoScope; creativity?: CreativityLevel }): number {
-  // Le cran de créativité choisi à la création s'applique aussi au périmètre élargi.
-  const full = creativityCost(videoCost(opts.scope), opts.creativity || 'medium');
+export function exportCost(opts: { paidCredits: number; exportCount: number; scope: VideoScope; creativity?: CreativityLevel; type?: VideoType }): number {
+  // Le cran de créativité choisi à la création s'applique aussi au périmètre élargi ; la famille aussi.
+  const full = creativityCost(videoCost(opts.scope, opts.type), opts.creativity || 'medium');
   const upgrade = Math.max(0, full - (opts.paidCredits || 0));
   if (opts.exportCount <= 0) return upgrade;
   const fee = Math.max(VIDEO_PRICING.minRerender, Math.ceil(full * VIDEO_PRICING.rerenderFactor));
@@ -118,6 +125,7 @@ export function pricingTable() {
     extraFormatFactor: VIDEO_PRICING.extraFormatFactor,
     qualityFactor: VIDEO_PRICING.qualityFactor,
     rerenderFactor: VIDEO_PRICING.rerenderFactor,
+    typeFactor: VIDEO_PRICING.typeFactor,
     minRerender: VIDEO_PRICING.minRerender,
     durations: VIDEO_DURATIONS,
     formats: VIDEO_FORMATS,

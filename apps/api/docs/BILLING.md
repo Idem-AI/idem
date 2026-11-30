@@ -195,14 +195,10 @@ Credits price a deliverable; they do not bound the **pace** of generation, nor t
 - **Groups** (`models/usage-quota.model.ts`) — every billed action belongs to one group: AI helpers (free), AI edits, creations, flagship deliverables, videos, iCode initial generations, iCode edits, simulations.
 - **Windows** — day (UTC), ISO week (Monday) and month, each with its own limit per tier. The tier comes from the plan of the group's engine (`free`, `starter`, `growth`, `top`, plus `beta` for complimentary access); AI helpers and simulations use the best plan of the account.
 - **Counters** — `usage_quota_counters`, one document per (user, group, period), incremented with a conditional `findOneAndUpdate` (atomic without a replica set), purged by TTL a week after the period ends. A failed generation gives its slot back (`finish` ≥ 400, `refundRequestCredits`, `/billing/refund` from iVision).
-- **AI spend cap** — every model call adds its cost (tokens, web search results, images, clips, voice) to the account's day/week/month spend. Past the cap of the tier, generations are refused: this stops the worst case (a run of generations at their ceiling cost) before it costs more than the plan earns. The amount is never shown to users; the dashboard shows a capacity percentage.
-- **Generation budget** — each generation gets a cost budget from its envelope (`config/generation-budgets.ts`): above the soft limit it is logged (`generation_over_budget_total`), above the hard limit it is stopped in `enforce` mode (`billing_settings.generationBudget`).
 - **Where it applies** — `requireCredits` reserves the slot of the action's group before debiting (included actions too); `requireQuota(group, { envelope })` guards free AI routes (onboarding, prompt, occasions, studio, video helpers, coherence, deployment assistant, logo analysis, simulation analysis and runs); `chargeForService` covers iVision and iCode site media; `/billing/consume` covers AppGen.
 - **Refusal** — HTTP 429 `quota_exceeded` with the group, the window, the reset date (`Retry-After`) and the next plan. The dashboard opens the paywall on it; iVision and AppGen relay it as is.
 - **Modes** — same `enforcement` setting as credits: `off` (nothing counted), `log` (counted, never refused, would-be refusals measured by `usage_quota_refusals_total{enforced="false"}`), `enforce`.
 - **Settings** — limits and caps are overridden without redeploying through `billing_settings.usageQuotas` (`PUT /billing/internal/settings`). `GET /billing/quotas` gives a user their status; `GET /billing/internal/quotas/:userId` and `POST /billing/internal/quotas/reset` serve the admin panel.
-
-Per-feature costs, per-creativity-level prices and margins, and the quota matrix are generated from the code into [QUOTAS.md](./QUOTAS.md) (`npm run quotas:matrix`); `npm run check:quotas` fails if a billed action has no envelope or group.
 
 ## What is in place
 
@@ -211,21 +207,5 @@ Per-feature costs, per-creativity-level prices and margins, and the quota matrix
 - **iDeploy meters** — daily charging, sleep, automatic wake on top-up, archive after 30 days, low-balance and asleep e-mails; `ideploy-api` applies start/stop every 5 minutes.
 - **Welcome** — 7 days of IDEM Croissance at signup.
 - **Premium beta** — unchanged: beta testers have everything included.
-
-## What remains to be done
-
-1. **Switching to `enforce`** — billing and usage quotas run in `log` mode until the figures are read (`billing.enforcement_shadow`, `usage_quota_refusals_total`, `generation_over_budget_total`), after the 6-week pilot.
-2. **Boutique** — the meter tier exists, but merchant checkout and the 4 % commission collection are not built.
-3. **Domains** — registrar connector (Domain Name API) and automatic renewal; orders are settled by hand meanwhile. The domain included in the yearly Entreprise pass is not applied automatically.
-4. **iDeploy** — wake-on-visit for Veille, per-application traffic metering (day upgraded to the next meter), SMS/WhatsApp alerts.
-5. **Third-party payers** — bank-paid financing files (10,000 F) and cohort invoicing are not in the code.
-6. **Signed free video download in iVision** — free visuals download with the mark; free videos are watched online only.
-7. **Legal** — validate with a lawyer that the non-refundable, non-transferable services balance stays outside e-money regulation (BEAC / BCEAO).
-
-## Profitability
-
-`GET /admin/billing/profitability` crosses `billing_invoices` (XAF revenue) and `ai_usage_events` (USD inference cost), broken down by engine and product kind.
-
-**Scope of the calculation**: the AI cost is an estimate and covers inference only — no hosting, no iDeploy infrastructure, no overheads. The margin is a gross margin on inference cost, not an accounting result. The endpoints return this reminder in `disclaimer` and the panel shows it.
 
 See also [AI_USAGE_TRACKING.md](./AI_USAGE_TRACKING.md).

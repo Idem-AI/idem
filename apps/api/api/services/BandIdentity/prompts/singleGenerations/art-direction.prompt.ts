@@ -2,7 +2,7 @@
  * Agent « direction artistique » — il CHOISIT, il n'écrit pas.
  *
  * Décision du 11/11/2026 : la direction artistique d'une marque vient TOUJOURS du catalogue des DA
- * (`idem-templates/catalog/directions`) ; le modèle n'invente aucun élément de direction. Deux appels courts :
+ * (module `directions` du moteur graphique) ; le modèle n'invente aucun élément de direction. Deux appels courts :
  *
  *   1. le choix de la DA : un identifiant du catalogue, et la raison du choix pour CETTE marque (texte montré dans la
  *      charte, ce n'est pas un élément de direction) ;

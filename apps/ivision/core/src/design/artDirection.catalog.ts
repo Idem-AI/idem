@@ -1,6 +1,6 @@
 /**
- * Catalogue des directions artistiques — VUE sur le catalogue des DA du dépôt `idem-templates` (`catalog/directions`),
- * chargé par le moteur graphique (`@idem/graphic-engine`, module `directions` : en ligne, cache, instantané embarqué).
+ * Catalogue des directions artistiques — VUE sur les fiches des DA du moteur graphique (`@idem/graphic-engine`,
+ * module `directions`).
  *
  * Il n'y a plus de table ici. Les fiches sont rédigées une fois, dans le dépôt, avec leurs règles (anglais, pour les
  * prompts), leurs déclinaisons (français, montrées dans la charte), leurs interdits et leurs sources d'inspiration ; le

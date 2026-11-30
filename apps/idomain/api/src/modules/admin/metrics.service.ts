@@ -1,5 +1,5 @@
 /**
- * Les indicateurs du plan (§12), lus en base pour la console d'idem-admin : de quoi savoir si la
+ * Les indicateurs du plan (§12), lus en base pour la console d'admin-console : de quoi savoir si la
  * stratégie multi-fournisseurs améliore vraiment la rentabilité.
  */
 import { one, query } from '../../config/db';

@@ -8,17 +8,10 @@
  * (`openrouter.config.ts`, relevé sur l'API publique), l'enveloppe donne :
  *
  *   - le COÛT typique et plafond d'une génération, à chaque cran de créativité ;
- *   - le PRIX MINIMUM en francs qui garantit de ne jamais perdre d'argent ;
+ *   - le prix minimum en francs qui couvre ce coût ;
  *   - le BUDGET d'exécution : au-delà, la génération est signalée (mode `log`) ou arrêtée (`enforce`).
  *
- * Deux valeurs nettes d'un franc de prix encadrent le calcul (cf. `CREDIT_VALUE_XAF`) : la valeur
- * PLANCHER (pire grille pays, bonus maximal) et la valeur de RÉFÉRENCE (frais seuls). Les règles :
- *
- *   R1 · jamais à perte  : coût plafond ≤ prix × valeur plancher ;
- *   R2 · très rentable   : coût typique ≤ 25 % du prix × valeur de référence (marge ≥ 75 %).
- *
- * `npm run quotas:matrix` écrit `docs/QUOTAS.md` depuis ce fichier ; `npm run check:quotas` échoue si
- * une action facturée n'a pas d'enveloppe. Les enveloppes sont des ESTIMATIONS tirées des plafonds
+ * Les enveloppes sont des ESTIMATIONS tirées des plafonds
  * configurés et des volumes mesurés en développement ; `npm run quotas:calibrate` les confronte au
  * journal réel (`ai_usage_events`) — une enveloppe se corrige ici, jamais dans le code appelant.
  *

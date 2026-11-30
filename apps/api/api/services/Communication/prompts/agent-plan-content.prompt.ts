@@ -34,7 +34,7 @@ export const AGENT_PLAN_CONTENT_PROMPT = `<role>Senior content planner</role>
       "hashtags": ["3 to 5 tags that serve discovery, no # sign, none decorative"],
       "callToAction": "CTA for the post CAPTION, never printed on the visual (max 60 chars)",
       "intent": "awareness" | "celebration" | "promotion" | "recruitment" | "announcement",
-      "videoType": "ONLY when format is reel or short-video: kinetic (typography) | product (product photos) | promo (offer, price) | footage (real-life clips) | showcase3d (3D object) | illustrated (animated illustrations) | slideshow (photo series) | logo (logo reveal) | mix (combines several, for richer stories)",
+      "videoType": "ONLY when format is reel or short-video: kinetic (typography) | product (product photos) | promo (offer, price) | footage (real-life clips) | showcase3d (3D object) | illustrated (animated illustrations) | slideshow (photo series) | logo (logo reveal) | mix (combines several, for richer stories) | appdemo (the brand's OWN app or software shown in use on screen — ONLY when CONTEXT.apps is not empty, at most one in five videos)",
       "videoDurationSec": "ONLY when format is reel or short-video: 60 | 90 | 120 | 180 (seconds)",
       "theme": "label of the brief theme this content serves",
       "occasion": "occasion name — ONLY for contents tied to one, omit otherwise",

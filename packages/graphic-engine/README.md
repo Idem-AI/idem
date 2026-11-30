@@ -12,60 +12,36 @@ Il produit, à partir d'un contenu structuré et de la charte d'un projet :
 - les **visuels** : flyers, publications, stories, bannières et avatars des réseaux ;
 - les **graphiques** (SVG dessinés depuis les données, palette de la marque).
 
-## Le catalogue de gabarits en ligne (2.6, seul mode depuis la 2.7 du 11 novembre 2026)
-
-**Chaque page est ASSEMBLÉE depuis un catalogue en ligne** (dépôt `idem-templates`, publié sur MinIO avec un manifeste
-signé), à tous les crans. Le modèle n'écrit plus de HTML : il choisit dans une liste courte de gabarits documentés et met
-à jour leur `config.json` (≈ 100 jetons de sortie au lieu de 3 000 à 6 000). Ajouter ou corriger un gabarit ne
-demande ni rebuild ni redéploiement.
+## Le flux d'une génération
 
 ```
-contenu → médias → matière à plat (clés)                                     (inchangé)
-  → le CODE parcourt le graphe (0 jeton)     catalog/graph.ts
-       filtre : élément, toile, rôle, CAPACITÉ (les unités tiennent dans les zones, largeur minimale des composants)
-       score  : direction artistique (humeurs, densité, image), enchaînement (follows/contrasts/avoidAfter),
-                usure dans le document, mémoire des combinaisons déjà livrées, poids d'exploitation, graine
-       jamais le même squelette sur deux pages voisines
-  → habillage du document : le code (Low, Medium) ou le modèle parmi 4 (High, Ultra), une fois par document
-  → le MODÈLE choisit et met à jour la configuration (Medium+ ; Low : le code seul)   catalog/choose.ts
-  → le CODE assemble (catalog/assemble.ts) : unités dans les zones, listes déroulées, couleurs de surface,
-       hiérarchie tenue (un texte courant ≤ 72 % du titre), rien de perdu (textes oubliés posés à la suite)
-  → rendu Chromium ; une zone qui déborde voit ses tailles réduites (jusqu'à trois passes) ; sous 70 %,
-       le candidat suivant ; puis le squelette intégré ; un graphique ou une image qui partagent une zone gardent
-       28 % de la toile au moins, un tableau la hauteur de ses rangées (rien n'est écrasé sous un voisin)
-  → business plan, rapport : le moteur compose lui-même ses pages A4 (catalog/paginate.ts) — aperçu = PDF
-  → page gardée : HTML à clés (rejeu, PPTX, éditeur) + spec.catalog.config (une retouche écrite modifie la config)
+contenu structuré → médias → matière à plat (clés)
+  → [langage visuel de la marque, plan du document]                 author/
+  → DISPOSITION de la page : le compositeur                         catalog/ (interface : src/composer-api.ts)
+  → le code remplit les clés, dessine graphiques, tableaux, galeries runtime/
+  → Tailwind compilé avec le thème de la marque                     runtime/tailwind.ts
+  → « s'affiche-t-elle ? » (Chromium) ; une toile fixe qui déborde est réduite à sa taille
+  → business plan, rapport : pages A4 composées par le moteur       runtime/paginate.ts (aperçu = PDF)
+  → RenderResult + trace ; la page gardée (HTML à clés) se rejoue sans modèle
 ```
 
-| Cran | Qui choisit | Finesse | Liste courte | Rendus mesurés | Mémoire de nouveauté |
-|---|---|---|---|---|---|
-| Low | le code | gabarit entier, réglages tirés par la graine | 6 | 1 (2 : visuel seul) | marque |
-| Medium | modèle `graphic.template` | + réglages discrets | 4 | 1 (2 : visuel seul) | marque |
-| High | modèle | + un composant par unité, habillage choisi | 8 | 2 | toutes les portées |
-| Ultra | modèle | + squelettes de tout le graphe, réglages continus | 12 | 3 | + tous les clients |
+## Le compositeur : un point d'extension
 
-Le modèle `graphic.template` suit l'échelle `catalog`, à poids ouverts : qwen3.6-35b-a3b (Medium), qwen3.5-122b-a10b
-(High), deepseek-v4.1-flash (Ultra) ; aucun appel au cran Low. Comparaison chiffrée avec l'écriture libre :
-[docs/MIGRATION.md](docs/MIGRATION.md#26--le-catalogue-de-gabarits-en-ligne-à-tous-les-crans-10-novembre-2026).
+Le moteur ne décide pas de la disposition d'une page : il la demande à un **compositeur**, le module `src/catalog/`,
+qui respecte l'interface de `src/composer-api.ts` :
 
-Le registre (`catalog/registry.ts`) lit, dans l'ordre : `IDEM_TEMPLATES_DIR` (dépôt local, relu toutes les 10 s),
-`IDEM_TEMPLATES_URL` (le seau MinIO, ETag, `IDEM_TEMPLATES_TTL_S`, `POST /catalog/refresh` ; en local
-`http://localhost:9000/idem-templates`, publié par `npm run publish:local` dans `idem-templates`), le cache disque
-(`IDEM_TEMPLATES_CACHE`), l'instantané `catalog/snapshot.json`, puis le minimum intégré. Un manifeste non signé est
-refusé dès que `IDEM_TEMPLATES_PUBKEY` est posée ; un HTML dont l'empreinte diffère est refusé ; un nœud dangereux ou
-qui écrit des mots est écarté. Contrôle : `npm run check:catalog`.
+- `openComposer(host, memory)` ouvre le compositeur d'un document ; `host` lui prête les agents, le rendu
+  (`render`, `renderPaged`), la mesure (`evaluate`) et le contexte (marque, plan, cran) ;
+- `compose(request)` rend la page disposée (ou, en planification, la disposition et ce qu'elle demande à son image) ;
+- `fingerprint`, `parts` et `remember` servent la provenance, la trace et la mémoire entre documents ;
+- `composerAdmin` donne à l'hôte l'état du compositeur.
 
-**Ce que le modèle fait encore** (crans hauts) : le **langage visuel de la marque** (une fois par charte, gardé par l'hôte),
-le **plan du document** et l'**exploration** de quatre pistes d'idée (Ultra) — ils guident le CHOIX dans le catalogue ;
-le **juge visuel** départage les compositions rendues (High, Ultra). Aucun modèle n'écrit plus de HTML.
+L'**édition communautaire** fournit un compositeur simple et entièrement lisible : un en-tête (titre, chapô) puis les
+blocs empilés dans l'ordre du contenu, à la charte de la marque, sans appel de modèle. Pour en brancher un autre,
+remplacez `src/catalog/` par un module qui exporte `openComposer` et `composerAdmin` avec la même interface.
 
-## Avant la 2.6 : l'écriture libre (retirée le 11 novembre 2026)
-
-De la 2.0 (14 octobre 2026) à la 2.5, un modèle écrivait chaque page en HTML Tailwind (auteur, directeur de page,
-travail par zones, variantes écrites, correction par réécriture, bibliothèque d'exemples). Ce chemin et ses rôles
-(`graphic.author`, `graphic.cover`, `graphic.page-director`, `graphic.layout`, `graphic.zone`) sont retirés depuis la
-2.7 ; les pages qu'il a écrites se rejouent toujours (même code, même assainissement). Historique :
-[docs/MIGRATION.md](docs/MIGRATION.md).
+Les directions artistiques suivent le même principe : le format d'une fiche est dans `src/directions/schema.ts`, les
+fiches viennent de `src/directions/source.ts` (deux fiches intégrées dans l'édition communautaire).
 
 ## Utiliser le moteur
 
@@ -86,7 +62,7 @@ configureGraphicEngine({
 });
 ```
 
-Sans `agentCall`, le code choisit seul dans le catalogue (comme au cran Low) : aucune page n'est perdue faute de modèle.
+Sans `agentCall`, le moteur travaille sans modèle : le compositeur dispose seul, aucune page n'est perdue faute de modèle.
 Branchements actuels : `apps/api/api/services/graphic/engine.host.ts` (IDEM) et
 `apps/ivision/core/src/runtime/host.ts` (cœur iVision).
 
@@ -119,9 +95,8 @@ Chromium).
 - `composeSection(content, { replay: out.spec })` : le CODE gardé, rejoué avec un contenu retouché (texte,
   chiffre, photo) — **aucun modèle**.
 - `composeSection(content, { revise: { spec: out.spec, instruction } })` : une retouche de FORME (« titre plus
-  grand, logo en bas ») — le choix repart de la configuration actuelle (`CURRENT CONFIG`) avec la consigne.
-- Une page de l'ancien moteur (arbre v1, `isAuthoredSpec(spec) === false`) ne se rejoue pas : elle est recomposée
-  depuis le catalogue.
+  grand, logo en bas ») — le compositeur repart de la disposition actuelle avec la consigne.
+- Une page de l'ancien moteur (arbre v1, `isAuthoredSpec(spec) === false`) ne se rejoue pas : elle est recomposée.
 
 ## Retoucher, remettre en page, exporter — sans réécrire
 
@@ -143,17 +118,15 @@ Chromium).
 
 ## Économiser les jetons
 
-- **Aucune page écrite par un modèle** : au cran Low, aucun appel ; au-dessus, une réponse JSON de quelques dizaines
-  de jetons par page (le choix et ses réglages), et rien quand un seul gabarit convient.
+- **Aucune page écrite par un modèle** : la disposition vient du compositeur.
 - **Ce qui dure est écrit une fois** : le langage visuel de la marque, relu par tous ses livrables.
 - **Les données ne passent jamais par le modèle** : textes par clés, graphiques et tableaux dessinés par le code ;
   une retouche de texte rejoue la page sans appel.
 
 ## Un rendu professionnel
 
-Le niveau vient du CATALOGUE (gabarits documentés, relus, versionnés dans `idem-templates`) et des mesures du code :
-un texte courant ne ressemble jamais au titre, une zone qui déborde est ramenée à sa taille ou la composition écartée,
-un graphique n'est jamais écrasé, un actif de la marque est montré entier. **L'essentiel** reste garanti sur le
+Le niveau vient du compositeur et des mesures du code : une toile qui déborde est ramenée à sa taille, un actif de la
+marque est montré entier, un graphique ou un tableau oublié est signalé. **L'essentiel** reste garanti sur le
 CONTENU : slide sans chapô, deux blocs de preuve et trois points au plus, le surplus dans les notes de l'orateur
 (`slideEssentials`) ; un chiffre-clé est un chiffre (`figuresOnly`).
 
@@ -187,7 +160,7 @@ le rendu ; un navigateur absent n'est pas une faute de la page (`infra`).
 
 Une composition qui ne s'affiche pas, ou dont l'ordre mesuré (`QUALITY`) est fautif — un texte posé sur un autre, un
 actif de la marque rogné ou trop petit, un cadre vide, un graphique ou un tableau absent (`content_missing`) — cède la
-place au candidat suivant du catalogue, puis au squelette intégré, sans modèle. En dernier recours, la meilleure page
+place, selon le compositeur, à une autre disposition. En dernier recours, la meilleure page
 est livrée avec son constat bloquant (`render_partial`) plutôt que perdue ; rien ne s'affiche du tout :
 `GraphicRenderError` (le service traite la section comme en échec, et le dit).
 
@@ -199,10 +172,11 @@ Les constats non bloquants restent dans `result.issues` comme conseils, sans rie
 
 | Dossier | Rôle |
 |---|---|
-| `contracts/` | ContentModel (blocs typés), SectionSpec/DesignSpec v2 (le code de la page et sa configuration du catalogue), RenderResult ; validation, normalisation, récupération d'une page HTML rendue par erreur |
-| `catalog/` | registre (dépôt, CDN, cache, instantané), graphe, assemblage, choix par le modèle, mise en pages A4 (`paginate.ts`) |
+| `contracts/` | ContentModel (blocs typés), SectionSpec/DesignSpec v2 (le code de la page et sa disposition), RenderResult ; validation, normalisation, récupération d'une page HTML rendue par erreur |
+| `catalog/` | le compositeur (disposition des pages), interface `composer-api.ts` |
+| `directions/` | les directions artistiques : format d'une fiche (`schema.ts`) et source des fiches (`source.ts`) |
 | `author/` | prompts du directeur (langage de la marque, plan, exploration) ; appel de modèle tracé (`model.ts`) |
-| `runtime/` | matière à plat, assainissement et remplissage, primitives, pages d'actif, Tailwind, contrôle d'affichage, navigateur |
+| `runtime/` | matière à plat, assainissement et remplissage, primitives, pages d'actif, Tailwind, contrôle d'affichage, mise en pages A4, navigateur |
 | `content/` | analyse du volume de texte (budgets des slides), régime de texte (`slideDiet`) |
 | `asset-planner/` | les médias d'une page : besoins, sources dans l'ordre, génération plafonnée par cran |
 | `design-system/` | formats (cotes), jetons de la marque (couleurs lisibles, polices), palettes de graphiques, motifs |
@@ -215,10 +189,7 @@ Les constats non bloquants restent dans `result.issues` comme conseils, sans rie
 ```
 npm run check --prefix packages/graphic-engine          # 71 vérifications, aucun modèle, Chromium
 npm run check:fast --prefix packages/graphic-engine     # sans Chromium
-npm run check:catalog --prefix packages/graphic-engine  # chaque gabarit rendu dans Chromium (65 vérifications)
 npm run schemas --prefix packages/graphic-engine      # régénère contracts/*.schema.json
 ```
 
-Côté API : `check:creativity`, `check:roles`, `check:relayout`, `check:brand`, `check:mockups` (choix simulé dans le
-catalogue, `apps/api/api/scripts/fakeGraphicAuthor.ts`), `check:bpcatalog` (business plan imprimé, aperçu = PDF) et
-`check:bpquality` (le paginateur des pages écrites avant le catalogue).
+Côté API : `check:creativity`, `check:roles`, `check:relayout`, `check:brand`, `check:mockups` et `check:bpquality`.

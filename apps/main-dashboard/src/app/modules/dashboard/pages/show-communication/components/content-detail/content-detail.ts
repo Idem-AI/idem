@@ -177,7 +177,8 @@ export class ContentDetail {
   protected readonly visualBaseCost = signal<number | null>(null);
   protected readonly videoBasePrice = computed(() => {
     const options = this.videoOptions();
-    return options ? priceVideo(options.pricing, { durationSec: this.videoDuration(), formats: [this.videoFormat()], quality: 'hd' }) : null;
+    // Une démo de l'app prévue au calendrier coûte le prix de sa famille (plus élevé).
+    return options ? priceVideo(options.pricing, { durationSec: this.videoDuration(), formats: [this.videoFormat()], quality: 'hd' }, this.item().videoType === 'appdemo' ? 'appdemo' : 'auto') : null;
   });
   protected readonly videoPrice = computed(() => {
     const base = this.videoBasePrice();
@@ -353,8 +354,8 @@ export class ContentDetail {
         // La musique et le déroulé viennent du plan du contenu (lu par l'API) ; la voix off est celle choisie ici.
         brief: { musicMood: 'auto', sfx: true, allowStock: true, allowGenerate: true, voice: this.voiceOn() },
         scope: { durationSec: this.videoDuration(), formats: [this.videoFormat()], quality: 'hd' },
-        // Le type n'est plus imposé : l'intention (objectif, matière, mouvement) est lue dans le contenu.
-        type: 'auto',
+        // Le type n'est plus imposé (l'intention est lue dans le contenu), sauf la démo de l'app : son prix en dépend.
+        type: this.item().videoType === 'appdemo' ? 'appdemo' : 'auto',
         contentId: this.item().id,
         creativity: this.creativity(),
       })

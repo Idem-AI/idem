@@ -1,6 +1,6 @@
 # iVision core — the creative engine shared by IDEM and iVision
 
-Everything that *creates*: motion-design videos (HyperFrames, assembled from the `idem-templates` catalogue), composed visuals, website reading,
+Everything that *creates*: motion-design videos (HyperFrames, scenes laid out by the film composer), composed visuals, website reading,
 model reproduction. Two hosts run it — the IDEM API (`apps/api`) and the iVision API (`apps/ivision/api`) —
 by importing these sources by relative path. There is no build step and no copy: a change here ships
 to both.
@@ -8,7 +8,7 @@ to both.
 | Directory | Contents |
 | --- | --- |
 | `src/runtime` | `configureCore()` and the host ports (logger, storage, vision, image generation, Google GenAI, agent runtime, credit refund) |
-| `src/video` | the video service (`MotionVideoService`): request reading (`request/`), director and storyboard (`director/`), the catalogue (`catalog/`: the code assembles every scene as HTML + GSAP choreography from the `idem-templates` catalogue — no model writes HTML), media, music, sound effects and voice (`assets/`, `audio/`), server rendering (`rendering/`: HyperFrames composition, Chromium runner, ffmpeg), pricing, options |
+| `src/video` | the video service (`MotionVideoService`): request reading (`request/`), director and storyboard (`director/`), the film composer (`catalog/`: every scene as HTML + GSAP choreography, laid out by code — no model writes HTML), media, music, sound effects and voice (`assets/`, `audio/`), server rendering (`rendering/`: HyperFrames composition, Chromium runner, ffmpeg), pricing, options |
 | `motion` | the Lottie-to-clip render library (`lottie-library/`), used by `assets/lottie.ts` to turn an imported `.json`/`.lottie` animation into a transparent WebM clip |
 | `src/montage` | editing a filmed talk (Whisper, cuts, captions, overlays): its own HTML overlay renderer (`montage.renderer.ts`) |
 | `src/visual` | the visual composer (`composeVisual`: the words, the photo, then the page composed by the graphic engine `@idem/graphic-engine`), image sourcing and classification, `visualContextFromBrand`, and the written edits IDEM applies to a visual |

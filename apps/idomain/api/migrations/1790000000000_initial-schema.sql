@@ -1,14 +1,5 @@
 -- Up Migration
--- iDomain — schéma initial.
---
--- Trois séparations portent tout le reste :
---   1. le PRIX PUBLIC (public_price_catalog, en francs) n'est jamais le COÛT FOURNISSEUR
---      (provider_costs, dans la devise du fournisseur) ;
---   2. le domaine a son identifiant interne, indépendant du registrar (registrar_ref à part) ;
---   3. ce qui a été présenté et retenu est HISTORISÉ : chaque ligne de commande garde le prix
---      montré, la ligne de catalogue et les règles appliquées, le coût retenu et le deuxième
---      meilleur, la marge — de quoi mesurer la rentabilité réelle et trancher un litige.
--- Les montants en francs sont des entiers (F CFA, sans centimes).
+-- iDomain — schéma initial. Les montants en francs sont des entiers (F CFA, sans centimes).
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -235,8 +226,7 @@ CREATE TABLE orders (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     owner_uid varchar(128) NOT NULL,
     -- 'awaiting_contact' | 'awaiting_payment' | 'paid' | 'processing' | 'completed'
-    -- | 'on_hold' (marge ou disponibilité à revoir) | 'needs_review' (résultat incertain)
-    -- | 'failed' | 'refunded' | 'cancelled'
+        -- | 'failed' | 'refunded' | 'cancelled'
     status varchar(20) NOT NULL,
     total_xaf integer NOT NULL CHECK (total_xaf >= 0),
     -- 'wallet' (portefeuille IDEM) | 'prepaid' (pack, payé ailleurs).
@@ -425,49 +415,34 @@ CREATE INDEX audit_logs_target_idx ON audit_logs (target_type, target_id, create
 CREATE INDEX audit_logs_created_idx ON audit_logs (created_at DESC);
 
 -- ─── Valeurs de départ ─────────────────────────────────────────────────────
-
--- Règles du plan économique §9.2 : f = 3 % d'encaissement, b = 5 % de coussin de change,
--- m = 15 % de marge minimale, 250 F de support par commande ; devis figé 30 minutes.
 INSERT INTO pricing_rules (rules) VALUES ('{
-  "paymentFeeRate": 0.03,
-  "fxCushionRate": 0.05,
-  "minMarginRate": 0.15,
-  "supportCostXaf": 250,
+  "paymentFeeRate": 0,
+  "fxCushionRate": 0,
+  "minMarginRate": 0,
+  "supportCostXaf": 0,
   "priceSessionMinutes": 30,
-  "degradedPenaltyXaf": 300,
+  "degradedPenaltyXaf": 0,
   "maxYears": 5,
-  "allowLossOnFundedPromotions": true
+  "allowLossOnFundedPromotions": false
 }');
 
--- 1 $ = 577 F (taux de pilotage du plan économique, à revoir chaque trimestre).
-INSERT INTO fx_rates (currency, xaf_per_unit) VALUES ('USD', 577), ('EUR', 655.957), ('XAF', 1);
+INSERT INTO fx_rates (currency, xaf_per_unit) VALUES ('USD', 600), ('EUR', 655.957), ('XAF', 1);
 
--- Les deux extensions déjà vendues par l'API IDEM (DOMAIN_PRICES, offer.model.ts), reprises telles quelles.
+-- Un exemple d'extension, au registrar simulé du développement.
 INSERT INTO public_price_catalog (tld, register_xaf, renew_xaf, pack_xaf, note) VALUES
-  ('africa', 6500, 8000, 4900, 'Repris de DOMAIN_PRICES (API IDEM) — plan économique §9.2'),
-  ('com', 8900, 8900, 7100, 'Repris de DOMAIN_PRICES (API IDEM) — plan économique §9.2');
+  ('com', 10000, 10000, 10000, 'Exemple : à régler');
 
 INSERT INTO registrar_providers (code, name, enabled, priority, currency, membership_fee_year, expected_operations_year) VALUES
   ('domainnameapi', 'Domain Name API', true, 10, 'USD', 0, 100),
-  ('openprovider', 'Openprovider', false, 20, 'USD', 49.92, 100),
   ('simulated', 'Fournisseur simulé (développement)', false, 999, 'USD', 0, 100);
 
--- Coûts relevés dans le plan économique §9.2 (« à confirmer » : remplacés par le relevé API
--- au premier passage du worker, ou depuis la console).
 INSERT INTO provider_capabilities (provider_code, tld, can_register, can_renew, can_transfer, manages_dns) VALUES
   ('domainnameapi', 'com', true, true, true, true),
-  ('openprovider', 'africa', true, true, true, false),
-  ('simulated', 'com', true, true, true, true),
-  ('simulated', 'africa', true, true, true, true);
+  ('simulated', 'com', true, true, true, true);
+
 INSERT INTO provider_costs (provider_code, tld, operation, years, cost, currency, source) VALUES
-  ('domainnameapi', 'com', 'register', 1, 11.31, 'USD', 'manual'),
-  ('domainnameapi', 'com', 'renew', 1, 11.31, 'USD', 'manual'),
-  ('openprovider', 'africa', 'register', 1, 7.70, 'USD', 'manual'),
-  ('openprovider', 'africa', 'renew', 1, 9.70, 'USD', 'manual'),
   ('simulated', 'com', 'register', 1, 10.00, 'USD', 'manual'),
-  ('simulated', 'com', 'renew', 1, 10.00, 'USD', 'manual'),
-  ('simulated', 'africa', 'register', 1, 7.00, 'USD', 'manual'),
-  ('simulated', 'africa', 'renew', 1, 9.00, 'USD', 'manual');
+  ('simulated', 'com', 'renew', 1, 10.00, 'USD', 'manual');
 
 -- Down Migration
 DROP TABLE IF EXISTS audit_logs;

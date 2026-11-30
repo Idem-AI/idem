@@ -4261,7 +4261,28 @@
             "media": "Fichiers joints"
           },
           "launch": "Créer la vidéo",
-          "editRequest": "Modifier ma demande"
+          "editRequest": "Modifier ma demande",
+          "demo": {
+            "title": "Démo de l'application",
+            "toggle": "Faire une démo de mon application",
+            "toggleHint": "IDEM parcourt votre application, filme ses écrans (curseur, saisie, zooms) et les explique en voix off.",
+            "which": "Quelle application ?",
+            "other": "Une autre adresse",
+            "noApps": "Aucune application IDEM dans ce projet : indiquez son adresse.",
+            "urlLabel": "Adresse de l'application",
+            "urlPlaceholder": "https://mon-app.com",
+            "consent": "Je confirme avoir le droit de filmer cette application.",
+            "device": "Filmée sur",
+            "desktop": "Ordinateur",
+            "mobile": "Téléphone",
+            "loginToggle": "Mon application demande une connexion",
+            "loginHint": "Donnez un compte de démonstration (pas votre compte personnel). Il sert une seule fois pendant la capture, n'est jamais enregistré ni montré à l'IA, et le mot de passe n'apparaît pas dans la vidéo.",
+            "username": "Identifiant ou e-mail",
+            "password": "Mot de passe",
+            "loginUrl": "Page de connexion (facultatif)",
+            "loginUrlPlaceholder": "https://mon-app.com/login",
+            "summary": "Application filmée"
+          }
         },
         "detail": {
           "back": "Mes vidéos",
@@ -4369,6 +4390,11 @@
             "label": "Vidéo combinée",
             "hint": "Plusieurs procédés dans la même vidéo : 3D, clips, typographie, animation",
             "uses": "Tout ce qui sert le message"
+          },
+          "appdemo": {
+            "label": "Démo de l'application",
+            "hint": "Votre application filmée : curseur, saisie, zooms et voix off",
+            "uses": "Votre application (adresse ou app IDEM)"
           }
         },
         "sfx": {

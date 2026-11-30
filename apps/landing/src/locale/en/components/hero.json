@@ -1,9 +1,0 @@
-{
-  "locale": "en",
-  "translations": {
-    "hero.title": "{$START_TAG_SPAN}The AI that builds {$CLOSE_TAG_SPAN}{$START_TAG_SPAN}{$START_TAG_SPAN_1}profitable businesses{$CLOSE_TAG_SPAN}{$CLOSE_TAG_SPAN}",
-    "hero.description": "{$START_TAG_SPAN}More than 500 AI agents{$CLOSE_TAG_SPAN} to structure your project, manage your finances, create your brand, your communication strategy and your website, and deploy it in Africa. ",
-    "hero.tryForFree": " Try for free ",
-    "hero.viewOnGithub": "View on GitHub"
-  }
-}

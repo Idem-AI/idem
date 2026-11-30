@@ -10,6 +10,7 @@ import type { MotionVideo } from '../../../models/motionVideo.model';
 import type { ContentIdea } from '../../../models/communication.model';
 import type { ContentBrief, VideoBrandContext, VideoStore, VideoTier } from '../../../../../ivision/core/src/video/contracts/store';
 import { objectiveForContent, videoRequestOf } from './video.calendar';
+import { demoTargetsOf } from '../../video/demo-target.service';
 
 /** Ce que l'adaptateur lit du module Communication (le service réel, ou son double dans les contrôles). */
 export interface CommunicationVideoSource {
@@ -83,7 +84,13 @@ export class IdemVideoStore implements VideoStore {
       ...(plan?.voicePersona ? { voicePersona: plan.voicePersona } : {}),
       ...(plan?.music ? { musicMood: plan.music } : {}),
       ...(item.videoDurationSec ? { durationSec: item.videoDurationSec } : {}),
+      ...(item.demoTarget ? { demoTarget: item.demoTarget } : {}),
     };
+  }
+
+  /** Les applications du projet que l'on peut filmer (films « démo de l'app »). */
+  demoTargets(userId: string, projectId: string) {
+    return demoTargetsOf(userId, projectId);
   }
 
   async linkVideoToContent(userId: string, projectId: string, contentId: string, videoId: string): Promise<void> {

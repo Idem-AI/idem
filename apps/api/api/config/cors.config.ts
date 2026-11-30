@@ -1,5 +1,6 @@
 import { CorsOptions } from 'cors';
 import logger from './logger';
+import { extensionCorsHeaders } from '../extensions';
 
 /**
  * Build a strict CORS configuration:
@@ -56,6 +57,8 @@ export function buildCorsOptions(): CorsOptions {
       // AppGen identifie le projet à débloquer par un en-tête plutôt que par
       // l'URL, parce que la route de déploiement est commune à tous.
       'X-Appgen-Project-Id',
+      // Les routes des extensions de l'API (`extensions/`) déclarent les leurs.
+      ...extensionCorsHeaders,
     ],
     exposedHeaders: ['Content-Type', 'Cache-Control', 'Connection', 'X-Accel-Buffering'],
     maxAge: 600,

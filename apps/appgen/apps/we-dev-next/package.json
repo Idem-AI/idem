@@ -10,7 +10,7 @@
         "start": "node dist/main.js",
         "site:runtime": "npm ci --prefix site-runtime --no-audit --no-fund",
         "check:site-render": "tsx scripts/check-site-render.ts",
-        "check:site-edit": "tsx scripts/check-site-edit.ts && tsx scripts/check-site-edit-flow.ts",
+        "check:site-edit": "tsx scripts/check-site-edit.ts",
         "check:site-build": "tsx scripts/check-site-build.ts",
         "check:site-style": "tsx scripts/check-site-style.ts",
         "check:redesign": "tsx scripts/check-redesign.ts",
@@ -18,7 +18,6 @@
         "check:image-binding": "tsx scripts/check-image-binding.ts",
         "check:site-delete": "tsx scripts/check-site-delete.ts",
         "gallery:site-style": "tsx scripts/gallery-site-style.ts",
-        "check:site-speed": "tsx scripts/check-site-speed.ts",
         "check:preview": "tsx scripts/check-preview.ts",
         "bench:site": "tsx scripts/bench-site.ts",
         "check:commands": "tsx scripts/check-commands.ts",
@@ -26,8 +25,6 @@
         "deps:plan": "tsx scripts/deps-plan.ts",
         "deps:bake": "node scripts/bake-deps.mjs",
         "check:deps": "tsx scripts/check-deps-route.ts",
-        "catalog:snapshot": "tsx scripts/catalog-snapshot.ts",
-        "check:section-catalog": "tsx scripts/check-section-catalog.ts",
         "lint": "eslint src --ext .ts"
     },
     "dependencies": {

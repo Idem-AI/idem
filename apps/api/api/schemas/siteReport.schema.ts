@@ -2,7 +2,7 @@ import mongoose, { Document, Schema } from 'mongoose';
 
 /**
  * Un site signalé par un visiteur (bouton « Signaler ce site » des sites gratuits Graine, ou formulaire de
- * contact, sujet `report`). Le panel idem-admin traite la file : examen, mise en veille, clôture.
+ * contact, sujet `report`). Le panel admin-console traite la file : examen, mise en veille, clôture.
  */
 export interface SiteReportModel {
   reportId: string;

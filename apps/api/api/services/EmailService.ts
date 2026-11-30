@@ -287,7 +287,7 @@ Ce message a été envoyé automatiquement depuis le site web Idem AI.
 
     await this.transporter.sendMail({
       from: `"Idem AI Contact Form" <${contactAddress()}>`,
-      to: 'arolleaguekeng@gmail.com',
+      to: contactAddress(),
       subject: `[Idem AI Contact] ${subjectText} - ${contact.name}`,
       text: textContent,
       html: htmlContent,

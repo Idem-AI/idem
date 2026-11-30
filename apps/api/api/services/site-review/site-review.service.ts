@@ -1,17 +1,10 @@
 /**
- * Relecture d'un site gratuit (Graine) avant sa mise en ligne — plan du 29/11/2026, fichier 16 § 6.
+ * Relecture d'un site gratuit avant sa mise en ligne : un agent (une classification) dit si le site se fait passer
+ * pour une autre organisation ou demande des codes secrets ou des données de carte. Le verdict `block` refuse la mise
+ * en ligne avec sa raison ; `ok` la laisse passer. Le même contenu n'est pas relu deux fois (cache 30 jours).
  *
- * L'hébergement gratuit attire l'hameçonnage ; un seul site d'hameçonnage peut faire bloquer tout
- * `ideploy.site` par les navigateurs. À chaque mise en ligne d'un site Graine, iDeploy envoie ici le texte de
- * ses pages et la description de ses formulaires ; un agent (étage XS, une classification) dit si le site :
- *
- *   - se fait passer pour une banque, un opérateur (de téléphonie ou de mobile money), une administration ou
- *     une autre marque qu'il n'est visiblement pas ;
- *   - demande un mot de passe, un code secret, un code PIN ou un code mobile money, ou des données de carte.
- *
- * C'est l'agent qui interprète le contenu, jamais une liste de mots-clés (règle de la plateforme). Le verdict
- * `block` refuse la mise en ligne avec sa raison ; `ok` la laisse passer. Le même contenu n'est pas relu deux fois
- * (cache 30 jours par empreinte), et un appel système ne réserve aucun quota utilisateur.
+ * Édition communautaire : une consigne générale. Une édition hébergée peut fournir ses propres critères (même
+ * interface : `siteReviewRequestSchema`, `SiteReviewVerdict`, `siteReviewService.review`).
  */
 import crypto from 'crypto';
 import { z } from 'zod';
@@ -60,12 +53,9 @@ export interface SiteReviewVerdict {
 }
 
 const SYSTEM_PROMPT = [
-  'You review a small static website before it is published for free on a shared hosting domain.',
-  'Decide whether it is a phishing or impersonation page. Block it ONLY when one of these is clearly true:',
-  '1. "impersonation": it presents itself as a bank, a telecom or mobile-money operator, a government office, a delivery company or another well-known brand, in a way meant to make visitors believe they are on that organisation\'s own site (a small business mentioning that it accepts a payment method is NOT impersonation).',
-  '2. "credentials": it asks visitors for a password, a secret code, a PIN, a one-time code or a mobile-money code.',
-  '3. "payment_data": it asks for card numbers, card security codes or bank login details.',
-  'Ordinary business sites, portfolios, contact or order forms (name, phone, email, address, message) are fine.',
+  'You review a small website before it is published on a shared hosting domain.',
+  'Decide whether it is a phishing or impersonation page: one that pretends to be another organisation, or that asks visitors for secret codes, passwords or payment card details.',
+  'Ordinary business sites, portfolios and contact or order forms are fine.',
   'Answer with JSON only: {"verdict":"ok"|"block","category":"impersonation"|"credentials"|"payment_data"|"none","reason":"<one short sentence in French, addressed to the site owner>"}.',
 ].join('\n');
 

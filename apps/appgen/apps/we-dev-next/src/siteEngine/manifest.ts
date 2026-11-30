@@ -181,8 +181,7 @@ export function completeCoverage(manifest: SiteManifest, coverage: Coverage, pag
  * Variété garantie par le code (`diversifyLayouts`) : jamais deux fois la même composition de suite, les cartes au
  * plus une fois par page, aucune composition plus de deux fois par page.
  *
- * Rangées par catégorie (18/11/2026, catalogue iCode ×4) : la même liste que les schémas `ikind.*` du dépôt
- * idem-templates (`catalog/icode/shared/kinds/<catégorie>/`). L'architecte les lit par catégorie.
+ * Rangées par catégorie : l'architecte les lit par catégorie.
  */
 export const LAYOUT_CATEGORIES = {
   hero: ['Ouvertures de page', 'Page openers'],

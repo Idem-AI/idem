@@ -74,7 +74,9 @@ export type VideoType =
   | 'slideshow'
   | 'logo'
   /** Combinée : le modèle choisit l'enchaînement des scènes (3D, clips, Lottie, typo…). */
-  | 'mix';
+  | 'mix'
+  /** Démo de l'application de l'utilisateur : vraies captures, curseur, saisie, cartes d'étape (`video/demo`). */
+  | 'appdemo';
 
 export const VIDEO_TYPES: VideoType[] = [
   'kinetic',
@@ -86,6 +88,7 @@ export const VIDEO_TYPES: VideoType[] = [
   'slideshow',
   'logo',
   'mix',
+  'appdemo',
 ];
 
 /** Un média de la vidéo : importé par l'utilisateur, trouvé sur une banque libre de droit ou généré. */
@@ -316,6 +319,8 @@ export interface MotionVideo {
   title: string;
   /** Type de motion choisi (absent sur les vidéos d'avant les types). */
   type?: VideoType;
+  /** Film « démo de l'app » : l'application filmée (jamais d'identifiant de compte). */
+  demo?: { target: import('../demo/types').DemoTarget; login?: 'ok' | 'failed' | 'unsupported' };
   /** Tous les médias de la vidéo, quelle que soit leur origine. */
   media?: VideoMediaAsset[];
   sfx?: VideoSfx;
@@ -422,7 +427,9 @@ export interface FilmScene {
   runnerUp?: { intent: unknown; variant: unknown; score: number };
   /** Rendu par le CATALOGUE vidéo : la configuration de la scène (mise en page, animations, transition) — le HTML et
    *  le script s'en recalculent sans modèle ; les configurations déjà essayées (correction sans modèle). */
-  catalog?: import('../catalog/types').SceneConfig & { tried?: string[] };
+  catalog?: import('../catalog').SceneConfig & { tried?: string[] };
+  /** Scène d'écran d'un film « démo de l'app » : la capture et les gestes datés que le runtime `__demo` joue. */
+  demo?: import('../demo/types').DemoSceneSpec;
 }
 
 export interface FilmAgentTrace {
@@ -439,7 +446,7 @@ export interface VideoFilm {
   /** Le moteur de rendu : HyperFrames (HTML Tailwind animé par GSAP), seul moteur depuis le 20/11/2026. */
   engine: 'hyperframes';
   /** Film assemblé depuis le catalogue vidéo : la version du catalogue et le thème du film. */
-  catalog?: import('../catalog/types').FilmCatalogInfo;
+  catalog?: import('../catalog').FilmCatalogInfo;
   title: string;
   /** Le concept du film, en une ou deux phrases. */
   concept: string;

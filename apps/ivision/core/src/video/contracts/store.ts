@@ -52,6 +52,8 @@ export interface ContentBrief {
   musicMood?: MusicMood;
   /** Durée prévue (s). */
   durationSec?: number;
+  /** Film « démo de l'app » prévu au calendrier : l'application à filmer (sinon la première du projet). */
+  demoTarget?: import('../demo/types').DemoTarget;
 }
 
 export type VideoTier = 'mechanical' | 'writing' | 'reasoning';
@@ -66,6 +68,8 @@ export interface VideoStore {
   /** Calendrier éditorial (IDEM) : le brief d'un contenu planifié. */
   briefFromContent?(userId: string, projectId: string, contentId: string): Promise<ContentBrief | null>;
   linkVideoToContent?(userId: string, projectId: string, contentId: string, videoId: string): Promise<void>;
+  /** Les applications du projet que l'on peut filmer (films « démo de l'app ») : construites ou déployées par l'hôte. */
+  demoTargets?(userId: string, projectId: string): Promise<import('../demo/types').DemoTarget[]>;
   /** Garde les descriptions des images de la marque (une seule lecture par la vision, par image). */
   saveMediaNotes?(userId: string, projectId: string, notes: Record<string, string>): Promise<void>;
   /** Les modèles de l'hôte : copie et agents, à l'étage que la jauge de créativité choisit. */

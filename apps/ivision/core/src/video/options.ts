@@ -19,6 +19,7 @@ const TYPE_ICONS: Record<(typeof VIDEO_TYPES)[number], string> = {
   slideshow: 'pi pi-images',
   logo: 'pi pi-verified',
   mix: 'pi pi-th-large',
+  appdemo: 'pi pi-desktop',
 };
 
 export function videoOptions() {

@@ -6,7 +6,7 @@ import { PROMO_SERVICE_KEYS } from '../../../../packages/shared-promotions/src/i
 import type { PromoService } from '../../../../packages/shared-promotions/src/model';
 
 /**
- * Crédits de programme, par clé de service (`INTERNAL_API_KEY`) : le panel idem-admin et l'offre institutionnelle
+ * Crédits de programme, par clé de service (`INTERNAL_API_KEY`) : le panel admin-console et l'offre institutionnelle
  * privée créent un programme, attribuent des crédits à ses bénéficiaires et lisent son bilan agrégé.
  *
  *   PUT  /internal/programs/:id            créer ou mettre à jour (nom, sponsor, services, fin, plafond)

@@ -6,10 +6,10 @@
  *  §5 assainissement (Tailwind seul : CSS natif, scripts, adresses étrangères retirés) ;
  *  §6 Tailwind compilé côté serveur (thème de la marque, portée `.ge-page`, px) ;
  *  §7 primitives : les graphiques, le tableau exact ; défauts relevés sur des documents réels ;
- *  §8 le flux complet SANS MODÈLE (catalogue, cran Low : le code choisit) : pages affichées, rejeu, carte ;
+ *  §8 le flux complet SANS MODÈLE (le compositeur dispose seul) : pages affichées, rejeu, carte ;
  *  §9 export PowerPoint, chiffres montrés, médias.
  *
- * Aucun réseau, aucun modèle. Le catalogue a son propre contrôle de rendu (`npm run check:catalog`).
+ * Aucun réseau, aucun modèle.
  */
 import fs from 'fs';
 import path from 'path';
@@ -39,8 +39,6 @@ import { planAssets, resolveAssets } from '../src/asset-planner';
 
 process.env.IDEM_DESIGN_TOOLS_OFFLINE = '1';
 process.env.IDEM_QUALITY_MEMORY = '0';
-// Le catalogue local (dépôt idem-templates voisin), comme `check:catalog`.
-process.env.IDEM_TEMPLATES_DIR = process.env.IDEM_TEMPLATES_DIR || path.resolve(__dirname, '../../../../idem-templates');
 const fast = process.argv.includes('--fast');
 let failures = 0;
 let passed = 0;
@@ -53,7 +51,7 @@ const section = (title: string) => console.log(`\n${title}`);
 const EX = path.resolve(__dirname, '../contracts/examples');
 const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(EX, rel), 'utf8'));
 
-// Aucun modèle branché : au cran Low, le code choisit seul dans le catalogue (0 jeton).
+// Aucun modèle branché : le compositeur dispose seul (0 jeton).
 const modelCalls: string[] = [];
 configureGraphicEngine({ agentCall: () => async ({ role }) => (modelCalls.push(role), '') });
 
@@ -474,7 +472,7 @@ async function main(): Promise<void> {
   if (fast) return;
 
   // ── §8 Le flux complet ───────────────────────────────────────────────────────────────────
-  section('§8 Le flux complet sans modèle (catalogue, cran Low)');
+  section('§8 Le flux complet sans modèle (compositeur, cran Low)');
   if (fast) {
     console.log('  (--fast : Chromium sauté)');
     return;
@@ -493,8 +491,8 @@ async function main(): Promise<void> {
     deck.composeSection(MARKET, { index: 1, total: 2 }),
     deck.composeSection({ ...FINANCE_BP, id: 'finance' }, { index: 2, total: 2 }),
   ]);
-  ok('cran Low : aucun appel de modèle, le code choisit dans le catalogue', modelCalls.length === 0, modelCalls.join(', '));
-  ok('pages assemblées depuis le catalogue (configuration gardée)', Boolean(m.spec.catalog?.config.layout && f.spec.catalog?.config.layout), `${m.spec.catalog?.config.gabarit ?? m.spec.catalog?.config.layout}`);
+  ok('cran Low : aucun appel de modèle, le compositeur dispose seul', modelCalls.length === 0, modelCalls.join(', '));
+  ok('pages disposées par le compositeur (disposition gardée)', Boolean(m.spec.catalog?.config.layout && f.spec.catalog?.config.layout), `${String(m.spec.catalog?.config.layout ?? "")}`);
   ok(
     'pages affichées, photographiées, textes exacts, aucun constat bloquant',
     Boolean(m.png && f.png) &&
@@ -505,11 +503,11 @@ async function main(): Promise<void> {
   ok('le fragment porte sa feuille Tailwind', /<style data-ge-tailwind>/.test(m.result.head ?? ''));
   const replay = await deck.composeSection({ ...MARKET, title: 'Un marché de 3 milliards' }, { replay: m.spec });
   ok(
-    'retouche de texte : la page est rejouée sans modèle, sa configuration du catalogue gardée',
+    'retouche de texte : la page est rejouée sans modèle, sa disposition gardée',
     modelCalls.length === 0 && replay.result.html.includes('Un marché de 3 milliards') && replay.spec.html === m.spec.html && replay.spec.catalog?.config.layout === m.spec.catalog?.config.layout
   );
   const old = await deck.composeSection(MARKET, { replay: { ref: 'market', pattern: { id: 'slide.split' }, root: {} } as never });
-  ok('une page de l’ancien moteur ne se rejoue pas : elle est recomposée depuis le catalogue', old.spec.version === 2 && Boolean(old.spec.catalog));
+  ok('une page de l’ancien moteur ne se rejoue pas : elle est recomposée', old.spec.version === 2 && Boolean(old.spec.catalog));
   ok('DesignSpec du document valide', validateDesignSpec(deck.designSpec()).ok && isAuthoredSpec(deck.designSpec().sections[0]));
   const card = await renderSingle({
     documentType: 'business-card',

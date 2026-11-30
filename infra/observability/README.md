@@ -12,15 +12,6 @@ npm run obs:down
 
 Grafana http://localhost:3300 (admin / admin) · Mailpit http://localhost:8025 (alert e-mails) · Alloy http://localhost:12345.
 
-## Production
-
-```bash
-cp .env.prod.example .env.prod && chmod 600 .env.prod   # then fill it in
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
-```
-
-Prerequisites, reverse proxy, verification and updates: [docs/OBSERVABILITY.md#6-production](../../docs/OBSERVABILITY.md#6-production).
-
 ## Files
 
 | File | Role |

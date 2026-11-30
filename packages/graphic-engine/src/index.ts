@@ -6,13 +6,11 @@
  * pages du business plan, de la charte graphique, du pitch deck, les faces des cartes de visite, les
  * visuels (flyers, publications, bannières) et les graphiques.
  *
- *   contenu (ContentModel) → médias → graphe du catalogue de gabarits (code) → configuration choisie et réglée
- *   (modèle, petite réponse JSON) → page assemblée par le code (textes exacts, graphiques, tableaux), compilée
- *   → « s'affiche-t-elle ? » → RenderResult + trace
+ *   contenu (ContentModel) → médias → disposition de la page (compositeur, `composer-api.ts`) → page remplie par le
+ *   code (textes exacts, graphiques, tableaux), compilée → « s'affiche-t-elle ? » → RenderResult + trace
  *
- * L'IA choisit et règle ; le code assemble et garantit l'exactitude et l'affichage. La jauge de créativité règle la
- * finesse du choix et l'exploration (`CATALOG_EFFORT`). L'hôte branche ses ports une fois (`configureGraphicEngine`) : appel d'agent,
- * journaux, traces, mémoire, navigateur partagé, médias.
+ * Le code garantit l'exactitude et l'affichage. L'hôte branche ses ports une fois (`configureGraphicEngine`) : appel
+ * d'agent, journaux, traces, mémoire, navigateur partagé, médias.
  */
 
 // ── Contrats (ContentModel, DesignSpec, RenderResult), validation, normalisation, récupération ──
@@ -28,7 +26,7 @@ export type { AgentCall, AgentProfile, EngineHost, EngineLogger, FingerprintScop
 // ── Les documents ────────────────────────────────────────────────────────────────────────────
 export { ContentError, createDocument, GraphicDocument, GraphicRenderError, MEMORY_MAX, MEMORY_TTL_S, memoryEnabled, mergeMemory, PLAN_IMAGE_PLACEHOLDER, planSingle, qualityStatus, renderSingle } from './engine';
 export type { PagePlan } from './engine';
-export type { ImageNeeds, ImageNeedsSpec } from './catalog';
+export type { ComposeOutcome, ComposeRequest, ComposerAdmin, ComposerHost, ImageNeeds, LayoutChoice, OpenComposer, PageComposer, RenderAttempt, Rendered } from './composer-api';
 export type { DocumentOptions, SectionOutput } from './engine';
 export type { ReferenceComposition } from './author/prompts';
 
@@ -56,7 +54,6 @@ export {
   getDirection,
   selectableDirections,
   pickVariant,
-  readDirectionsDir,
   DIRECTIONS_ENGINE,
 } from './directions';
 export type { DirectionVariantField, LoadedDirections } from './directions';
@@ -102,11 +99,5 @@ export type { IdemBrandingLike, IdemLogoSetLike, IdemPaletteLike } from './adapt
 export { cardFaces, coverContent, sectionFromModel, sectionHtml, systemBlocks, systemSection, visualContent } from './adapters/sections';
 export type { SectionFromModelOptions, SectionFromModelResult, VisualCopy } from './adapters/sections';
 
-// Le catalogue de gabarits en ligne (10/11/2026) : registre, graphe, assemblage.
-export { catalog, refreshCatalog, resetCatalog } from './catalog/registry';
-// Les garanties communes aux deux catalogues (images ici, vidéos dans le moteur vidéo) : signature, contenu interdit, mots en dur.
-export { canonicalJson, hardcodedWords, unsafeReasons, verifyManifest } from './catalog/registry';
-// La gamme des nœuds : le cran choisit des gabarits de plus en plus premium (18/11/2026), partagée avec le moteur vidéo.
-export { TIERS, tierOf, inTier } from './catalog/tier';
-export type { Tier } from './catalog/tier';
-export type { CatalogOverrides, LoadedCatalog, PageConfig } from './catalog/types';
+// Le compositeur (la disposition des pages) et ce qu'il expose à l'hôte : `composer-api.ts`.
+export * from './catalog';

@@ -44,6 +44,17 @@ TypeScript (https://www.typescriptlang.org)
 - License: Apache 2.0
 - Copyright: Microsoft Corporation
 
+Coolify (https://github.com/coollabsio/coolify)
+- License: Apache License 2.0
+- Copyright: the Coolify authors
+- Used in: apps/ideploy-api (the deployment API keeps Coolify's database schema; the
+  original iDeploy was based on Coolify)
+
+bolt.new (https://github.com/stackblitz/bolt.new)
+- License: MIT
+- Copyright: StackBlitz, Inc.
+- Used in: apps/appgen (iCode started as a fork)
+
 HyperFrames (https://github.com/heygen-com/hyperframes) — video engine
 - License: Apache 2.0
 - Copyright: HeyGen, Inc.
@@ -96,6 +107,15 @@ package.json files in each workspace.
 
 TRADEMARK NOTICE
 
+EDITIONS
+
+This repository is the community edition of IDEM. The hosted service at
+idem.africa runs the same code with additional private modules plugged into
+the documented extension points (see docs/EDITIONS.md). Those modules are not
+part of this repository and are not covered by its license.
+
+================================================================================
+
 "Idem" is a trademark of IDEM S.A.S. You may not use this trademark to
 market or sell services without explicit written permission.
 
@@ -110,7 +130,7 @@ License 2.0 to provide to third parties, for a fee or other consideration, a
 product or service whose value derives, entirely or substantially, from the
 functionality of this software.
 
-For commercial licensing inquiries, please contact: [your-email@example.com]
+For commercial licensing inquiries, please contact: contact@idem.africa
 
 ================================================================================
 
@@ -124,4 +144,4 @@ When using this software, you must:
 
 ================================================================================
 
-For more information, visit: https://github.com/[your-username]/idem
+For more information, visit: https://github.com/Idem-AI/idem

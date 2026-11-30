@@ -1,5 +1,5 @@
 /**
- * REPLI SEULEMENT : les fiches du catalogue des DA (`src/directions`, dépôt idem-templates) remplacent ces entrées au
+ * REPLI SEULEMENT : les fiches des DA (`src/directions`) remplacent ces entrées au
  * premier accès et ajoutent les nouvelles DA. Cette table ne sert que si aucune fiche n'a pu être lue.
  *
  * Les 20 directions artistiques d'origine, réduites à ce que le moteur LIT : un rayon, un

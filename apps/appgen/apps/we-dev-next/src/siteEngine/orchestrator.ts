@@ -42,7 +42,6 @@ import { ModelCaller, accountLimitMessage } from './modelCaller.js';
 import { createApiMediaClient, MediaClient } from './media/mediaClient.js';
 import { AssetDecision, directMedia, MediaSlot } from './media/mediaDirector.js';
 import { createLimiter, MediaAsset, produceMedia } from './media/mediaPipeline.js';
-import { markSurfaces } from './sectionCatalog/assemble.js';
 import { buildSiteScaffold, renderPage, renderPageShells, renderPendingSection, renderPendingShell, shellMessages } from './project.js';
 import { headerBrandMarkOf, renderBrandModule, renderDataModule, renderMediaModule, renderSeo, siteDataOf } from './siteData.js';
 import { collectMessages, dataMessages, languageLabel, localizeCode, pseudoLocaleFiles, renderI18nFiles, translateCatalog, withHeaderLanguageSwitcher, withLanguageSwitcher } from './i18n.js';
@@ -58,13 +57,9 @@ import { MANIFEST_PATH, PlanTracker, readSavedDesign, remaining, SavedDesign, Si
 import { DESIGN_SYSTEM_PATHS } from './template.js';
 import type { DesignOutcome } from './designConfig.js';
 import { bindMediaToItems } from './redesign/binding.js';
-import type { SectionContent } from './sectionCatalog/copy.js';
 import { bestFirst, boundImages, siteImageLibrary, inventoryFacts, inventoryOutline, inventoryText, InventorySection, linkMapper, type SiteInventory, oldShapes, sectionIndex, sourceContent } from './redesign/inventory.js';
-import { tierOf, TIERS } from './sectionCatalog/tier.js';
-import { sectionCatalog } from './sectionCatalog/registry.js';
-import { CopyTask, PageCopy, startPageCopy } from './sectionCatalog/copy.js';
-import { composeSection, composeShell, inDirection, seedOf } from './sectionCatalog/compose.js';
-import type { ActionValue } from './sectionCatalog/assemble.js';
+import { composeSection, composeShell, CopyTask, inDirection, markSurfaces, PageCopy, sectionCatalog, seedOf, startPageCopy, tierOf, TIERS } from './sectionCatalog/index.js';
+import type { ActionValue, SectionContent } from './sectionCatalog/index.js';
 import type { Authored } from './authoring.js';
 
 /** Composants assemblés et vérifiés en même temps (le catalogue n'appelle plus de modèle : du code et un montage jsdom). */
@@ -695,9 +690,9 @@ export function createSiteEngineStream(input: SiteBuildInput): ResilientStream {
       const written: Record<string, string> = {};
       const limit = createLimiter(CONCURRENCY);
 
-      // Le catalogue iCode (idem-templates) : les sections assemblées par le code à partir de textes rédigés en un
-      // appel JSON par page ; l'auteur de code n'écrit plus que ce que le catalogue ne sait pas faire (ou ce qu'il a
-      // refusé). `SITE_SECTION_CATALOG=off` : tout repasse par l'auteur.
+      // Les compositions prêtes (`sectionCatalog`) : quand il y en a, les sections sont assemblées par le code à partir
+      // de textes rédigés en un appel JSON par page ; l'auteur de code écrit le reste. Aucune composition (édition
+      // communautaire) ou `SITE_SECTION_CATALOG=off` : tout passe par l'auteur.
       const catalog = (process.env.SITE_SECTION_CATALOG ?? 'on').toLowerCase() === 'off' ? null : await sectionCatalog();
       const useCatalog = !!catalog && catalog.sections.length > 0;
       // La DA de la charte : le site ne prend que les variantes et les en-têtes de sa DA (ou de ses voisines).

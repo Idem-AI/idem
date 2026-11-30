@@ -200,16 +200,6 @@
     "report": "Le rapport détaillé avec nos conseils, pour une simulation déjà faite.",
     "pack": "La simulation et le rapport détaillé avec nos conseils. Le plus complet."
   },
-  "pricing": {
-    "includes": {
-      "scenarios": "Votre projet testé dans de nombreuses situations",
-      "factors": "Ce qui compte le plus pour réussir",
-      "index": "Une note sur 100 facile à comprendre",
-      "report": "Un rapport complet à télécharger (PDF)",
-      "sensitivity": "Les objectifs à atteindre pour tenir",
-      "recommendations": "Des conseils classés par priorité"
-    }
-  },
   "stage": {
     "understand": "Lecture de votre projet",
     "discover-factors": "Recherche de ce qui compte pour réussir",

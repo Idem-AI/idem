@@ -20,7 +20,7 @@
  * chacune). Ne jamais ajouter une adresse qui n'existe pas chez Private Email :
  * le serveur la refuse (553 « not owned by user »).
  *
- * Même règle dans idem-admin (apps/api/api/services/email/email-sender.ts),
+ * Même règle dans admin-console (apps/api/api/services/email/email-sender.ts),
  * avec ses propres modèles.
  */
 

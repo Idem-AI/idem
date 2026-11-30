@@ -25,7 +25,7 @@ import {
   memoryEnabled,
   pageDocument,
   PagePlan,
-  PageConfig,
+  LayoutChoice,
   PLAN_IMAGE_PLACEHOLDER,
   planSingle,
   ReferenceComposition,
@@ -262,7 +262,7 @@ export async function composeVisual(
   const planBase = { level, seed: creative.feedback || creative.avoid?.length ? `${seedKey}:retake:${Date.now().toString(36)}` : seedKey, userId, projectId, allowDark: creative.allowDark, ...scopes };
   const plan = noImage ? null : await planVisual(context, format, copy, planBase).catch((error) => (logger.warn('visual.plan_failed', { event: 'visual.plan_failed', error: (error as Error)?.message }), null));
   const needs = plan?.image ?? null;
-  if (plan) logger.info('visual.planned', { event: 'visual.planned', gabarit: plan.config.gabarit ?? plan.config.layout, figure: plan.config.components?.figure, needs });
+  if (plan) logger.info('visual.planned', { event: 'visual.planned', layout: plan.config, needs });
   const chosenPhoto = noImage
     ? { photo: undefined, sourced: null, unavailable: undefined }
     : await choosePhoto({ userId, projectId, tag, context, format, copy, subject, sourcing, userPhoto: creative.image?.url, brandPhotos: creative.brandPhotos, preferGenerated: sourceOrder(needs, dirImage, { level, illustration: concept?.image === 'illustration' }) === 'generate', scene: concept?.imageSubject || copy.photo?.idea, needs, direction: dirImage });
@@ -415,7 +415,7 @@ export async function renderVisual(
   format: FlyerFormat,
   copy: WrittenCopy,
   photo: VisualPhotoRef | undefined,
-  o: { level: CreativityLevel; seed: string; userId?: string; projectId?: string; allowDark?: boolean; imageColors?: string[]; keywords?: string[]; reference?: ReferenceComposition; replay?: SectionSpec; revise?: { spec: SectionSpec; instruction: string }; concept?: string; axisId?: string; memoryScopes?: Array<{ documentType: string; key: string }>; country?: string; pin?: PageConfig }
+  o: { level: CreativityLevel; seed: string; userId?: string; projectId?: string; allowDark?: boolean; imageColors?: string[]; keywords?: string[]; reference?: ReferenceComposition; replay?: SectionSpec; revise?: { spec: SectionSpec; instruction: string }; concept?: string; axisId?: string; memoryScopes?: Array<{ documentType: string; key: string }>; country?: string; pin?: LayoutChoice }
 ): Promise<SectionOutput> {
   const { brand, direction } = engineBrand(context);
   const content = visualContent({

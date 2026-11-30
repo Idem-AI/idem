@@ -14,9 +14,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
 import { CreativityLevel, creativityCost, DEFAULT_CREATIVITY } from '@idem/shared-models';
 import { CreativityGateDirective } from '../../../../../../shared/components/creativity-picker/creativity-gate';
-import { MOTION_LANGUAGES, MotionLanguage, MotionVideoService, PRODUCTION_MODES, ProductionMode, VIDEO_GOALS, VideoGoal, VideoInterpretation, VideoIntentOverride } from '../../../../services/ai-agents/motion-video.service';
+import { MOTION_LANGUAGES, MotionLanguage, MotionVideoService, PRODUCTION_MODES, ProductionMode, VIDEO_GOALS, VideoDemoRequest, VideoGoal, VideoInterpretation, VideoIntentOverride } from '../../../../services/ai-agents/motion-video.service';
 import { VideoComposing, VideoProgressState } from '../video-composing/video-composing';
 import {
+  DemoTarget,
   MotionVideo,
   MusicMood,
   priceVideo,
@@ -137,6 +138,30 @@ export class VideoBuilder {
   protected readonly shownMotion = computed<MotionLanguage | undefined>(() => (this.override().motionDirection ?? this.interpretation()?.intent.motionDirection)?.[0]);
   protected readonly corrected = computed(() => Object.keys(this.override()).length > 0);
 
+  // ── Démo de l'app : l'application du projet (ou une adresse) filmée écran par écran. ──
+  /** Allumée par l'utilisateur, ou par l'agent qui a lu une démo de l'application dans la demande. */
+  protected readonly demoOn = signal(false);
+  protected readonly demoTargets = signal<DemoTarget[]>([]);
+  /** L'adresse de l'application choisie parmi celles du projet, ou `other` (une adresse saisie). */
+  protected readonly demoChoice = signal<string>('');
+  protected readonly demoUrl = signal('');
+  protected readonly demoConsent = signal(false);
+  protected readonly demoDevice = signal<'desktop' | 'mobile'>('desktop');
+  protected readonly demoLoginOpen = signal(false);
+  /** Le compte de démo : envoyé une fois avec la création, effacé d'ici aussitôt. */
+  protected readonly demoUser = signal('');
+  protected readonly demoPass = signal('');
+  protected readonly demoLoginUrl = signal('');
+  private demoTargetsLoaded = false;
+  protected readonly demoOther = computed(() => this.demoChoice() === 'other' || !this.demoTargets().length);
+  protected readonly demoReady = computed(() => {
+    if (!this.demoOn()) return true;
+    if (!this.demoOther()) return Boolean(this.demoChoice());
+    return /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(this.demoUrl().trim()) && this.demoConsent();
+  });
+  /** La famille envoyée : la démo de l'app quand elle est allumée (son prix est plus élevé). */
+  protected readonly effectiveType = computed<VideoType | 'auto'>(() => (this.demoOn() ? 'appdemo' : this.type()));
+
   protected readonly busy = signal(false);
   /** Étapes réelles reçues du serveur pendant la création. */
   protected readonly progress = signal<VideoProgressState>({});
@@ -149,7 +174,7 @@ export class VideoBuilder {
     quality: this.quality(),
   }));
   /** Prix du périmètre (cran Low / Medium), puis celui du cran de créativité choisi. */
-  protected readonly basePrice = computed(() => priceVideo(this.options().pricing, this.scope()));
+  protected readonly basePrice = computed(() => priceVideo(this.options().pricing, this.scope(), this.effectiveType()));
   protected readonly creativity = signal<CreativityLevel>(DEFAULT_CREATIVITY);
   protected readonly price = computed(() => creativityCost(this.basePrice(), this.creativity()));
 
@@ -159,7 +184,7 @@ export class VideoBuilder {
   protected readonly enhancing = signal(false);
   protected readonly previousRequest = signal<string | null>(null);
   protected readonly canEnhance = computed(() => this.request().trim().length >= 3 && !this.enhancing());
-  protected readonly canSubmit = computed(() => this.formats().length > 0 && !this.busy());
+  protected readonly canSubmit = computed(() => this.formats().length > 0 && !this.busy() && this.demoReady());
 
   // ── 1. Décrire ───────────────────────────────────────────────────────────
 
@@ -225,6 +250,39 @@ export class VideoBuilder {
     if (!this.canNext()) return;
     this.step.set(2);
     this.interpret();
+    this.loadDemoTargets();
+  }
+
+  /** Les applications du projet (une fois) : la première est choisie d'office. */
+  private loadDemoTargets(): void {
+    if (this.demoTargetsLoaded) return;
+    this.demoTargetsLoaded = true;
+    this.videos
+      .demoTargets(this.projectId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ targets }) => {
+          this.demoTargets.set(targets);
+          if (targets.length && !this.demoChoice()) this.demoChoice.set(targets[0].url);
+        },
+        error: () => this.demoTargets.set([]),
+      });
+  }
+
+  protected setDemo(on: boolean): void {
+    this.demoOn.set(on);
+    // Une démo se comprend mieux racontée : la voix off s'allume avec elle (l'utilisateur peut l'éteindre).
+    if (on) this.voice.set(true);
+  }
+
+  /** La démo telle qu'envoyée au serveur (le compte n'y figure qu'une fois, puis il est effacé ici). */
+  private demoRequest(): VideoDemoRequest | undefined {
+    if (!this.demoOn()) return undefined;
+    const target = this.demoOther() ? undefined : this.demoTargets().find((t) => t.url === this.demoChoice());
+    const login = this.demoLoginOpen() && this.demoUser().trim() && this.demoPass() ? { username: this.demoUser().trim(), password: this.demoPass(), ...(this.demoLoginUrl().trim() ? { loginUrl: this.demoLoginUrl().trim() } : {}) } : undefined;
+    return target
+      ? { source: 'idem-app', url: target.url, device: this.demoDevice(), ...(login ? { login } : {}) }
+      : { source: 'url', url: this.demoUrl().trim(), device: this.demoDevice(), consent: this.demoConsent(), ...(login ? { login } : {}) };
   }
 
   /** La demande relue par le serveur (gratuit) : trois étiquettes, une phrase, et la question si une décision manque. */
@@ -241,6 +299,8 @@ export class VideoBuilder {
         next: (result) => {
           this.interpretation.set(result);
           this.interpreting.set(false);
+          // L'agent a lu une démo de l'application du projet : elle est proposée, déjà allumée.
+          if (result.intent.appDemo && !this.demoOn()) this.setDemo(true);
         },
         // Sans interprétation, la création reste possible : le serveur relira la demande.
         error: () => {
@@ -287,6 +347,9 @@ export class VideoBuilder {
     this.busy.set(true);
     this.progress.set({});
     let finished = false;
+    const demo = this.demoRequest();
+    // Le mot de passe ne reste pas dans la page une fois parti.
+    this.demoPass.set('');
     this.videos
       .createStream(this.projectId(), {
         brief: {
@@ -302,8 +365,9 @@ export class VideoBuilder {
           voice: this.voice(),
         },
         scope: this.scope(),
-        type: this.type(),
+        type: this.effectiveType(),
         creativity: this.creativity(),
+        ...(demo ? { demo } : {}),
         ...(this.corrected() ? { intent: this.override() } : {}),
         ...(this.answer() && this.interpretation()?.clarification ? { clarification: { id: this.interpretation()!.clarification!.id, option: this.answer()! } } : {}),
       })

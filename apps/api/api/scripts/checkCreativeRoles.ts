@@ -11,7 +11,6 @@ import { AI_CONFIG, LLMProvider } from '../config/ai.config';
 import { getProvider } from '../config/ai-providers.config';
 import { OPENROUTER_DEFAULT_ROLES } from '../config/openrouter.config';
 import { languagePrompt, planPrompt } from '../../../../packages/graphic-engine/src/author/prompts';
-import { chooseSystem } from '../../../../packages/graphic-engine/src/catalog/choose';
 import { FORMATS } from '../../../../packages/graphic-engine/src/design-system/formats';
 import { buildTokens } from '../../../../packages/graphic-engine/src/design-system/tokens';
 
@@ -58,7 +57,7 @@ const tokens = buildTokens({ brand: { name: 'Marque' }, format: 'slide-16x9' });
 const ctx = { documentType: 'pitch-deck' as const, locale: 'fr', tokens, format: FORMATS['slide-16x9'], allowDark: false, bindings: 'values' as const };
 const plan = planPrompt(ctx, [{ id: 's' }, { id: 't' }], undefined, []);
 const language = languagePrompt(ctx);
-const prompt = chooseSystem('a slide of an investor pitch deck') + plan.system + plan.user + language.system + language.user;
+const prompt = plan.system + plan.user + language.system + language.user;
 ok('les prompts des moteurs ne nomment ni fournisseur ni modèle', !/gemini|openai|gpt-?\d|qwen|claude|llama|openrouter/i.test(prompt));
 
 // Les échelles de modèles (vidéo et livrables graphiques) : le cran choisit le modèle.
@@ -68,7 +67,7 @@ ok('quatre crans seulement (Low, Medium, High, Ultra)', (Object.keys(MODEL_LADDE
 const ladders = Object.keys(MODEL_LADDERS) as (keyof typeof MODEL_LADDERS)[];
 ok('échelles : chaque barreau est un modèle autorisé', ladders.every((l) => levels.every((lv) => isAllowedOpenRouterModel(MODEL_LADDERS[l][lv]))));
 // Les livrables graphiques changent de modèle à chaque cran ; la vidéo change surtout de BUDGET d'essais (plan qualité).
-// 18/11/2026 : UN SEUL MODÈLE à tous les crans (le cran choisit la gamme des gabarits, cf. idem-templates `tier`).
+// 18/11/2026 : UN SEUL MODÈLE à tous les crans (le cran règle la mise en page, pas le modèle).
 ok('un seul modèle : toutes les échelles, tous les crans, tous les rôles par défaut', new Set(ladders.flatMap((l) => levels.map((lv) => MODEL_LADDERS[l][lv]))).size === 1 && new Set(Object.values(OPENROUTER_DEFAULT_ROLES).filter((m) => !/flux|image/.test(m))).size === 1 && MODEL_LADDERS.design.low === TEXT_MODEL);
 ok('le cran ne change ni le modèle ni le plafond d’un rôle', Object.keys(CREATIVE_ROLES).every((r) => new Set(levels.map((lv) => roleConfig(r, 'agents', lv).modelName)).size === 1 && new Set(levels.map((lv) => CREATIVE_ROLES[r].maxOutputTokens[lv])).size === 1));
 ok('aucun modèle fermé dans les échelles (retour aux poids ouverts, 10/11/2026)', Object.values(MODEL_LADDERS).every((l) => Object.values(l).every((m) => !/muse-ember|gpt-6|claude-opus/.test(m))));

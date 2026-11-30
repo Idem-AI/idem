@@ -14,7 +14,7 @@ This repository is the monorepo that contains every IDEM application and shared 
 |---|---|---|---|
 | API | [`apps/api`](apps/api/README.md) | Express, TypeScript, MongoDB, Redis, MinIO | Authentication, projects, AI generation, PDFs, billing and payments |
 | Console | [`apps/main-dashboard`](apps/main-dashboard/README.md) | Angular 20 | The signed-in application (`console.idem.africa`) |
-| Landing | [`apps/landing`](apps/landing/README.md) | Angular 20, prerendered, EN/FR | Public site (`idem.africa`) |
+| Landing | `apps/landing` | Angular 20, prerendered, EN/FR | Public site (`idem.africa`) |
 | Simulator | [`apps/simulation`](apps/simulation/README.md) | Angular 22 | Business stress tests and scenarios |
 | AppGen | [`apps/appgen`](apps/appgen/README.md) | React/Vite + Express | Application generator running in the browser |
 | iDeploy API | [`apps/ideploy-api`](apps/ideploy-api/README.md) | Express, TypeScript, PostgreSQL, BullMQ | Deployment platform back end |
@@ -60,6 +60,10 @@ Run them by hand with `npm run check:secrets` and `npm run check:builds`. Detail
 ## Security
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md). Never open a public issue for a security problem.
+
+## Editions
+
+This repository is the **community edition** of IDEM: it builds and runs on its own. The hosted service at idem.africa adds private modules through documented extension points (page layout, film composition, website sections, art directions, API extensions). See [docs/EDITIONS.md](docs/EDITIONS.md). Contributions are covered by the [CLA](CLA.md).
 
 ## License
 

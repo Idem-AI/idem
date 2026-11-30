@@ -7,7 +7,15 @@ export type VideoFormat = 'story' | 'square' | 'portrait' | 'landscape';
 export type VideoDuration = 6 | 15 | 30 | 60 | 90 | 120 | 180;
 export type VideoQuality = 'standard' | 'hd' | 'premium';
 export type VideoObjective = 'promotion' | 'product' | 'announce' | 'event' | 'opening' | 'testimonial' | 'recruitment';
-export type VideoType = 'kinetic' | 'product' | 'promo' | 'footage' | 'showcase3d' | 'illustrated' | 'slideshow' | 'logo' | 'mix';
+export type VideoType = 'kinetic' | 'product' | 'promo' | 'footage' | 'showcase3d' | 'illustrated' | 'slideshow' | 'logo' | 'mix' | 'appdemo';
+
+/** Film « démo de l'app » : l'application à filmer (une app du projet, ou une adresse que l'utilisateur a le droit de filmer). */
+export interface DemoTarget {
+  source: 'idem-app' | 'url';
+  url: string;
+  device: 'desktop' | 'mobile';
+  name?: string;
+}
 export type VideoMediaKind = 'image' | 'video';
 
 export interface VideoMediaAsset {
@@ -212,6 +220,8 @@ export interface VideoPricing {
   extraFormatFactor: number;
   qualityFactor: Record<VideoQuality, number>;
   rerenderFactor: number;
+  /** Familles plus chères à produire (démo de l'app : ×1,5). */
+  typeFactor?: Partial<Record<VideoType, number>>;
   minRerender: number;
   durations: VideoDuration[];
   formats: VideoFormat[];
@@ -228,18 +238,19 @@ export interface VideoOptions {
 }
 
 /** Même formule que `pricing.ts` côté API (l'API reste l'autorité). */
-export function priceVideo(pricing: VideoPricing, scope: VideoScope): number {
+export function priceVideo(pricing: VideoPricing, scope: VideoScope, type?: VideoType | 'auto'): number {
   const formats = Math.max(1, scope.formats.length);
   return Math.ceil(
     pricing.referenceCost *
       (pricing.durationFactor[String(scope.durationSec)] ?? 1) *
       (1 + pricing.extraFormatFactor * (formats - 1)) *
-      (pricing.qualityFactor[scope.quality] ?? 1),
+      (pricing.qualityFactor[scope.quality] ?? 1) *
+      (pricing.typeFactor?.[type as VideoType] ?? 1),
   );
 }
 
 export function priceExport(pricing: VideoPricing, video: MotionVideo, scope: VideoScope): number {
-  const full = priceVideo(pricing, scope);
+  const full = priceVideo(pricing, scope, video.type);
   const upgrade = Math.max(0, full - (video.paidCredits || 0));
   if (video.exportCount <= 0) return upgrade;
   return upgrade + Math.max(pricing.minRerender, Math.ceil(full * pricing.rerenderFactor));

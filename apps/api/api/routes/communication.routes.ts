@@ -57,6 +57,8 @@ import {
   sfxFileController,
   videoMusicController,
   videoOptionsController,
+  prepareVideoDemo,
+  demoTargetsController,
   enhanceVideoRequestController,
 } from '../controllers/motionVideo.controller';
 import { normalizeScope, videoCost } from '../../../ivision/core/src/video/pricing';
@@ -728,6 +730,16 @@ communicationRoutes.get(`/${resource}/:projectId/videos/options`, authenticate, 
 
 /**
  * @openapi
+ * /project/communication/{projectId}/videos/demo-targets:
+ *   get:
+ *     tags: [Communication]
+ *     summary: The project's apps (built or deployed with IDEM) that an "App demo" film can show.
+ *     security: [{ bearerAuth: [] }]
+ */
+communicationRoutes.get(`/${resource}/:projectId/videos/demo-targets`, authenticate, demoTargetsController);
+
+/**
+ * @openapi
  * /project/communication/{projectId}/videos/enhance:
  *   post:
  *     tags: [Communication]
@@ -795,8 +807,10 @@ communicationRoutes.post(
     next();
   },
   // Le prix suit le PÉRIMÈTRE choisi (2 × la charte au périmètre de référence), puis le cran de créativité.
+  // La démo d'app vérifiée avant le débit (cible du projet ou consentement), son compte retiré du corps.
+  prepareVideoDemo,
   requireCredits('business', 'motion_video', {
-    resolve: withCreativity('business', 'motion_video', async (req) => ({ action: 'motion_video', cost: videoCost(normalizeScope(req.body?.scope)) })),
+    resolve: withCreativity('business', 'motion_video', async (req) => ({ action: 'motion_video', cost: videoCost(normalizeScope(req.body?.scope), String(req.body?.type ?? '')) })),
   }),
   createVideoController
 );
@@ -839,8 +853,10 @@ communicationRoutes.post(
     }
     next();
   },
+  // La démo d'app vérifiée avant le débit (cible du projet ou consentement), son compte retiré du corps.
+  prepareVideoDemo,
   requireCredits('business', 'motion_video', {
-    resolve: withCreativity('business', 'motion_video', async (req) => ({ action: 'motion_video', cost: videoCost(normalizeScope(req.body?.scope)) })),
+    resolve: withCreativity('business', 'motion_video', async (req) => ({ action: 'motion_video', cost: videoCost(normalizeScope(req.body?.scope), String(req.body?.type ?? '')) })),
   }),
   createVideoStreamController
 );

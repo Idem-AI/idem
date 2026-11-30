@@ -1,5 +1,5 @@
 /**
- * VIDÉOS MOTION DESIGN — l'orchestrateur (moteur HyperFrames, catalogue `idem-templates`).
+ * VIDÉOS MOTION DESIGN — l'orchestrateur (moteur HyperFrames, compositeur de films `./catalog`).
  *
  *   1. compréhension   la demande lue en entier (scénario, textes mot pour mot, langue), l'intention ;
  *   2. direction       le directeur invente le film (concept, bible, idée par scène) — dès Medium ;
@@ -22,6 +22,9 @@ import path from 'path';
 import logger from '../runtime/logger';
 import { libraryAnimationAssets } from './assets/lottie';
 import { DemoDevice, recordDemo } from './assets/demo';
+import { DemoFilmError, runDemoFilm, type DemoFilm } from './demo/director';
+import { demoBeds } from './demo/sound';
+import type { DemoLogin, DemoTarget } from './demo/types';
 import { coreHost, requirePort } from '../runtime/host';
 import { atLeast, CreativityLevel, normalizeCreativity } from '../creativity/levels';
 import type { AgentCall } from '../creativity/orchestrator';
@@ -81,13 +84,11 @@ import { seekableClip } from './rendering/ffmpeg';
 import { buildComposition, CompositionInput, CompositionMedia } from './rendering/hyperframes/composition';
 import { probeComposition, ProbeFile } from './rendering/hyperframes/probe';
 import { renderHyperFrames } from './rendering/hyperframes/render';
-import { shapeCadence } from './catalog/metrics';
 import { sanitizeLogoSvg } from './rendering/logo-svg';
 import { naturalColourModifier } from '../../../../../packages/design-tools/src';
 import { foleyGenUrl, generatedFoley, generatedMusic, musicGenUrl } from './audio/generated';
-import type { SceneMedia as SceneMediaPrep } from './catalog/graph';
-import { ComposeInput, composeFilmFromCatalog, ComposedScene, nextSceneConfig, reassembleFilm, reviseSceneConfig } from './catalog/compose';
-import type { FilmFormatId, SceneConfig } from './catalog/types';
+import { ComposeInput, composeFilmFromCatalog, ComposedScene, nextSceneConfig, reassembleFilm, reviseSceneConfig, shapeCadence } from './catalog';
+import type { FilmFormatId, SceneConfig, SceneMedia as SceneMediaPrep } from './catalog';
 import { refineCues } from './audio/sfx';
 import { exportCost, normalizeScope, videoCost } from './pricing';
 import { recordFromVideo } from './record';
@@ -133,7 +134,12 @@ export interface CreateVideoInput {
    * Une DÉMO PRODUIT à filmer (`assets/demo.ts`) : l'interface publique `url` est parcourue par un agent selon `goal`
    * (par défaut la demande), chaque écran devient un média avec le point de l'action (zoom automatique).
    */
-  demo?: { url: string; goal?: string; device?: DemoDevice };
+  demo?: { url: string; goal?: string; device?: DemoDevice; target?: DemoTarget; plan?: string };
+  /**
+   * Film « démo de l'app » (`type: 'appdemo'`) : le compte de démo, résolu par l'hôte au moment de la connexion
+   * (usage unique, jamais persisté). Absent : seules les pages publiques sont filmées.
+   */
+  resolveDemoLogin?: () => Promise<DemoLogin | null>;
   /** Le personnage de voix voulu (plan du calendrier) : il l'emporte sur celui que propose le directeur de création. */
   voicePersona?: string;
 }
@@ -407,10 +413,12 @@ export class MotionVideoService {
     ];
   }
 
-  private async readIntent(userId: string, input: CreateVideoInput, brief: VideoBrief, spec: RequestSpec, brandMedia: { url: string; kind?: 'screen' | 'photo'; note?: string }[], creativity: CreativityLevel): Promise<VideoIntentSpec> {
+  private async readIntent(userId: string, input: CreateVideoInput, brief: VideoBrief, spec: RequestSpec, brandMedia: { url: string; kind?: 'screen' | 'photo'; note?: string }[], creativity: CreativityLevel, projectId?: string): Promise<VideoIntentSpec> {
     const classify: ClassifyInput = { request: brief.request || `${brief.message}\n${brief.details || ''}`, spec, assets: this.intentAssets(brief.media || [], brandMedia), requestedType: VIDEO_TYPES.includes(input.type as VideoType) ? (input.type as VideoType) : 'auto', brandHasScreens: brandMedia.some((m) => m.kind === 'screen'), language: spec.language };
     let intent = classifyVideoIntent(classify);
-    intent = await refineVideoIntent(intent, classify.request, this.writer(userId, 'mechanical', 'video.intent-classifier'));
+    // Type laissé libre et une application à filmer dans le projet : l'agent décide aussi s'il s'agit d'une démo d'app.
+    const appAvailable = !input.demo && (!input.type || input.type === 'auto') && Boolean(projectId && (await this.store.demoTargets?.(userId, projectId).catch(() => []))?.length);
+    intent = await refineVideoIntent(intent, classify.request, this.writer(userId, 'mechanical', 'video.intent-classifier'), { appAvailable });
     if (input.clarification) {
       const question = clarifyVideoIntent(intent, classify);
       if (question && question.id === input.clarification.id) intent = applyClarification(intent, question, input.clarification.option);
@@ -428,7 +436,7 @@ export class MotionVideoService {
     const brief = normalizeBrief(input.brief, input.language);
     const { brandMedia } = await this.brandContext(userId, projectId);
     const read = await readRequest(brief.request || brief.message, { fallbackLanguages: [input.language], skipReader: true });
-    const intent = await this.readIntent(userId, { ...input, scope: undefined } as CreateVideoInput, brief, { ...read.spec, language: brief.language || read.spec.language }, brandMedia, normalizeCreativity(input.creativity));
+    const intent = await this.readIntent(userId, { ...input, scope: undefined } as CreateVideoInput, brief, { ...read.spec, language: brief.language || read.spec.language }, brandMedia, normalizeCreativity(input.creativity), projectId);
     const classify: ClassifyInput = { request: brief.request || brief.message, spec: read.spec, assets: this.intentAssets(brief.media || [], brandMedia), brandHasScreens: brandMedia.some((m) => m.kind === 'screen'), language: intent.language };
     return { intent, interpretation: describeVideoIntent(intent), clarification: clarifyVideoIntent(intent, classify) };
   }
@@ -493,7 +501,15 @@ export class MotionVideoService {
     if ((!brief.musicMood || brief.musicMood === 'auto') && content.musicMood) brief.musicMood = content.musicMood;
     const rawScope = (input.scope && typeof input.scope === 'object' ? input.scope : {}) as Record<string, unknown>;
     const scope = rawScope.durationSec || !content.durationSec ? input.scope : { ...rawScope, durationSec: content.durationSec };
-    return { ...input, brief, scope, type: input.type || content.type || 'auto', ...(content.voicePersona && !input.voicePersona ? { voicePersona: content.voicePersona } : {}) };
+    const type = input.type && input.type !== 'auto' ? input.type : content.type || input.type || 'auto';
+    // Une démo d'app prévue au calendrier : l'application du contenu (ou la première du projet), son plan déjà écrit
+    // sert de trame au scénariste (aucun appel de plus).
+    let demo = input.demo;
+    if (type === 'appdemo' && !demo) {
+      const target = content.demoTarget ?? (await this.store.demoTargets?.(userId, projectId).catch(() => []))?.[0];
+      if (target) demo = { url: target.url, target, device: target.device, ...(content.request ? { plan: content.request } : {}) };
+    }
+    return { ...input, brief, scope, type, ...(demo ? { demo } : {}), ...(content.voicePersona && !input.voicePersona ? { voicePersona: content.voicePersona } : {}) };
   }
 
   // ── Médias ────────────────────────────────────────────────────────────────
@@ -716,9 +732,9 @@ export class MotionVideoService {
 
   // ── Le rendu HyperFrames (plan qualité créative) ─────────────────────────────
 
-  // ── Le CATALOGUE vidéo (11/11/2026) : les scènes HTML assemblées par le code depuis le dépôt `idem-templates` ──
+  // ── La COMPOSITION des scènes : le compositeur de films (`./catalog`) ──
 
-  /** Ce que le catalogue lit d'un film : scènes (rôle, énergie, textes, médias, temps fort), marque, formats, cran. */
+  /** Ce que le compositeur lit d'un film : scènes (rôle, énergie, textes, médias, temps fort), marque, formats, cran. */
   private catalogInput(userId: string, projectId: string, video: MotionVideo, brand: FilmBrand, level: CreativityLevel): ComposeInput {
     const film = video.film!;
     const byId = new Map((video.media || []).map((m) => [m.id, m]));
@@ -753,6 +769,7 @@ export class MotionVideoService {
         ...(sc.energy ? { energy: sc.energy } : {}),
         ...(beat ? { beat: { bpm: beat.bpm, first: round3(((((beat.offset || 0) - sc.start) % period) + period) % period), ...localGrid(sc.start, sc.duration) } } : {}),
         ...(spokenOf(sc.key) ? { spoken: spokenOf(sc.key) } : {}),
+        ...(sc.demo ? { demo: sc.demo } : {}),
       })),
       film: { title: film.title, concept: film.concept, style: video.brief.style, seed: film.seed },
       brand: { name: brand.tokens.name, hasLogo: Boolean(brand.tokens.logo?.light), hasDarkLogo: Boolean(brand.tokens.logo?.dark), line: [brand.tokens.name, (brand.art || '').split('\n')[0]].filter(Boolean).join(' · ').slice(0, 220), ...(brand.styleId ? { direction: brand.styleId } : {}) },
@@ -942,7 +959,8 @@ export class MotionVideoService {
     const film = video.film!;
     const project = await this.hyperframesProject(video, brand, format, 'render', video.scope.quality);
     const cues = await this.filmCues(video, o.sfxFiles, o.musicFile);
-    const ambience = await this.foleyBeds(video);
+    // Les bruitages des clips générés, et les sons réels d'une démo d'app (clics, clavier, souffle des cartes).
+    const ambience = [...(await this.foleyBeds(video)), ...(video.sfx?.enabled === false ? [] : demoBeds(film))];
     const out = await renderHyperFrames({
       ...(ambience.length ? { ambience } : {}),
       html: project.html,
@@ -1034,7 +1052,7 @@ export class MotionVideoService {
     const read = await readRequest(request, { fallbackLanguages: [input.language, ctx.brand.voice.language], writer: this.writer(userId, 'mechanical', 'video.reader') });
     const spec: RequestSpec = { ...read.spec, language: brief.language || read.spec.language };
     const language = spec.language || brief.language || 'fr';
-    const intent = await this.readIntent(userId, input, brief, spec, ctx.brandMedia, creativity);
+    const intent = await this.readIntent(userId, input, brief, spec, ctx.brandMedia, creativity, projectId);
     // Les médias du film : imports d'abord, puis les images de la marque (captures, photos).
     const uploads = (brief.media || []).filter((m) => m.kind === 'image' || m.kind === 'video');
     const assets: VideoMediaAsset[] = [];
@@ -1043,8 +1061,35 @@ export class MotionVideoService {
     for (const b of brandMedia.filter((b) => !uploads.some((u) => u.url === b.url)).slice(0, 6)) assets.push({ id: `m${assets.length + 1}`, kind: 'image', url: b.url, origin: 'library', name: b.note.slice(0, 200) });
     // La petite sélection d'animations (Lottie rendues en clips transparents) : proposée, jamais imposée.
     for (const a of await libraryAnimationAssets(this.mediaStorage(), ctx.film.tokens.colors.primary).catch(() => [])) assets.push({ ...a, id: `m${assets.length + 1}` });
+    // FILM « DÉMO DE L'APP » : l'application filmée par le réalisateur de démo (connexion, cartes, UN appel de
+    // scénario, captures) ; son storyboard remplace celui du planificateur (aucun autre appel).
+    // Démo décidée par l'agent (type libre, une application dans le projet) : la première application du projet.
+    const detected = !input.demo && intent.appDemo ? (await this.store.demoTargets?.(userId, projectId).catch(() => []))?.[0] : undefined;
+    const demoTarget: DemoTarget | undefined = detected ?? (input.type === 'appdemo' && (input.demo?.target?.url || input.demo?.url) ? input.demo.target ?? { source: 'url', url: input.demo.url, device: input.demo.device ?? 'desktop' } : undefined);
+    let demoFilm: DemoFilm | undefined;
+    if (demoTarget) {
+      emit('storyboard', 'running', { demo: 'capturing', url: demoTarget.url });
+      demoFilm = await runDemoFilm({
+        target: demoTarget,
+        goal: input.demo?.goal || request,
+        language: brief.language || spec.language || 'fr',
+        durationSec: scope.durationSec,
+        brand: { name: ctx.brand.brandName, line: `${ctx.brand.voice.valueProposition || ''}`.slice(0, 200) },
+        ...(input.demo?.plan ? { plan: input.demo.plan } : {}),
+        storage: this.mediaStorage(),
+        folder: `users/${userId}/projects/${projectId}/videos/${videoId}/demo`,
+        call: this.callContext(userId, projectId, creativity),
+        ...(input.resolveDemoLogin ? { resolveLogin: input.resolveDemoLogin } : {}),
+        onProgress: (stage, data) => emit('storyboard', 'running', { demo: stage, ...(data || {}) }),
+      }).catch((error) => {
+        logger.warn('video.appdemo_failed', { event: 'video.appdemo_failed', videoId, error: (error as Error).message });
+        throw new VideoInputError(error instanceof DemoFilmError ? error.message : 'demo_capture_failed');
+      });
+      for (const a of demoFilm.assets) assets.push(a);
+      trace('video.demo-script', demoFilm.run, true);
+    }
     // La démo produit demandée : ses écrans (avec le point de chaque action) rejoignent les médias du film.
-    if (input.demo?.url) {
+    if (input.demo?.url && !demoTarget) {
       const shots = await recordDemo({ url: input.demo.url, goal: input.demo.goal || request, device: input.demo.device, storage: this.mediaStorage(), folder: `users/${userId}/projects/${projectId}/videos/demo`, call: this.callContext(userId, projectId, creativity) }).catch((error) => {
         logger.warn('video.demo_failed', { error: (error as Error).message });
         return [];
@@ -1096,7 +1141,7 @@ export class MotionVideoService {
     emit('concept', 'done', concept ? { title: concept.title, concept: concept.concept } : conceived ? { failed: conceived.run.failure || 'unreadable' } : { inStoryboard: true });
     emit('storyboard', 'running');
     const timeline = spec.mode === 'script' && spec.scenes.length ? sceneTimeline(spec, scope.durationSec) : input.reference ? referenceTimeline(input.reference, scope.durationSec) : undefined;
-    const planned = await runPlanner(call, filmBrief, concept, timeline);
+    const planned = demoFilm ? { storyboard: demoFilm.storyboard, runs: [] as ModelRun[] } : await runPlanner(call, filmBrief, concept, timeline);
     planned.runs.forEach((r, i) => trace(`video.planner${i ? `:${i + 1}` : ''}`, r, !!planned.storyboard && i === planned.runs.length - 1));
     if (!planned.storyboard || !planned.storyboard.scenes.length) {
       const failure = planned.runs[planned.runs.length - 1]?.failure;
@@ -1105,7 +1150,7 @@ export class MotionVideoService {
     const sb: Storyboard = planned.storyboard;
     // La cadence (22/11/2026) : un film sans voix ni scénario ni modèle aux durées presque égales est un diaporama ; le
     // code module ses durées selon le rôle de chaque scène, à durée totale égale.
-    if (!brief.voice && spec.mode !== 'script' && !input.reference) {
+    if (!brief.voice && spec.mode !== 'script' && !input.reference && !demoFilm) {
       const shaped = shapeCadence(sb.scenes, scope.durationSec);
       let at = 0;
       sb.scenes = shaped.map((s) => {
@@ -1151,6 +1196,7 @@ export class MotionVideoService {
         media: s.media,
         ...(s.needs.length ? { needs: s.needs } : {}),
         ...(s.voice ? { voiceText: s.voice } : {}),
+        ...(demoFilm?.specs[i] ? { demo: demoFilm.specs[i] } : {}),
         status: 'planned' as const,
       })),
     };
@@ -1224,7 +1270,9 @@ export class MotionVideoService {
     const screens = new Set([...brandMedia.filter((b) => b.kind === 'screen').map((b) => b.url), ...assets.filter((m) => m.prep?.screen).map((m) => m.url)]);
     if (assets.length) {
       emit('media', 'running', { preparing: assets.length });
-      const prepared = await mapLimit(assets, 3, (m) => prepareMedia(m, { storage: this.mediaStorage(), folder: `users/${userId}/projects/${projectId}/videos/${videoId}/prepared`, formats: scope.formats, grade: plan.design.grade, brandHex: plan.design.colors.primary, screen: screens.has(m.url) }));
+      // Les captures d'une démo d'app restent telles quelles (taille exacte : le runtime y vise des pixels).
+      const demoIds = new Set(demoFilm?.assets.map((a) => a.id) ?? []);
+      const prepared = await mapLimit(assets, 3, (m) => (demoIds.has(m.id) ? Promise.resolve(m) : prepareMedia(m, { storage: this.mediaStorage(), folder: `users/${userId}/projects/${projectId}/videos/${videoId}/prepared`, formats: scope.formats, grade: plan.design.grade, brandHex: plan.design.colors.primary, screen: screens.has(m.url) })));
       assets.splice(0, assets.length, ...prepared);
       emit('media', 'done', { prepared: prepared.filter((m) => m.prep).length, graded: prepared.filter((m) => m.prep?.graded).length });
     }
@@ -1233,7 +1281,8 @@ export class MotionVideoService {
     let video: MotionVideo = {
       id: videoId,
       title: film.title,
-      type: VIDEO_TYPES.includes(input.type as VideoType) ? (input.type as VideoType) : undefined,
+      type: demoTarget ? 'appdemo' : VIDEO_TYPES.includes(input.type as VideoType) ? (input.type as VideoType) : undefined,
+      ...(demoTarget ? { demo: { target: demoTarget, ...(demoFilm?.capture.login ? { login: demoFilm.capture.login } : {}) } } : {}),
       media: assets,
       ...(sfx ? { sfx } : {}),
       brief: { ...brief, spec, intent },
@@ -1506,7 +1555,7 @@ export class MotionVideoService {
 
   quoteExport(video: MotionVideo, scopeInput?: unknown): { cost: number; scope: VideoScope } {
     const scope = scopeInput ? { ...normalizeScope(scopeInput), durationSec: video.scope.durationSec } : video.scope;
-    return { cost: exportCost({ paidCredits: video.paidCredits, exportCount: video.exportCount, scope, creativity: normalizeCreativity(video.creativity) }), scope };
+    return { cost: exportCost({ paidCredits: video.paidCredits, exportCount: video.exportCount, scope, creativity: normalizeCreativity(video.creativity), ...(video.type ? { type: video.type } : {}) }), scope };
   }
 
   async getVideo(userId: string, projectId: string, videoId: string): Promise<MotionVideo | null> {
@@ -1572,7 +1621,7 @@ export class MotionVideoService {
       scope,
       status: 'rendering',
       renders: renders(v.renders),
-      paidCredits: opts.prerender ? v.paidCredits : Math.max(v.paidCredits, videoCost(scope)),
+      paidCredits: opts.prerender ? v.paidCredits : Math.max(v.paidCredits, videoCost(scope, v.type)),
       updatedAt: new Date().toISOString(),
     }));
     if (!updated) return null;
@@ -1601,7 +1650,7 @@ export class MotionVideoService {
     const live = withLiveProgress(video);
     const render = live.renders.find((r) => r.format === format && isRenderFresh(video, r));
     if (render && !render.prerender) return { state: 'ready' };
-    if (render?.prerender) return { state: 'claim', cost: exportCost({ paidCredits: video.paidCredits, exportCount: video.exportCount, scope: video.scope, creativity: normalizeCreativity(video.creativity) }) };
+    if (render?.prerender) return { state: 'claim', cost: exportCost({ paidCredits: video.paidCredits, exportCount: video.exportCount, scope: video.scope, creativity: normalizeCreativity(video.creativity), ...(video.type ? { type: video.type } : {}) }) };
     if (isJobActive(video.id)) {
       const r = live.renders.find((x) => x.format === format && (x.status === 'rendering' || x.status === 'queued'));
       return { state: 'busy', progress: r?.progress || 0 };

@@ -10,7 +10,7 @@ import { transcribe, transcriptionAvailable } from '../../../ivision/core/src/mo
  * Passerelle de transcription, par clé de service (`INTERNAL_API_KEY`) — plan du 29/11/2026, fichier 02 § 6.1.
  *
  * La même transcription que le montage d'iVision : Whisper en local (whisper.cpp), sans service tiers ; l'audio ne
- * quitte pas le serveur. Sert aux services qui lisent des vidéos de candidature (iJury) ; le fichier est effacé dès
+ * quitte pas le serveur. Sert aux services qui lisent des vidéos de candidature ; le fichier est effacé dès
  * la transcription faite.
  *
  *   POST /internal/transcribe?language=fr   corps : le fichier audio ou vidéo (application/octet-stream)

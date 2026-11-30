@@ -4258,7 +4258,28 @@
             "media": "Attached files"
           },
           "launch": "Create the video",
-          "editRequest": "Edit my request"
+          "editRequest": "Edit my request",
+          "demo": {
+            "title": "App demo",
+            "toggle": "Make a demo of my app",
+            "toggleHint": "IDEM goes through your app, films its screens (cursor, typing, zooms) and explains them with a voice-over.",
+            "which": "Which app?",
+            "other": "Another address",
+            "noApps": "No IDEM app in this project: enter its address.",
+            "urlLabel": "App address",
+            "urlPlaceholder": "https://my-app.com",
+            "consent": "I confirm I have the right to film this app.",
+            "device": "Filmed on",
+            "desktop": "Computer",
+            "mobile": "Phone",
+            "loginToggle": "My app requires a login",
+            "loginHint": "Give a demo account (not your personal account). It is used once during the capture, never stored or shown to the AI, and the password never appears in the video.",
+            "username": "Username or email",
+            "password": "Password",
+            "loginUrl": "Login page (optional)",
+            "loginUrlPlaceholder": "https://my-app.com/login",
+            "summary": "App filmed"
+          }
         },
         "detail": {
           "back": "My videos",
@@ -4366,6 +4387,11 @@
             "label": "Combined video",
             "hint": "Several techniques in one video: 3D, clips, typography, animation",
             "uses": "Whatever serves the message"
+          },
+          "appdemo": {
+            "label": "App demo",
+            "hint": "Your app on screen: cursor, typing, zooms and voice-over",
+            "uses": "Your app (address or IDEM app)"
           }
         },
         "sfx": {

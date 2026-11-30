@@ -13,7 +13,7 @@
  *   npm run check:site-style
  */
 import { keepGestures, personalityOf, seedConfig, STYLE_LANGUAGES, type Family } from '../src/siteEngine/designConfig.js';
-import { markSurface } from '../src/siteEngine/sectionCatalog/assemble.js';
+import { markSurface } from '../src/siteEngine/sectionCatalog/index.js';
 import { compiler } from '../src/siteEngine/template.js';
 import type { ProjectModel } from '../src/types/project.js';
 

@@ -7,4 +7,3 @@
 Aperçu : `http://localhost:3001/og/fr/home.html` (…`.png` pour l'image).
 Tout rendre : `npm run og:render -- tmp/og`.
 
-Mode d'emploi complet : [`docs/SEO.md`](../../../../docs/SEO.md).

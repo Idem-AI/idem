@@ -1,38 +1,11 @@
 # Deployment
 
-Pushing to `main` deploys the applications it changed to production. iDeploy (API and web) also deploys `dev` to staging. There is no manual release step.
-
 ## Checks before code reaches GitHub
 
 Git hooks, installed by `npm install`:
 
 - **pre-commit**: secret scan of the staged changes (`scripts/git-hooks/check-secrets.mjs`).
 - **pre-push**: build of every application changed by the pushed commits (`scripts/git-hooks/check-builds.mjs`). A failing build blocks the push.
-
-## GitHub Actions
-
-| Workflow | Runs on | Does |
-| --- | --- | --- |
-| `ci.yml` | push and PR to `main`, `dev` | Detects changed apps; Prettier and ESLint (not blocking yet); builds the iDeploy API and type-checks iDeploy web |
-| `security.yml` | push and PR to `main`, `dev` | gitleaks on the pushed commits; `npm audit` fails on critical production vulnerabilities; checks the three copies of the secret loader are identical |
-| `deploy-<app>.yml` | push to `main` touching that app (`ideploy-api`, `ideploy-web`: also `dev`) | Builds and deploys one application (below) |
-| `docker-build-push.yml` | called by other workflows | Multi-architecture image build to GHCR |
-| `smart-deploy.yml` | manual only | Legacy; replaced by the per-app workflows |
-
-All actions are pinned to commit SHAs, and every workflow declares least-privilege `permissions`.
-
-## How an application is deployed
-
-Each `deploy-<app>.yml` connects to the production server over SSH and:
-
-1. updates the repository checkout (`/root/idem`) to the pushed commit;
-2. builds `Dockerfile/prod/Dockerfile.<app>` into `ghcr.io/idem-ai/<image>:<commit>` (`<commit>-staging` for staging) and pushes it;
-3. sets that tag in `/root/application/docker-compose.prod.yml` (or `docker-compose.staging.yml`);
-4. pulls and restarts that service only.
-
-Rollback: set the previous image tag in the Compose file and `docker-compose up -d <service>`.
-
-Secrets are not part of the images: back ends read them from Infisical at start-up, each with its own machine identity. See [Configuration and secrets](CONFIGURATION.md).
 
 ## Dockerfiles
 
@@ -63,7 +36,6 @@ Two services, `ivision-api` (port 3006) and `ivision-web`, deployed by `deploy-i
 3. **Non-secret configuration** of `ivision-api`: `IDEM_API_URL`, `IVISION_API_URL` (its public URL), `IVISION_ALLOWED_ORIGINS` (the iVision front and the dashboard), `MONGODB_*`, `MINIO_*` (same MongoDB and MinIO as the API).
 4. **Front build** (`.env` of the server checkout): `IVISION_API_URL`, `SERVICES_API_URL`, `SERVICES_DASHBOARD_URL` — the build fails if one is missing.
 5. **IDEM side.** Add the iVision front origin to the API's `CORS_ALLOWED_ORIGINS` (it reads `/auth/profile` with the session cookie) and `SERVICES_IVISION_URL` to the dashboard's `.env` (login redirect and « Ouvrir dans iVision »).
-6. **Compose and domains** (done on the production server): `ivision-api` and `ivision-web` are in `/root/application/docker-compose.prod.yml`; nginx serves `ivision.idem.africa` (front) and `api-ivision.idem.africa` (API) with one Let's Encrypt certificate (`ivision.idem.africa`). The Infisical machine identity of `ivision-api` goes in `/root/application/infisical/ivision-api.env`. The workflows only swap image tags.
 
 The IDEM API image now also compiles `apps/ivision/core`: `deploy-api.yml` runs on changes there.
 
@@ -141,7 +113,6 @@ The request carries the application's files (up to 9 MB of source, more once enc
 
 - **Database**: the `application_sources` table (code sent by iCode, no Git repository) is created by `migrate:up`, which the container runs at every start (`scripts/start-provisioned.sh`). Nothing to run by hand; check the start-up log after the first deploy.
 - **Addresses `monapp.ideploy.site`**: optional. Without a Namecheap account, applications keep the automatic `*.sslip.io` address. The domain is written in the code (`api/config/platform-domain.config.ts`), not in the environment: an old `IDEPLOY_PLATFORM_DOMAIN` is ignored. The `ideploy.site` and `idem.africa` zones must both be in the Namecheap account (the second one only while old addresses are migrated).
-- **Migration from `idem.africa`**: at every start, the API moves applications still at `<name>.idem.africa` to `<name>.ideploy.site` (same name; an id is added only when it is taken), routes the new address or redeploys, removes the old record, emails each owner, and sends a report to `beta@idem.africa`, including "already done" when nothing was left. See `api/services/domain-migration.service.ts`. Logs: `event=domain_migration.*`.
 - **Same address at every publish**: a code upload (iCode) under a name already published in the workspace updates that application instead of creating `name-<id>`. Owners can choose the name of the free address (« Personnaliser », `PUT /applications/:uuid/platform-address`).
 
 | Variable | Where | Value |
@@ -160,7 +131,7 @@ On the Namecheap side, `NAMECHEAP_CLIENT_IP` must be in the API whitelist (Profi
 
 Applications run on a server marked `idem_managed`; their `A` record points at its public IP. That server needs:
 
-- iDeploy's Traefik proxy started (iDeploy web → server → Proxy). Traefik holds ports 80 and 443 and obtains the Let's Encrypt certificates, so those ports must be open and **not used by another web server**. If the managed server is also the host whose nginx serves `idem.africa`, nginx must hand the application hosts to Traefik, or applications must run on another server.
+- iDeploy's Traefik proxy started (iDeploy web → server → Proxy). Traefik holds ports 80 and 443 and obtains the Let's Encrypt certificates, so those ports must be open and **not used by another web server**.
 - `nixpacks` installed, for the back end of a complete application. iDeploy's server setup installs it.
 - Docker able to pull `node:20-alpine` and `nginx:alpine` (the static build).
 
@@ -177,28 +148,3 @@ Applications run on a server marked `idem_managed`; their `A` record points at i
 
 To turn the addresses off, remove the `NAMECHEAP_*` credentials and restart the iDeploy API. Records already created stay in the zone; delete them by hand if needed.
 
-## CI/CD
-
-Every service has a small `deploy-<service>.yml` that calls `.github/workflows/_service.yml`:
-
-| Event | What happens |
-| --- | --- |
-| Pull request to `dev` or `main` | The image is built on a GitHub runner. Nothing is pushed: the PR shows whether it builds. |
-| Push to `dev` | Built and pushed as `ghcr.io/idem-ai/<image>:<sha>-staging`. No staging deployment. |
-| Push to `main` | Built and pushed as `<sha>`, then deployed: on the production server, the service's `image:` line in `/root/application/docker-compose.prod.yml` takes the new tag, then `docker compose pull` and `up -d` for that service only. |
-
-Nothing is built on the production server any more: builds filled its disk and held the deploy lock for up to 30 minutes.
-
-**Secrets of the repository**
-
-| Secret | Use |
-| --- | --- |
-| `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY` | The deploy step (SSH to the production server). |
-| `PROD_BUILD_ENV` | The `.env` the front ends are built with. **Public values only** (addresses `SERVICES_*`, `IVISION_API_URL`, `VITE_*`, `REACT_APP_*`, flags): never a password or an API key, they would end up in a bundle. |
-| `GHCR_USER`, `GHCR_TOKEN` (optional) | A token with `write:packages`. Needed while the existing ghcr.io packages are not linked to this repository (package settings → *Manage Actions access* → add `Idem-AI/idem` with *Write*). Once linked, the job's own token is enough and these can be removed. |
-
-A service is deployed only if it is declared in `docker-compose.prod.yml`; otherwise the deploy step stops and says so. `deploy-chart.yml` builds and pushes but does not deploy: the running `idem-chart` container comes from `/root/idem/docker-compose.prod.yml`, not from the production compose file.
-
-## Known gaps
-
-- The nginx front-end images run nginx as root inside the container.

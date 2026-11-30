@@ -56,7 +56,7 @@ export const PREPAID_ACCOUNTS = ['appgen', 'icode_pass', 'vitrine_days'] as cons
 export type PrepaidAccount = (typeof PREPAID_ACCOUNTS)[number];
 
 /**
- * Crédits de programme (iÉlan, cohortes, partenaires) : un compte par programme, `programme:<id>`, jamais le
+ * Crédits de programme (lauréats, cohortes, partenaires) : un compte par programme, `programme:<id>`, jamais le
  * portefeuille. Non remboursables, non transférables, consommés AVANT le portefeuille sur les services que le
  * programme couvre, et expirés à la fin de la convention (plan du 29/11/2026, fichier 03 § 3).
  */

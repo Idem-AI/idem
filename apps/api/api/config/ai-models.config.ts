@@ -33,8 +33,8 @@ export type ModelLadder = 'design' | 'code' | 'catalog' | 'video-design' | 'vide
 
 /**
  * 18/11/2026 — UN SEUL MODÈLE, À TOUS LES CRANS (décision produit). La logique ne dépend plus d'un modèle puissant :
- * les catalogues de gabarits font la mise en page, le code mesure et assemble. Le CRAN choisit désormais la GAMME
- * des gabarits (idem-templates, champ `tier` : low → ultra, de plus en plus premium), jamais le modèle.
+ * les compositeurs font la mise en page, le code mesure et assemble. Le CRAN règle désormais la RICHESSE
+ * de la mise en page (compositeur), jamais le modèle.
  *
  * Toutes les échelles pointent donc vers `TEXT_MODEL` (DeepSeek V4.1 Flash 1017, cf. `openrouter.config.ts`). La
  * structure est gardée pour une surcharge d'exploitation ponctuelle (`IDEM_LADDER_<ÉCHELLE>_<CRAN>`).

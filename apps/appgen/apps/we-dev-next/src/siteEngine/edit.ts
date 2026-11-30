@@ -14,7 +14,7 @@
  *                le composant est monté avec les données du site (comme à la génération) ; un échec =
  *                rien n'est modifié, et la réponse le dit ;
  *   nouvelle     une section neuve écrite par l'auteur habituel, posée dans la page sans toucher au reste.
- *   mise en forme  une section passée dans une autre composition du catalogue (idem-templates), ses textes gardés ;
+ *   mise en forme  une section passée dans une autre composition (`restyleSection`), ses textes gardés ;
  *   pages        sections retirées ou réordonnées par le code (aucun modèle) ;
  *   code         tout autre fichier du site, quand la demande ne tient dans aucune case : le code est modifié
  *                directement. Une retouche que les blocs RECHERCHER / REMPLACER n'arrivent pas à poser est réécrite
@@ -57,7 +57,7 @@ import { pagesFileOf } from './project.js';
 import { buildSiteMap, DataField, MapComponent, mapIds, readSiteData, renderSiteMap, SiteMap, writeSiteData } from './siteMap.js';
 import { elementSnippet, locateElement, Pointed, PointedElement, touchesElement } from './pointed.js';
 import { layoutMenuOf, loadCatalog, restyleSection, sectionPlanOf } from './editRestyle.js';
-import type { LoadedSectionCatalog } from './sectionCatalog/types.js';
+import type { LoadedSectionCatalog } from './sectionCatalog/index.js';
 import { estimateTokens } from '../utils/tokens.js';
 import { grounded, lineDiff, reviewEdit } from './editVerify.js';
 import { resolveSiteFont } from './redesign/idemClient.js';

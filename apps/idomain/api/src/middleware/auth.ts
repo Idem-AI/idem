@@ -5,7 +5,7 @@
  *
  * Les autres appelants sont des SERVICES, chacun avec sa clé (`x-idomain-key`) :
  *   - l'API IDEM (pack Lancement + domaine, anciennes routes `/billing/domains`) → `IDOMAIN_SERVICE_KEY` ;
- *   - la console d'administration (idem-admin) → `IDOMAIN_ADMIN_KEY`.
+ *   - la console d'administration (admin-console) → `IDOMAIN_ADMIN_KEY`.
  * Une clé n'ouvre que ses propres routes.
  */
 import { NextFunction, Request, Response } from 'express';

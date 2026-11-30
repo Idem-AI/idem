@@ -25,7 +25,7 @@ import { getDirection } from '@idem/graphic-engine';
 import type { CreativityLevel } from '../creativity/levels';
 import { attentionPoint } from './visual.images';
 
-/** Les traitements locaux déclarés par une DA (`image.local` de sa fiche dans idem-templates). */
+/** Les traitements locaux déclarés par une DA (`image.local` de sa fiche). */
 export interface LocalTreatment {
   grain?: number;
   contrast?: number;

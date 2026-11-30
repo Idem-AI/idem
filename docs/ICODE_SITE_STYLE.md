@@ -6,7 +6,7 @@ Les boutons étaient toujours des rectangles qui s'assombrissent au survol, les 
 
 - le survol d'un bouton était écrit en dur dans le composant (`hover:bg-primary/90`), identique partout ;
 - la couleur des bordures était **toujours** `mix(fond, texte, 13 %)`, l'épaisseur 1 px, le trait plein : aucun réglage ne permettait de les faire varier ;
-- les 164 gabarits du catalogue qui utilisent un bouton passent par `<Button>`, mais leurs **cartes sont écrites à la main** (`rounded-card border border-border bg-card p-6`) et le composant `Card` n'apparaît que dans 2 fichiers : aucun geste de carte ne les atteignait ;
+- les sections qui utilisent un bouton passent par `<Button>`, mais leurs **cartes sont écrites à la main** (`rounded-card border border-border bg-card p-6`) et le composant `Card` n'apparaît que dans 2 fichiers : aucun geste de carte ne les atteignait ;
 - deux projets sur six avaient strictement le même réglage.
 
 ## Ce qui a changé
@@ -31,10 +31,10 @@ Les boutons étaient toujours des rectangles qui s'assombrissent au survol, les 
 
 ### Comment ça se propage
 
-- **Les formes** passent par des variables (`--radius-button-shape`, `--radius-card-shape`, `--radius-badge-shape`) que lisent `rounded-button`, `rounded-card` et `rounded-badge`. Elles suivent donc dans **chaque** section, sans qu'aucun gabarit ne les connaisse.
+- **Les formes** passent par des variables (`--radius-button-shape`, `--radius-card-shape`, `--radius-badge-shape`) que lisent `rounded-button`, `rounded-card` et `rounded-badge`. Elles suivent donc dans **chaque** section, sans qu'aucune section ne les connaisse.
 - **Les gestes** sont du CSS émis par le compilateur dans `theme.generated.css`. Il n'embarque que le geste choisi par le projet (6 Ko par site en tout, 1,7 Ko en gzip). Les déplacements ne jouent que si l'utilisateur ne les refuse pas (`prefers-reduced-motion`), et le survol seulement sur les appareils qui en ont un (`hover: hover`).
 - **Les bordures** : le trait suit `* { border-style: var(--border-style) }`, et leur teinte est dérivée du ton choisi.
-- **Les cartes à la main** : `markSurface` (dans `sectionCatalog/assemble.ts`) marque `ds-card` une boîte qui a les coins d'une carte, du rembourrage et une bordure ou un fond. Elle marque `ds-tile` une tuile d'image rognée. Elle ne marque jamais un cadre de média (`aspect-*`), un calque posé sur une image, un bandeau plein (`bg-primary`) ni une mosaïque. Le marquage s'applique à l'assemblage du catalogue **et** au code écrit par le modèle (`publish` dans l'orchestrateur), sans republier le catalogue.
+- **Les cartes à la main** : `markSurface` (exporté par `sectionCatalog/`) marque `ds-card` une boîte qui a les coins d'une carte, du rembourrage et une bordure ou un fond. Elle marque `ds-tile` une tuile d'image rognée. Elle ne marque jamais un cadre de média (`aspect-*`), un calque posé sur une image, un bandeau plein (`bg-primary`) ni une mosaïque. Le marquage s'applique à l'assemblage du catalogue **et** au code écrit par le modèle (`publish` dans l'orchestrateur), sans republier le catalogue.
 - **Spécificité** : un geste `.ds-button:hover` l'emporte sur l'état de repos d'une classe utilitaire, mais cède, à égalité, à un `hover:…` écrit par l'appelant : une section qui veut son propre survol l'obtient.
 
 ### Qui choisit
@@ -71,6 +71,6 @@ Rend la même planche (boutons, badge, champ, cartes à la main, carte du systè
 
 ## Limites
 
-- Le catalogue de sections reste inchangé : la variété vient des jetons et des gestes, pas de nouveaux gabarits. Une section dont la disposition est la même d'un projet à l'autre garde cette disposition (la variété des dispositions est le travail du catalogue et de son choix par gamme).
+- Les compositions de sections restent inchangées : la variété vient des jetons et des gestes. Une section dont la disposition est la même d'un projet à l'autre garde cette disposition.
 - Une carte écrite par le modèle sans les classes `rounded-card` ne reçoit pas le geste : le guide du modèle lui demande de garder ces classes et de ne jamais écrire ses propres survols sur `Button` ou `Card`.
 - Le style de la **refonte** d'un site existant n'imite pas encore la forme de ses boutons : elle reprend couleurs, polices et logo. Lire la forme et le survol des boutons de l'ancien site dans le scan de marque serait la suite logique.

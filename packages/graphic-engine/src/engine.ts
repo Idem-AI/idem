@@ -1,12 +1,11 @@
 /**
- * LE FLUX D'UNE GÉNÉRATION — l'orchestrateur du moteur (2.7, catalogue seul).
+ * LE FLUX D'UNE GÉNÉRATION — l'orchestrateur du moteur.
  *
- *   contenu → médias → matière à plat (clés) → [langage visuel de la marque, plan du document : crans hauts] →
- *   graphe du catalogue filtré et classé par le code → le modèle choisit et règle la configuration (petite réponse
- *   JSON) → le code assemble la page → assainie, remplie, compilée → « s'affiche-t-elle ? » → RenderResult + trace
+ *   contenu → médias → matière à plat (clés) → [langage visuel de la marque, plan du document] →
+ *   disposition de la page par le compositeur (`composer-api.ts`) → assainie, remplie, compilée →
+ *   « s'affiche-t-elle ? » → RenderResult + trace
  *
- * Aucune page n'est écrite librement par un modèle (l'ancien auteur libre est retiré le 11/11/2026). Une composition
- * qui ne s'affiche pas cède la place au candidat suivant, puis au squelette intégré ; ce qui résiste lève
+ * Aucune page n'est écrite librement par un modèle. Ce que le compositeur ne parvient pas à afficher lève
  * `GraphicRenderError` : l'hôte le dit, rien n'est remplacé en silence.
  */
 import type { CreativityLevel, DocumentType, FormatId, Issue } from './contracts/common';
@@ -24,20 +23,16 @@ import { GenerationTrace, TraceRecorder } from './observability/traces';
 import { ENGINE_VERSION, COMPONENT_LIBRARY_VERSION } from './version';
 import { deliverableLine, DocumentContext, DocumentPlan, explorePrompt, IdeaTrack, languagePrompt, parseLanguage, parsePlan, parseTracks, planPrompt, PlannedPage, ReferenceComposition } from './author/prompts';
 import { callModel } from './author/model';
-import { catalogEffortFor, effortFor } from './foundation/effort';
+import { effortFor } from './foundation/effort';
 import { buildContentMap, ContentMap, fixBrandNameTypos } from './runtime/content-map';
 import { expandPage, sanitizeHtml, stripInventedText, withSize } from './runtime/expand';
 import { compileTailwind } from './runtime/tailwind';
 import { checkRender, QualityFrame } from './runtime/check';
 import { directLogo } from './runtime/logo-director';
 import { directPattern, patternTiles, QUIET_STYLES } from './runtime/pattern-director';
-import { catalog as loadCatalog, catalogOverrides, ensureHtml } from './catalog/registry';
-import { assemblePage, capPlainText, pageUnits } from './catalog/assemble';
-import { imageNeedsFor, type ImageNeeds } from './catalog/image-needs';
-import { brandTraits, Candidate, CatalogState, comboFingerprint, compatibleComponents, newCatalogState, nodeMark, rankSkins, readNodeMarks, shortlist } from './catalog/graph';
-import { chooseSystem, chooseUser, parseChoices, parseSkin, skinUser } from './catalog/choose';
-import { CatalogElement, ComponentNode, elementOf, LayoutNode, PageConfig, SkinNode } from './catalog/types';
-import { chunkHtml, fitFigures, flowPieces, measureFlow, packPages, pageTemplate, PieceMetrics } from './catalog/paginate';
+import { openComposer } from './catalog';
+import type { ComposerHost, LayoutChoice, PageComposer, PagePlan, RenderAttempt, Rendered } from './composer-api';
+import { chunkHtml, fitFigures, flowPieces, measureFlow, packPages, pageTemplate, PieceMetrics } from './runtime/paginate';
 import { ALL_AXES, analyzeSaliency, axisLine, decodeVector, encodeVector, imageEmbedding, judgeImage, novelty, PageMetrics, pickAxis, scoreVariant, StartAxis, textEmbedding, VariantScore } from '@idem/design-tools';
 
 export interface DocumentOptions {
@@ -87,47 +82,25 @@ export interface DocumentOptions {
   /** Le nombre de variantes imposé par l'hôte (1 : une seule écriture, quand personne ne choisira). */
   variants?: number;
   /**
-   * La configuration du catalogue ÉPINGLÉE (24/11/2026) : celle que `planSection` a retenue, et pour laquelle l'hôte a
-   * choisi ou généré l'image. Rendue en premier, sans nouveau choix du modèle (les autres ne servent qu'en repli).
+   * La disposition ÉPINGLÉE : celle que `planSection` a retenue, et pour laquelle l'hôte a choisi ou généré l'image.
+   * Rendue en premier, sans nouveau choix.
    */
-  pin?: PageConfig;
+  pin?: LayoutChoice;
 }
 
-/** Ce que la planification d'une page rend : le gabarit retenu et ce qu'il demande à son image. */
 /** Une image provisoire qui réserve la place d'une photo pendant la planification (un pixel transparent). */
 export const PLAN_IMAGE_PLACEHOLDER = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
-export interface PagePlan {
-  config: PageConfig;
-  /** `null` : la composition retenue ne pose aucune image (affiche typographique). */
-  image: ImageNeeds | null;
-  /** Les directions de la composition (DA servie) et sa gamme, pour l'hôte. */
-  directions?: string[];
-}
+export type { PagePlan } from './composer-api';
 
 /** Ce que la mémoire de l'hôte rend pour un document : idées déjà faites, axes déjà servis, empreintes de rendus. */
 interface DocumentMemory {
   ideas: string[];
   axes: string[];
   renders: Float32Array[];
-  /** Les combinaisons du catalogue déjà livrées (portée exigée par le cran) et les habillages de la marque. */
-  templates: string[];
-  skins: string[];
-  /** L'usure des nœuds du catalogue dans les documents récents (marque et compte pleine force, tous les clients moins). */
-  nodes?: Map<string, number>;
 }
 
-/** La portée mondiale de la mémoire du catalogue (Ultra : jamais une combinaison déjà livrée à un autre client). */
-const GLOBAL_CATALOG_SCOPE: FingerprintScope = { documentType: 'catalog', key: 'catalog:global' };
-const CHOOSE_TIMEOUT = 45_000;
 const DIRECTOR_TIMEOUT = 60_000;
-/** La plus petite réduction d'une zone qui reste lisible ; en dessous, la composition est écartée. */
-/** Les nœuds du catalogue qui composent une page : ce qui est mesuré ensuite par l'usage réel. */
-function nodesOf(config: PageConfig): string[] {
-  return [...new Set([config.layout, config.skin, ...(config.gabarit ? [config.gabarit] : []), ...Object.values(config.components ?? {})].filter(Boolean))];
-}
-
-const MIN_ZONE_SCALE = 0.7;
 
 /** La mémoire des idées, par portée (projet, utilisateur, secteur) : 30 jours, les 40 dernières marques. Tous les hôtes s'y tiennent. */
 export const MEMORY_TTL_S = 30 * 24 * 3600;
@@ -142,7 +115,7 @@ const exploreEnabled = (): boolean => process.env.IDEM_QUALITY_EXPLORE !== '0';
 
 /** L'état des interrupteurs du moteur, écrit au démarrage des services : un processus resté sur l'ancien code se voit. */
 export function qualityStatus(): Record<string, boolean> {
-  return { catalog: true, explore: exploreEnabled(), memory: memoryEnabled() };
+  return { composer: true, explore: exploreEnabled(), memory: memoryEnabled() };
 }
 
 export interface SectionOutput {
@@ -224,21 +197,6 @@ export function qualityFrame(section: SectionContent, map: ContentMap, format: F
 /** Les clés des textes SIMPLES : chapô, sur-titre, libellés, légendes, descriptions, paragraphes, notes. */
 const TEXT_KEY = /^(lede)$|\.(text|body|caption|label|note|detail|basis|readingKey|role|usage|description|rationale|statement|hex|family|name|subject|quote)$|\.paragraphs\.\d+$|\.(items|dos|donts|keywords)\.\d+$/;
 
-interface Rendered {
-  template: string;
-  html: string;
-  head: string;
-  png?: Buffer;
-  width?: number;
-  height?: number;
-  issues: Issue[];
-  /** Les mesures de la page (quand le moteur choisit entre des variantes ou retouche par la mesure). */
-  metrics?: PageMetrics;
-  /** Les variantes écartées (la meilleure étant celle-ci), avec leur score. */
-  alternatives?: Array<{ page: Rendered; score: number }>;
-  score?: number;
-}
-
 export class GraphicDocument {
   readonly tokens: DesignTokens;
   /** Le cran de la jauge : il choisit le modèle de chaque rôle (l'hôte résout l'échelle). */
@@ -260,10 +218,8 @@ export class GraphicDocument {
   private chosenTrack: IdeaTrack | undefined;
   /** Les empreintes CLIP des pages retenues (gardées pour que les prochains documents fassent autrement). */
   private readonly renderVectors: Float32Array[] = [];
-  /** Le catalogue : l'état du document (habillage, squelettes pris), son habillage, les combinaisons livrées. */
-  private catalogState: CatalogState | undefined;
-  private skinPromise: Promise<string> | null = null;
-  private readonly templateMarks: string[] = [];
+  /** Le compositeur du document (la disposition de chaque page). */
+  private composer!: PageComposer;
 
   private constructor(
     readonly options: DocumentOptions,
@@ -298,20 +254,34 @@ export class GraphicDocument {
     }).filter((v): v is Float32Array => v !== null && v.length === 512);
     const ideas = pick(/^(idea|bible):/).slice(0, 10);
     const axes = pick(/^axis:/).reverse();
-    // La mémoire du catalogue : la marque (Low, Medium), toutes les portées (High), plus tous les clients (Ultra).
-    const level = options.creativity === ('max' as CreativityLevel) ? 'high' : options.creativity ?? 'medium';
-    const novelty = catalogEffortFor(level).novelty;
-    const scoped = novelty === 'brand' ? (lists[0] ?? []) : lists.flat();
-    const global = novelty === 'global' && memoryEnabled() && host.recentFingerprints ? await host.recentFingerprints(GLOBAL_CATALOG_SCOPE).catch(() => [] as string[]) : [];
-    const templates = [...new Set([...scoped, ...global].filter((r) => r.startsWith('tpl:')).map((r) => r.slice(4)))];
-    const skins = [...new Set((lists[0] ?? []).filter((r) => r.startsWith('skin:')).map((r) => r.slice(5)))];
-    // L'usure des nœuds (23/11/2026) : la marque et le compte à pleine force ; tous les clients, à tous les crans, à un
-    // tiers — deux clients d'une même DA ne reçoivent plus la même couverture ni la même page de palette.
-    const everyone = memoryEnabled() && host.recentFingerprints ? (global.length ? global : await host.recentFingerprints(GLOBAL_CATALOG_SCOPE).catch(() => [] as string[])) : [];
-    const nodes = readNodeMarks(everyone, 1 / 3, readNodeMarks(lists.flat()));
     // Ce que la mémoire écarte est dit, pas caché : un résultat contraint s'explique.
     if (ideas.length || axes.length) log().info('graphic.memory', { documentType: options.documentType, ideas: ideas.length, axes: axes.length, renders: renders.length, scopes: GraphicDocument.scopes(options).map((s) => s.key.slice(0, 60)) });
-    return new GraphicDocument(options, { ideas, axes, renders, templates, skins, nodes });
+    const doc = new GraphicDocument(options, { ideas, axes, renders });
+    doc.composer = await openComposer(doc.composerHost(), lists);
+    return doc;
+  }
+
+  /** Ce que le document prête à son compositeur. */
+  private composerHost(): ComposerHost {
+    return {
+      options: this.options,
+      tokens: this.tokens,
+      level: this.policy.level,
+      scopes: GraphicDocument.scopes(this.options),
+      agent: () => this.agent(),
+      language: (recorder) => this.ensureLanguage(recorder),
+      plan: (recorder, language) => this.ensurePlan(recorder, language),
+      planLine: (sectionId, index) => this.planFor(sectionId, index)?.page ?? (this.options.concept?.trim() ? `idea: ${this.options.concept.trim().slice(0, 280)}` : undefined),
+      context: (format) => this.context(format),
+      brandLine: () => this.brandLine(),
+      pagedFlow: (format) => this.pagedFlow(format),
+      render: (...args) => this.render(...args),
+      renderPaged: (...args) => this.renderPaged(...args),
+      evaluate: (page) => this.evaluate(page),
+      keepRenderVector: (vector) => {
+        this.renderVectors.push(vector);
+      },
+    };
   }
 
   /** Les polices de la marque (le `<style>` Tailwind de chaque page est dans son `result.head`). */
@@ -465,7 +435,7 @@ export class GraphicDocument {
     const pageFormat = this.formatOf(section);
     const map = buildContentMap(section, this.options.bindings ?? 'values');
     const quality = { ...qualityFrame(section, map, pageFormat), ...(this.options.allowDark ? { allowDark: true } : {}) };
-    const out = await this.composeFromCatalog(section, map, recorder, { index: o.index ?? 1, total: o.total ?? (this.options.sections?.length || 1), format: pageFormat, quality, planOnly: true });
+    const out = await this.composer.compose({ section, map, recorder, index: o.index ?? 1, total: o.total ?? (this.options.sections?.length || 1), format: pageFormat, quality, planOnly: true });
     return out && 'plan' in out ? out.plan : null;
   }
 
@@ -495,13 +465,13 @@ export class GraphicDocument {
       else recorder.repair({ code: 'replay_failed', detail: `la page gardée ne s'affiche plus (${r.error.slice(0, 160)}) : réécrite`, by: 'code' });
       bible = o.replay.bible;
     }
-    /** La configuration du catalogue retenue pour la page (absente : une page gardée, rejouée telle quelle). */
+    /** La disposition retenue pour la page (absente : une page gardée, rejouée telle quelle). */
     let catalogInfo: SectionSpec['catalog'] = o.replay?.catalog;
     if (!rendered) {
       const quality = { ...qualityFrame(section, map, pageFormat), ...(this.options.allowDark ? { allowDark: true } : {}), ...(this.tokens.brand.logos.onDark ? { logoOnDark: this.tokens.brand.logos.onDark } : {}) };
-      const out = await this.composeFromCatalog(section, map, recorder, { index, total, format: pageFormat, quality, revise: o.revise });
+      const out = await this.composer.compose({ section, map, recorder, index, total, format: pageFormat, quality, revise: o.revise });
       if (out && 'plan' in out) throw new GraphicRenderError(section.id, 'planification inattendue');
-      if (!out) throw new GraphicRenderError(section.id, 'aucune composition du catalogue ne s’affiche');
+      if (!out) throw new GraphicRenderError(section.id, 'aucune disposition ne s’affiche');
       rendered = out.page;
       catalogInfo = { version: out.version, config: out.config };
       bible = out.summary;
@@ -515,7 +485,7 @@ export class GraphicDocument {
     this.specs.set(section.id, spec);
     this.contents.set(section.id, section);
     const usage = recorder.usage();
-    const trace = recorder.finish({ pattern: patternId, ...(assets.length ? { assets } : {}), ...(catalogInfo ? { nodes: nodesOf(catalogInfo.config) } : {}) });
+    const trace = recorder.finish({ pattern: patternId, ...(assets.length ? { assets } : {}), ...(catalogInfo ? { nodes: this.composer.parts(catalogInfo.config) } : {}) });
     engineHost().onTrace?.(trace);
     const result: RenderResult = {
       version: '1.0',
@@ -524,7 +494,7 @@ export class GraphicDocument {
       sectionId: section.id,
       html: rendered.html,
       head: rendered.head,
-      provenance: { engine: ENGINE_VERSION, components: COMPONENT_LIBRARY_VERSION, specHash: stableHash(spec.html, 12), tokensHash: this.tokens.hash, pattern: patternId, fingerprint: catalogInfo ? `catalog|${comboFingerprint(catalogInfo.config)}|${level}` : `authored|${level}` },
+      provenance: { engine: ENGINE_VERSION, components: COMPONENT_LIBRARY_VERSION, specHash: stableHash(spec.html, 12), tokensHash: this.tokens.hash, pattern: patternId, fingerprint: catalogInfo ? `catalog|${this.composer.fingerprint(catalogInfo.config)}|${level}` : `authored|${level}` },
       ...(rendered.width ? { measured: { width: rendered.width, height: rendered.height ?? 0 } } : {}),
       repairs: recorder.repairs,
       issues: rendered.issues,
@@ -565,222 +535,10 @@ export class GraphicDocument {
     return { ...main.page, ...(alternatives ? { alternatives } : {}) };
   }
 
-  /** L'élément du catalogue de ce document (un graphique seul prend le squelette intégré). */
-  private catalogElement(format: FormatDef): CatalogElement {
-    return elementOf(this.options.documentType, format) ?? (format.kind === 'flow' ? 'business-plan' : 'pitch-deck');
-  }
-
   /** Une ligne sur la marque pour le modèle qui choisit (nom, style, mots, rapport à l'image). */
   private brandLine(): string {
     const d = this.options.direction;
     return [this.options.brand.name, d?.styleId && `style ${d.styleId}`, d?.keywords?.length && `keywords ${d.keywords.slice(0, 8).join(', ')}`, d?.imageryMedium && `imagery ${d.imageryMedium}`, this.options.brief && `project: ${this.options.brief.replace(/\s+/g, ' ').slice(0, 220)}`].filter(Boolean).join(' · ');
-  }
-
-  /**
-   * L'HABILLAGE du document, une fois pour toutes ses pages : choisi par le code (accord avec la direction artistique,
-   * cohérence avec les livrables déjà faits pour la marque, graine), ou par le modèle parmi quatre (High, Ultra, plus
-   * d'une page).
-   */
-  private ensureSkin(element: CatalogElement, recorder: TraceRecorder, cat: Awaited<ReturnType<typeof loadCatalog>>, overrides: Awaited<ReturnType<typeof catalogOverrides>>): Promise<string> {
-    if (!this.skinPromise) {
-      this.skinPromise = (async () => {
-        const traits = brandTraits(this.options.direction, this.options.allowDark === true);
-        const ranked = rankSkins(cat, element, traits, this.catalogState!, `${this.options.brand.name}|${this.options.seed}`, overrides, this.policy.level);
-        const call = this.agent();
-        const multi = (this.options.sections?.length ?? 0) >= 2;
-        if (catalogEffortFor(this.policy.level).docSkin === 'model' && multi && ranked.length > 1 && call) {
-          const options = ranked.slice(0, 4);
-          const language = await this.ensureLanguage(recorder);
-          const run = await callModel({ call, recorder, task: 'direct', role: 'graphic.template', profile: 'agents', level: this.policy.level, system: chooseSystem(deliverableLine(this.context())), user: skinUser({ deliverable: '', brandLine: this.brandLine(), language, traits }, options), timeoutMs: CHOOSE_TIMEOUT, validate: (raw) => Boolean(parseSkin(raw, options)) });
-          const picked = run.ok ? parseSkin(run.raw, options) : undefined;
-          if (picked) {
-            recorder.repair({ code: 'catalog_skin', detail: `habillage du document : ${picked.id} (choisi par le modèle parmi ${options.length})`, by: 'agent' });
-            return picked.id;
-          }
-        }
-        recorder.repair({ code: 'catalog_skin', detail: `habillage du document : ${ranked[0].id} (choisi par le code)`, by: 'code' });
-        return ranked[0].id;
-      })();
-    }
-    return this.skinPromise;
-  }
-
-  /**
-   * LA PAGE ASSEMBLÉE DEPUIS LE CATALOGUE. Le code filtre et classe le graphe (0 jeton), le modèle choisit et met à jour
-   * la configuration (Medium et au-delà, une petite réponse JSON), le code assemble, rend et mesure. Une composition qui
-   * ne s'affiche pas cède la place au candidat suivant (sans modèle), puis au squelette intégré. `null` : rien ne s'affiche.
-   */
-  private async composeFromCatalog(
-    section: SectionContent,
-    map: ContentMap,
-    recorder: TraceRecorder,
-    o: { index: number; total: number; format: FormatDef; quality: QualityFrame; revise?: { spec?: SectionSpec; instruction: string }; planOnly?: boolean }
-  ): Promise<{ page: Rendered; config: PageConfig; version: string; summary: string } | { plan: PagePlan } | null> {
-    const level = this.policy.level;
-    const effort = catalogEffortFor(level);
-    const [cat, overrides] = await Promise.all([loadCatalog(), catalogOverrides()]);
-    const element = this.catalogElement(o.format);
-    const traits = brandTraits(this.options.direction, this.options.allowDark === true);
-    if (!this.catalogState) this.catalogState = newCatalogState(this.memory.templates, this.memory.skins, this.memory.nodes);
-    const state = this.catalogState;
-    const skinId = await this.ensureSkin(element, recorder, cat, overrides);
-    // Un habillage retiré du catalogue en cours de document : le minimum intégré prend le relais.
-    const skin = (cat.nodes.get(skinId)?.kind === 'skin' ? cat.nodes.get(skinId) : cat.nodes.get('builtin.plain')) as SkinNode;
-    const units = pageUnits(section);
-    const facts = { element, format: o.format, role: section.role, units, index: o.index, total: o.total };
-    const seed = `${this.options.brand.name}|${this.options.seed}|${section.id}`;
-    const pinned = !o.revise && this.options.pin ? this.options.pin : undefined;
-    const current = o.revise?.spec?.catalog?.config ?? pinned;
-    let candidates = shortlist(cat, facts, { level, skin: skin.id, traits, state, seed, overrides });
-    // Une retouche écrite part de la configuration actuelle (en tête de liste).
-    if (current) {
-      const layout = cat.nodes.get(current.layout);
-      if (layout?.kind === 'layout') candidates = [{ ref: 'A', layout: layout as LayoutNode, config: { ...current, skin: skin.id }, score: 99, fingerprint: comboFingerprint(current) }, ...candidates.filter((c) => c.fingerprint !== comboFingerprint(current))].map((c, i) => ({ ...c, ref: String.fromCharCode(65 + i) }));
-    }
-    const single = o.total <= 1 && o.format.kind === 'fixed';
-    // L'hôte peut imposer le nombre de compositions (1 : personne ne choisira — fichiers de la charte).
-    const wanted = this.options.variants !== undefined ? Math.max(1, Math.min(4, Math.round(this.options.variants))) : Math.max(effort.picks, single ? 2 : 1);
-    const picks = Math.min(candidates.length, wanted);
-    let chosen: Candidate[] = candidates.slice(0, picks);
-    let by: 'code' | 'agent' = 'code';
-    // LE MODÈLE CHOISIT (Medium et au-delà, ou une retouche écrite) : une réponse JSON vérifiée.
-    const call = this.agent();
-    // Une configuration épinglée a déjà été choisie (par le modèle, à la planification) : pas de second choix.
-    const askModel = !pinned && call && (effort.chooser === 'model' || o.revise) && (candidates.length > 1 || o.revise);
-    if (askModel) {
-      const disabled = new Set(overrides.disabled ?? []);
-      const componentOptions = new Map<string, ComponentNode[]>();
-      if (effort.assembly === 'zones' || effort.assembly === 'mixed' || o.revise) {
-        for (const u of units) {
-          const comps = compatibleComponents(cat, u, ['header', 'main', 'side', 'media', 'any'], disabled).slice(0, effort.assembly === 'mixed' ? 5 : 3);
-          if (comps.length > 1) componentOptions.set(u.id, comps);
-        }
-      }
-      const language = await this.ensureLanguage(recorder);
-      if (effort.assembly === 'zones' || effort.assembly === 'mixed') await this.ensurePlan(recorder, language);
-      // L'idée retenue d'un visuel (étape concept de l'hôte) guide le choix comme la ligne du plan guide une page.
-      const planLine = this.planFor(section.id, o.index)?.page ?? (this.options.concept?.trim() ? `idea: ${this.options.concept.trim().slice(0, 280)}` : undefined);
-      const layoutNote = [this.options.layoutNote, !current ? o.revise?.instruction : undefined].filter(Boolean).join(' — ') || undefined;
-      const user = chooseUser(cat, { deliverable: '', brandLine: this.brandLine(), language, traits, ...(planLine ? { plan: planLine } : {}), ...(layoutNote ? { layoutNote } : {}), ...(this.options.reference ? { reference: JSON.stringify(this.options.reference).slice(0, 400) } : {}) }, { section, units, candidates, level, componentOptions, skin, ...(current ? { current, instruction: o.revise?.instruction } : {}) });
-      const parseOpts = { componentOptions, skin, params: effort.assembly === 'mixed' };
-      const run = await callModel({ call: call!, recorder, task: o.revise ? 'revise' : 'direct', role: 'graphic.template', profile: 'agents', level, system: chooseSystem(deliverableLine(this.context(o.format))), user, timeoutMs: CHOOSE_TIMEOUT, validate: (raw) => parseChoices(raw, cat, candidates, parseOpts).length > 0 });
-      const parsed = run.ok ? parseChoices(run.raw, cat, candidates, parseOpts).map((c) => ({ ...c, fingerprint: comboFingerprint(c.config) })) : [];
-      if (parsed.length) {
-        by = 'agent';
-        const seen = new Set(parsed.map((c) => c.fingerprint));
-        chosen = [...parsed, ...candidates.filter((c) => !seen.has(c.fingerprint))].slice(0, Math.max(picks, parsed.length));
-      }
-    }
-    // LA PLANIFICATION s'arrête ici : le gabarit est retenu, l'hôte lit ce qu'il demande à l'image avant de la chercher.
-    if (o.planOnly) {
-      const config = chosen[0]?.config ?? candidates[0]?.config;
-      if (!config) return null;
-      const gab = config.gabarit ? cat.nodes.get(config.gabarit) : undefined;
-      recorder.repair({ code: 'catalog_plan', detail: `page planifiée : ${config.gabarit ?? config.layout}`, by });
-      return { plan: { config, image: imageNeedsFor(cat, config, units, o.format), ...(gab?.directions ? { directions: gab.directions } : {}) } };
-    }
-    // Le HTML des composants retenus (et des candidats de repli) : téléchargé, vérifié par son empreinte.
-    const queue = [...chosen, ...candidates.filter((c) => !chosen.includes(c))].slice(0, chosen.length + 3);
-    await ensureHtml(cat, queue.flatMap((c) => Object.values(c.config.components)));
-    const ctx = { section, map, format: o.format, tokens: this.tokens, documentType: this.options.documentType };
-    const done: Array<{ page: Rendered; cand: Candidate }> = [];
-    let partial: { page: Rendered; cand: Candidate } | undefined;
-    const tried: string[] = [];
-    /** `force` : le dernier recours — la zone est réduite autant qu'il faut (plancher 0,35) et la page livrée, signalée. */
-    const tryCandidate = async (cand: Candidate, force = false): Promise<void> => {
-      const comps = new Map(Object.entries(cand.config.components).map(([unit, id]) => [unit, cat.nodes.get(id) as ComponentNode | undefined]));
-      const choice = { layout: cand.layout, skin, components: comps, config: cand.config };
-      const assemble = (zoom?: Map<string, number>) => {
-        const a = assemblePage(ctx, choice, units, zoom);
-        return 'error' in a || !o.quality.roles ? a : { ...a, html: capPlainText(a.html, o.format.base, (k) => o.quality.roles?.[k] === 'text') };
-      };
-      let asm = assemble();
-      if ('error' in asm) {
-        tried.push(`${cand.config.gabarit ?? cand.layout.id}: ${asm.error}`);
-        return;
-      }
-      // Premier rendu sans réduction de la page entière : on mesure d'abord ce que chaque ZONE doit réduire.
-      // Le business plan : le moteur compose lui-même ses pages A4 fixes (aperçu = PDF).
-      if (this.pagedFlow(o.format)) {
-        const paged = await this.renderPaged(asm.html, map, section.id, recorder, o.quality, o.format);
-        if (paged.ok) done.push({ page: paged.page, cand });
-        else {
-          tried.push(`${cand.config.gabarit ?? cand.layout.id}: ${paged.error.slice(0, 120)}`);
-          if (paged.partial && !partial) partial = { page: paged.partial, cand };
-        }
-        return;
-      }
-      let r = await this.render(asm.html, map, section.id, recorder, o.quality, o.format, picks > 1, o.format.kind !== 'fixed');
-      // LE CODE FAIT TENIR chaque zone : celle qui déborde est réduite à l'échelle exacte ; sous 70 % (un corps de
-      // texte illisible, un graphique écrasé), le candidat est écarté (le suivant prend la page).
-      const over = o.format.kind === 'fixed' && r.zoneFits ? Object.entries(r.zoneFits).filter(([, k]) => k < 0.995) : [];
-      if (!force && over.some(([, k]) => k < MIN_ZONE_SCALE)) {
-        tried.push(`${cand.config.gabarit ?? cand.layout.id}: zone trop petite (${over.map(([z, k]) => `${z} ${Math.round(k * 100)} %`).join(', ')})`);
-        return;
-      }
-      if (over.length) {
-        // Jusqu'à trois passes : le texte réduit se recompose, la mesure suivante affine l'échelle de chaque zone.
-        const scale = new Map<string, number>(over.map(([z, k]) => [z, force ? Math.max(0.35, k) : k]));
-        for (let pass = 0; pass < 3; pass++) {
-          const zoomed = assemble(scale);
-          if ('error' in zoomed) break;
-          asm = zoomed;
-          r = await this.render(asm.html, map, section.id, recorder, o.quality, o.format, picks > 1, pass === 2);
-          const still = r.zoneFits ? Object.entries(r.zoneFits).filter(([, k]) => k < 0.995) : [];
-          if (!still.length) break;
-          for (const [z, k] of still) scale.set(z, Math.max(force ? 0.35 : MIN_ZONE_SCALE - 0.05, (scale.get(z) ?? 1) * k));
-        }
-        recorder.repair({ code: 'zone_fit', detail: `zones ramenées à leur taille : ${[...scale.entries()].map(([z, k]) => `${z} ${Math.round(k * 100)} %`).join(', ')}`, by: 'code' });
-        if (!r.ok && o.format.kind === 'fixed') r = await this.render(asm.html, map, section.id, recorder, o.quality, o.format, picks > 1);
-      } else if (!r.ok && o.format.kind === 'fixed') {
-        // Aucune zone ne déborde mais la page dépasse : la réduction de la page entière (plancher 0,6).
-        r = await this.render(asm.html, map, section.id, recorder, o.quality, o.format, picks > 1);
-      }
-      if (r.ok) done.push({ page: r.page, cand });
-      else {
-        tried.push(`${cand.config.gabarit ?? cand.layout.id}: ${r.error.slice(0, 120)}`);
-        if (r.partial && !partial) partial = { page: r.partial, cand };
-      }
-    };
-    for (const cand of queue) {
-      if (done.length >= picks) break;
-      await tryCandidate(cand);
-    }
-    // Le squelette intégré ferme la marche.
-    if (!done.length && !partial) {
-      const builtin = shortlist({ ...cat, nodes: new Map([...cat.nodes].filter(([, n]) => n.id.startsWith('builtin.') || n.kind === 'component')) }, facts, { level: 'low', skin: skin.id, traits, state, seed, overrides });
-      for (const cand of builtin.slice(0, 1)) await tryCandidate(cand);
-    }
-    // LE DERNIER RECOURS : rien ne s'est affiché proprement ni presque — le premier candidat, réduit autant qu'il faut.
-    // Une page n'est jamais perdue faute de place ; elle est livrée et signalée.
-    if (!done.length && !partial && queue.length) await tryCandidate(queue[0], true);
-    if (tried.length) recorder.repair({ code: 'catalog_fallback', detail: `écartés : ${tried.slice(0, 4).join(' ; ')}`.slice(0, 240), by: 'code' });
-    let best = done[0] ?? partial;
-    if (!best) {
-      log().warn('graphic.catalog_failed', { event: 'graphic.catalog_failed', documentType: this.options.documentType, section: section.id, tried: tried.slice(0, 8) });
-      return null;
-    }
-    let alternatives: Array<{ page: Rendered; score: number }> = [];
-    let score: number | undefined;
-    if (done.length > 1) {
-      const scored = await Promise.all(done.map(async (d) => ({ d, ...(await this.evaluate(d.page)) })));
-      // Le choix du modèle garde une légère préséance ; la mesure départage.
-      scored.sort((a, b) => b.score.score + (b.d === done[0] && by === 'agent' ? 0.03 : 0) - (a.score.score + (a.d === done[0] && by === 'agent' ? 0.03 : 0)));
-      best = scored[0].d;
-      score = scored[0].score.score;
-      if (scored[0].vector) this.renderVectors.push(scored[0].vector);
-      alternatives = scored.slice(1).map((x) => ({ page: x.d.page, score: x.score.score }));
-      recorder.repair({ code: 'variant_selected', detail: `${scored.length} compositions du catalogue rendues ; gardée ${scored[0].score.score}`, by: 'code' });
-    }
-    const config = best.cand.config;
-    const fingerprint = comboFingerprint(config);
-    state.byIndex.set(o.index, { layout: config.layout, ...(config.gabarit ? { gabarit: config.gabarit } : {}) });
-    for (const id of [config.layout, config.gabarit, ...Object.values(config.components)]) if (id) state.use.set(id, (state.use.get(id) ?? 0) + 1);
-    state.seen.add(fingerprint);
-    this.templateMarks.push(`tpl:${fingerprint}`);
-    const summary = `catalog ${cat.version} · ${config.gabarit ? `gabarit ${config.gabarit} · ` : ''}layout ${config.layout}${config.mirror ? ' (mirror)' : ''} · skin ${config.skin} · ${Object.entries(config.components).map(([u, c]) => `${u}=${c}`).join(', ')}`;
-    recorder.repair({ code: 'catalog_pick', detail: summary.slice(0, 240), by });
-    return { page: { ...best.page, ...(score !== undefined ? { score } : {}), ...(alternatives.length ? { alternatives } : {}) }, config, version: cat.version, summary };
   }
 
   /** Les mesures d'une page rendue, réunies en un score transparent (`@idem/design-tools`, `scoreVariant`). */
@@ -805,7 +563,7 @@ export class GraphicDocument {
     return { score, judgeFaults: verdict && !verdict.unavailable ? verdict.faults : [], ...(vector ? { vector } : {}) };
   }
 
-  /** Une page de flux du catalogue (business plan, rapport) : mise en pages A4 par le moteur (`catalog/paginate.ts`). */
+  /** Une page de flux (business plan, rapport) : mise en pages A4 par le moteur (`runtime/paginate.ts`). */
   private pagedFlow(format: FormatDef): boolean {
     return format.kind === 'flow' && (this.options.documentType === 'business-plan' || this.options.documentType === 'report') && process.env.GRAPHIC_BP_PAGED !== '0';
   }
@@ -815,7 +573,7 @@ export class GraphicDocument {
    * rendue et contrôlée comme une toile fixe. La page gardée reste le flux (rejouable) ; le rendu, ce sont les pages
    * (`data-ge-page`), que l'aperçu affiche et que le PDF imprime telles quelles.
    */
-  private async renderPaged(template: string, map: ContentMap, sectionId: string, recorder: TraceRecorder, quality: QualityFrame | undefined, format: FormatDef): Promise<{ ok: true; page: Rendered } | { ok: false; error: string; template: string; partial?: Rendered }> {
+  private async renderPaged(template: string, map: ContentMap, sectionId: string, recorder: TraceRecorder, quality: QualityFrame | undefined, format: FormatDef): Promise<RenderAttempt> {
     const t0 = Date.now();
     const pieces = flowPieces(template);
     if (!pieces.length) return this.render(template, map, sectionId, recorder, quality, format);
@@ -1011,17 +769,9 @@ export class GraphicDocument {
     const host = engineHost();
     if (!host.rememberFingerprints || !memoryEnabled()) return;
     const idea = this.planValue?.idea || (this.chosenTrack ? `${this.chosenTrack.title} — ${this.chosenTrack.idea}` : this.options.concept?.trim() || '');
-    const skin = this.skinPromise ? await this.skinPromise.catch(() => undefined) : undefined;
-    const marks = [...(idea ? [`idea:${idea.slice(0, 300)}`] : []), ...(this.axis ? [`axis:${this.axis.id}`] : []), ...this.renderVectors.slice(0, 3).map((v) => `render:${encodeVector(v)}`), ...this.templateMarks, ...(skin ? [`skin:${skin}`] : [])];
+    const composed = await this.composer.remember().catch(() => [] as string[]);
+    const marks = [...(idea ? [`idea:${idea.slice(0, 300)}`] : []), ...(this.axis ? [`axis:${this.axis.id}`] : []), ...this.renderVectors.slice(0, 3).map((v) => `render:${encodeVector(v)}`), ...composed];
     if (!marks.length) return;
-    // Ultra : les combinaisons livrées vont aussi dans la mémoire de TOUS les clients.
-    if (this.templateMarks.length && catalogEffortFor(this.policy.level).novelty === 'global') await host.rememberFingerprints(GLOBAL_CATALOG_SCOPE, this.templateMarks).catch(() => undefined);
-    // Les nœuds servis par ce document : une seule marque, écrite partout (tous les clients compris, à tous les crans).
-    const used = nodeMark(this.catalogState?.use.keys() ?? []);
-    if (used) {
-      marks.push(used);
-      await host.rememberFingerprints(GLOBAL_CATALOG_SCOPE, [used]).catch(() => undefined);
-    }
     // L'idée et l'axe vont dans toutes les portées (marque, utilisateur, secteur) ; les empreintes de rendu, dans la
     // portée principale seulement (elles sont lourdes).
     const scopes = GraphicDocument.scopes(this.options);

@@ -1,56 +1,18 @@
-import { Component, inject, OnInit, PLATFORM_ID, Inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { environment } from '../environments/environment';
 
-import { AnalyticsService } from './shared/services/analytics.service';
-import { ThemeService } from './shared/services/theme.service';
-import { Header } from './components/header/header';
-import { Footer } from './components/footer/footer';
-import { DockComponent } from './components/dock/dock';
-
+/** La page d'accueil de l'édition communautaire : le chemin vers le tableau de bord. */
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, Header, Footer, DockComponent],
-  templateUrl: './app.html',
-  styleUrl: './app.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <main class="flex min-h-screen flex-col items-center justify-center gap-6 px-5 text-center">
+      <h1 class="text-4xl font-semibold text-[var(--color-heading)]">IDEM</h1>
+      <p class="max-w-md text-text-secondary" i18n="@@community.lead">Your own IDEM instance.</p>
+      <a class="inner-button" [href]="dashboard" i18n="@@community.open">Open the dashboard</a>
+    </main>
+  `,
 })
-export class App implements OnInit {
-  protected readonly router = inject(Router);
-
-  /** The home page (/fr/, /en/, /home): the only one whose dock shows the partners. */
-  protected readonly isHome = signal(this.homeUrl(this.router.url));
-
-
-  // Force Analytics service initialization
-  private readonly analytics = inject(AnalyticsService);
-
-  // Applies the shared `idem_theme` cookie (light/dark/system) and keeps it in
-  // sync across Idem apps (SSR-safe).
-  private readonly themeService = inject(ThemeService);
-
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
-
-  ngOnInit(): void {
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
-      this.isHome.set(this.homeUrl((event as NavigationEnd).urlAfterRedirects));
-      if (isPlatformBrowser(this.platformId)) {
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }, 0);
-      }
-    });
-  }
-
-  private homeUrl(url: string): boolean {
-    const path = url.split(/[?#]/)[0];
-    return path === '/' || path === '' || path === '/home';
-  }
-
-  protected resetPosition() {
-    if (isPlatformBrowser(this.platformId)) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  }
+export class App {
+  protected readonly dashboard = environment.services.dashboard.url;
 }

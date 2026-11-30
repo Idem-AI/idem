@@ -32,7 +32,7 @@ A self-hosted Infisical serves the secrets of the API, the AppGen server and the
 
 | Instance | Where | Started by |
 | --- | --- | --- |
-| Production | `https://secrets.idem.africa` | `docker-compose.infisical.yml` (own Postgres and Redis, config in `.env.infisical`, see `.env.infisical.example`) |
+| Production | `https://secrets.example.com` | `docker-compose.infisical.yml` (own Postgres and Redis, config in `.env.infisical`, see `.env.infisical.example`) |
 | Development | `http://localhost:8085` | `docker compose -f docker-compose.dev.yml --profile secrets up -d infisical` (reuses the dev Postgres and Redis) |
 
 ### Projects and naming
@@ -86,7 +86,7 @@ Another identity, `secrets-cli`, has the **Developer** role on every project and
 Run from the repository root (Node 22.18+) with the `secrets-cli` identity:
 
 ```bash
-export INFISICAL_SITE_URL=https://secrets.idem.africa
+export INFISICAL_SITE_URL=https://secrets.example.com
 export INFISICAL_ADMIN_CLIENT_ID=… INFISICAL_ADMIN_CLIENT_SECRET=…
 export INFISICAL_PROJECT_ID_API=… INFISICAL_PROJECT_ID_APPGEN=… INFISICAL_PROJECT_ID_IDEPLOY_API=… INFISICAL_PROJECT_ID_IVISION_API=…
 
@@ -103,8 +103,3 @@ No command ever prints a secret value. `--environment <slug>` targets another en
 
 To add a variable: create it in the project, then restart the back end; declare it in the manifest if the app needs it (required) or should warn without it (optional). To remove one: delete it in the Infisical interface, then restart — there is no bulk delete, since every variable of the project is in use.
 
-### Operating the production instance
-
-- Back up the Infisical database daily (`docker exec idem-infisical-db pg_dump -U infisical infisical`), and keep `ENCRYPTION_KEY` outside the server: a backup is unreadable without it.
-- Infisical must be up before a back end restarts, otherwise the API and the iDeploy API refuse to start. In an emergency, set `USE_SECRET_MANAGER=false` on a service and put its secrets back in its environment.
-- To upgrade, back up, change the pinned image tag in `docker-compose.infisical.yml`, then `up -d`.

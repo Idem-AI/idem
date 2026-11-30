@@ -101,7 +101,7 @@ const GENERATION = {
  * poids ouverts — DeepSeek V4.1 Flash 1017 (MIT). Mesuré le 18/11/2026 sur le moteur de sites : 1,5 s pour une
  * section, sans invention ; sortie à 0,07 $/M chez l'hébergeur le moins cher ; lit les images ; coupe son
  * raisonnement à la demande (GLM-5.3-Flash l'impose). Le cran de créativité ne change PLUS le modèle : il choisit
- * des gabarits plus premium dans le catalogue (idem-templates, champ `tier`).
+ * une mise en page plus riche (module `sectionCatalog`).
  *
  * La résilience vient des hébergeurs : OpenRouter sert ce modèle chez plus de 40 fournisseurs et bascule de l'un à
  * l'autre (`allow_fallbacks`). Changer de modèle : `APPGEN_TEXT_MODEL` (une clé de ce catalogue) ou

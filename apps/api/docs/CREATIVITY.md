@@ -8,11 +8,9 @@ Quatre crans : **Low · Medium · High · Ultra** (le cran Max a été retiré l
 
 Depuis le 10 novembre 2026, deux logiques coexistent :
 
-- **Livrables graphiques** (business plan, pitch deck, charte, cartes de visite, visuels, bannières) : chaque page est
-  **assemblée depuis un catalogue de gabarits en ligne** (dépôt `idem-templates`, publié sur MinIO). L'IA ne compose plus
-  la page : elle choisit un gabarit documenté et met à jour sa configuration. Le cran règle la **finesse** de
-  l'assemblage, la **profondeur** de la configuration, la **largeur** de l'exploration et l'**exigence de nouveauté**
-  (tableau plus bas). Détail : [README du moteur](../../../packages/graphic-engine/README.md).
+- **Livrables graphiques** (business plan, pitch deck, charte, cartes de visite, visuels, bannières) : la disposition de
+  chaque page vient du **compositeur** du moteur graphique ; aucune page n'est écrite librement par un modèle. Le cran
+  est transmis au compositeur. Détail : [README du moteur](../../../packages/graphic-engine/README.md).
 - **Vidéo motion et logo** : le cran choisit la puissance du modèle, les étapes restent les mêmes.
 
 ### Les modèles (poids ouverts uniquement)
@@ -20,9 +18,9 @@ Depuis le 10 novembre 2026, deux logiques coexistent :
 Le 10/11/2026, des modèles fermés « meilleur rapport qualité/prix » ont été essayés, puis retirés le même jour : les
 échelles sont revenues à celles du 5 novembre, toutes à poids ouverts.
 
-| Cran | Conception (« design ») | Code (« code ») | Choix de gabarit (« catalog ») |
+| Cran | Conception (« design ») | Code (« code ») | Mise en page (« catalog ») |
 | --- | --- | --- | --- |
-| Low | `qwen/qwen3.6-35b-a3b` | `qwen/qwen3-coder-30b-a3b-instruct` | aucun appel (le code choisit) |
+| Low | `qwen/qwen3.6-35b-a3b` | `qwen/qwen3-coder-30b-a3b-instruct` | aucun appel |
 | Medium (défaut) | `qwen/qwen3.8-27b` | `qwen/qwen3-coder-next` | `qwen/qwen3.6-35b-a3b` |
 | High | `z-ai/glm-5.3-flash` | `qwen/qwen3-coder` | `qwen/qwen3.5-122b-a10b` |
 | Ultra | `deepseek/deepseek-v4.1-flash` | `deepseek/deepseek-v4.1-flash` | `deepseek/deepseek-v4.1-flash` |
@@ -89,37 +87,22 @@ S'y ajoute la **fiche de marque** (`brandSheet`) : couleurs, polices, DA, à fai
 
 ## Vidéo motion
 
-Moteur HyperFrames ([VIDEO_ENGINE.md](VIDEO_ENGINE.md)) : directeur, planificateur, assemblage depuis le catalogue et autocorrection, identiques à tous les crans ; le cran choisit les modèles (tableau ci-dessus). L'autocorrection des scènes reprend le candidat suivant du catalogue, sans modèle ([MOTION_VIDEO.md](MOTION_VIDEO.md#lautocorrection-des-scènes)).
+Moteur HyperFrames ([VIDEO_ENGINE.md](VIDEO_ENGINE.md)) : directeur, planificateur, composition des scènes et autocorrection, identiques à tous les crans ; le cran choisit les modèles (tableau ci-dessus). L'autocorrection d'une scène passe à une autre composition, sans modèle ([MOTION_VIDEO.md](MOTION_VIDEO.md#lautocorrection-des-scènes)).
 
 ## Visuels, cartes de visite et documents : le moteur graphique (`packages/graphic-engine`)
 
 Business plan, pitch deck, charte graphique, cartes de visite et visuels passent par **un seul moteur**, le paquet
 `@idem/graphic-engine` (doc : [README du paquet](../../../packages/graphic-engine/README.md)). Depuis la version 2.6
-(10 novembre 2026), **chaque page est assemblée depuis le catalogue de gabarits** :
+la disposition de chaque page vient d'un **compositeur** interchangeable (`src/composer-api.ts`) :
 
-1. le rédacteur écrit le CONTENU (blocs typés : prose, chiffres-clés, tableau, graphique…), comme avant ;
-2. le **code** parcourt le graphe du catalogue sans aucun appel : il garde les squelettes qui peuvent porter ce contenu
-   (capacité réelle des zones, largeur minimale des composants), les classe (direction artistique de la marque,
-   enchaînement avec la page voisine, mémoire des combinaisons déjà livrées) et n'en montre que quelques-uns ;
-3. le **modèle** `graphic.template` (dès Medium) choisit un gabarit et met à jour sa configuration : une petite réponse
-   JSON vérifiée par le code. Au cran Low, le code choisit seul ;
-4. le code **assemble** (textes exacts par clés, graphiques et tableaux dessinés, couleurs de la charte), **compile
-   Tailwind**, **rend** dans Chromium et **mesure** ; une zone qui déborde est réduite à la bonne taille, un gabarit qui
-   ne tient pas cède la place au suivant, puis au squelette intégré. Une page n'est jamais perdue faute de place.
+1. le rédacteur écrit le CONTENU (blocs typés : prose, chiffres-clés, tableau, graphique…) ;
+2. le **compositeur** dispose la page (l'édition communautaire empile les blocs, à la charte, sans modèle) ;
+3. le code **remplit** (textes exacts par clés, graphiques et tableaux dessinés, couleurs de la charte), **compile
+   Tailwind**, **rend** dans Chromium et **mesure** ; une toile fixe qui déborde est réduite à sa taille. Une page n'est
+   jamais perdue faute de place.
 
-| Cran | Qui choisit | Finesse | Candidats | Rendus mesurés | Mémoire de nouveauté |
-|---|---|---|---|---|---|
-| Low | le code | gabarit entier | 6 | 1 (2 : visuel seul) | marque |
-| Medium | modèle | + réglages | 4 | 1 (2 : visuel seul) | marque |
-| High | modèle | + un composant par unité, habillage choisi | 8 | 2 | toutes les portées |
-| Ultra | modèle | + squelettes de tout le graphe, réglages continus | 12 | 3 | + tous les clients |
-
-La page gardée (`SectionSpec` v2) garde son HTML à clés **et** sa configuration (`spec.catalog.config`) : une retouche
-de texte ou de photo la rejoue sans modèle ; une retouche écrite (« en miroir », « plus aérée ») modifie la configuration
-en un petit appel. L'écriture libre d'avant (un modèle qui écrivait chaque page) est retirée depuis le 11/11/2026 (moteur 2.7).
-
-Le catalogue se met à jour **sans rebuild** : un push sur `main` du dépôt `idem-templates` le publie sur MinIO, les API le
-relisent aussitôt (`POST /catalog/refresh`). En local : `npm run publish:local` dans `idem-templates`.
+La page gardée (`SectionSpec` v2) garde son HTML à clés **et** sa disposition (`spec.catalog.config`) : une retouche de
+texte ou de photo la rejoue sans modèle ; une retouche écrite (« en miroir », « plus aérée ») repart de la disposition.
 
 ### Visuels
 

@@ -24,7 +24,7 @@ import { runtimeCall } from '../creativity/orchestrator';
 import { isRenderUrlAllowed } from '../../utils/render-network-guard';
 import { IDEM_ASSET_PROVIDERS } from './asset-providers';
 import { idemAssetRegistry } from './asset-registry';
-import { mergeWeights, performanceWeights } from './catalog-performance.service';
+import { graphicHostExtras } from '../../extensions';
 
 let configured = false;
 let chartSource: string | null | undefined;
@@ -63,6 +63,7 @@ export function configureGraphicEngineForIdem(): void {
   if (configured) return;
   configured = true;
   configureGraphicEngine({
+    ...graphicHostExtras(),
     agentCall: (ctx) => runtimeCall(ctx),
     logger: {
       info: (message, meta) => logger.info(message, meta),
@@ -70,19 +71,6 @@ export function configureGraphicEngineForIdem(): void {
       error: (message, meta) => logger.error(message, meta),
     },
     onTrace: (trace) => logger.info('graphic.trace', traceSummary(trace)),
-    // Les surcharges du catalogue de gabarits (nœuds retirés, poids) : `platform_settings/catalog`, posé par
-    // `PUT /catalog/overrides`, relu toutes les 15 s par le moteur.
-    catalogOverrides: async () => {
-      const mongoose = (await import('mongoose')).default;
-      if (mongoose.connection.readyState !== 1) return {};
-      const doc = (await mongoose.connection.collection('platform_settings').findOne({ _id: 'catalog' } as any)) as { disabled?: string[]; weights?: Record<string, number> } | null;
-      // Les poids posés à la main (console) MULTIPLIENT ceux que l'usage réel a mesurés.
-      const measured = await performanceWeights();
-      return {
-        disabled: Array.isArray(doc?.disabled) ? doc!.disabled : [],
-        weights: mergeWeights(doc?.weights && typeof doc.weights === 'object' ? doc.weights : {}, measured),
-      };
-    },
     recentFingerprints: async (scope) => (await cacheService.get<string[]>(fingerprintKey(scope), { prefix: 'graphic' })) ?? [],
     rememberFingerprints: async (scope, fingerprints) => {
       const previous = (await cacheService.get<string[]>(fingerprintKey(scope), { prefix: 'graphic' })) ?? [];

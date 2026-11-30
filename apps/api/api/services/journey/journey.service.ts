@@ -194,6 +194,11 @@ class JourneyService {
    * (`appProjects`). Sert à ouvrir ces applications — et elles seules — aux
    * membres de l'équipe du projet (team/ideploy-share.service).
    */
+  /** Les applications liées à un projet (adresse publique et nom) : les films « démo de l'app » les proposent. */
+  async appLinksOfProject(userId: string, projectId: string): Promise<AppProjectLink[]> {
+    return this.linksOf(userId, projectId);
+  }
+
   async appUuidsOfProject(userId: string, projectId: string): Promise<string[]> {
     const uuids = new Set<string>();
     for (const link of await this.linksOf(userId, projectId)) {

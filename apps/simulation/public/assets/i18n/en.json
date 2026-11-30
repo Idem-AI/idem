@@ -200,16 +200,6 @@
     "report": "The detailed report with our advice, for a simulation already done.",
     "pack": "The simulation and the detailed report with our advice. The most complete."
   },
-  "pricing": {
-    "includes": {
-      "scenarios": "Your project tested in many situations",
-      "factors": "What matters most to succeed",
-      "index": "A score out of 100, easy to read",
-      "report": "A full report to download (PDF)",
-      "sensitivity": "The goals to reach to hold up",
-      "recommendations": "Advice ranked by priority"
-    }
-  },
   "stage": {
     "understand": "Reading your project",
     "discover-factors": "Finding what matters to succeed",

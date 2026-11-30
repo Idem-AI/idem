@@ -94,7 +94,7 @@ Never pass a whole project, request body or model output to the logger. Log iden
 | IDEM ↔ processors | HTTPS | done |
 | User secrets in the database | AES-256-GCM, `apps/api/api/utils/crypto.util.ts`, an AAD per use (one account's value cannot be decrypted as another's) | GitHub tokens (since 18 Nov 2026, prefix `enc:v1:`), social tokens, WhatsApp phones, payment phones, deployment variables |
 | Session refresh tokens | Hashed | done |
-| Backups leaving the server | `age` for a public key; the private key is kept offline ([infra/backup](../infra/backup/README.md#encryption)) | done once `BACKUP_AGE_RECIPIENT` is set; until then each run logs `backup.unencrypted` |
+| Backups leaving the server | `age` for a public key; the private key is kept offline | done once `BACKUP_AGE_RECIPIENT` is set; until then each run logs `backup.unencrypted` |
 | Databases and files on disk | Disk encryption of the host (LUKS) | to check on the server: MongoDB Community and MinIO without KMS do not encrypt by themselves |
 
 The key is `SENSITIVE_VARS_ENCRYPTION_KEY` (required in production; the built-in development key is refused when `NODE_ENV=production`).
@@ -111,7 +111,7 @@ The same script encrypts GitHub tokens stored in clear before 18 November 2026: 
 
 ## Admin access
 
-`idem-admin` stores an audit entry in `admin_audit_log` (kept one year, TTL index) for every write and every read of user content: project details, sections, chat, revisions, user profile, user export. Entries hold the admin, the path, the target user or project, the status and an optional reason sent as `X-Admin-Reason`. Request and response bodies are not stored. Super admins can read the log at `GET /admin/audit-log`.
+The admin console stores an audit entry in `admin_audit_log` (kept one year, TTL index) for every write and every read of user content: project details, sections, chat, revisions, user profile, user export. Entries hold the admin, the path, the target user or project, the status and an optional reason sent as `X-Admin-Reason`. Request and response bodies are not stored. Super admins can read the log at `GET /admin/audit-log`.
 
 ## Retention
 
@@ -160,10 +160,3 @@ is not declared, if a path has no route, if it is missing from the sitemap, or �
 the one that matters most — if a processor in `data-governance.ts` is not
 published on the sub-processors page.
 
-## Not implemented yet
-
-- Self-service data export (requests go to `legal@idem.africa` and are answered by hand).
-- Consent and preference centre (only needed once `AI_RESEARCH` or `MARKETING` is enabled).
-- Admin MFA, and a required reason before reading project content.
-- A dedicated `privacy@` alias: privacy requests currently go to `legal@idem.africa`.
-- The company's RCCM number and postal address, which the policy names only as "IDEM S.A.S., Douala, Cameroon".

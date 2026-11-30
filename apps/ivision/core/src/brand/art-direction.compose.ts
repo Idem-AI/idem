@@ -1,7 +1,7 @@
 /**
  * LA DIRECTION ARTISTIQUE D'UNE MARQUE, COMPOSÉE DEPUIS LE CATALOGUE — jamais rédigée par un modèle.
  *
- * Décision du 11/11/2026 : l'agent de la charte CHOISIT une DA du catalogue (`idem-templates/catalog/directions`) et une
+ * Décision du 11/11/2026 : l'agent de la charte CHOISIT une DA (module `directions` du moteur graphique) et une
  * déclinaison par champ ; ce module en tire la direction de la marque, mot pour mot. Seuls deux textes viennent de
  * l'agent, et aucun n'est un élément de direction : la raison du choix (montrée dans la charte) et les sujets des
  * images de la marque (ce qu'on photographie, propre à son activité).

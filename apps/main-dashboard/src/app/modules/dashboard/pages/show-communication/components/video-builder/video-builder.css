@@ -901,3 +901,24 @@
     justify-content: center;
   }
 }
+
+/* Démo de l'app : les réglages de l'application filmée, sous l'interrupteur. */
+.vdb-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.vdb-demo-login {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vdb-field-label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}

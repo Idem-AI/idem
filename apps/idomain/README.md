@@ -15,8 +15,7 @@ apps/idomain/
 
 iDomain is the **single source** of domain prices and orders. The IDEM API no longer keeps any
 (`DOMAIN_PRICES` and the Mongo `domain_orders` queue were removed); it calls iDomain for the
-« Pack Lancement + domaine » and relays `/billing/domains`. The admin console lives in **idem-admin**
-and talks to `/admin/v1`.
+« Pack Lancement + domaine » and relays `/billing/domains`.
 
 ## Architecture
 
@@ -29,7 +28,6 @@ flowchart LR
     API -- "/internal/idomain (x-idomain-key)<br/>wallet charge · refund · account" --> IDEM
     IDEM -- "/internal/v1 (same key)<br/>pack orders · catalog · user domains" --> API
     API -- "/internal/idomain (IDOMAIN_IDEPLOY_KEY)<br/>apps · attach · DNS/HTTPS status" --> IDA["iDeploy API"]
-    Admin["idem-admin"] -- "/admin/v1 (IDOMAIN_ADMIN_KEY)" --> API
     API --> PG[("PostgreSQL<br/>database idomain")]
     API --> Redis[("Redis<br/>BullMQ, prefix idomain")]
     Worker["worker<br/>src/worker.ts"] --> PG & Redis
@@ -51,40 +49,6 @@ flowchart LR
   team from claiming another team's domain. iDomain does not redo any of it: its iDeploy gateway
   (`apps/ideploy-api/api/routes/idomain.routes.ts`) acts for the IDEM user after checking they belong to
   the application's team.
-
-### Pricing engine (`api/src/modules/pricing`)
-
-The **public price** (`public_price_catalog`, francs) never depends on the registrar. In the background,
-every compatible registrar is costed at its **total cost** — extension price in its currency at the
-steering rate (`fx_rates`), plus its share of the reseller membership and fixed fees — and the cheapest
-**admissible** one is selected: enabled, configured, not down, capable for this TLD and operation,
-name confirmed available and not premium, and the sale keeps the minimum margin:
-
-```
-margin = P × (1 − f − b) − support − total cost      admissible if margin ≥ m × P
-P_min  = (total cost + support) / (1 − f − b − m)     (plan économique §9.2)
-```
-
-`f` payment fee, `b` FX cushion, `m` minimum margin, `support` per order — versioned in `pricing_rules`
-and editable without redeploying. A **funded** sale (registry promotion, budget, pack or Entreprise
-plan at cost) may go below the margin, never otherwise. `engine.ts` is pure and covered by
-`npm run check:pricing`.
-
-The price shown is **frozen in a price session** (30 min by default). At payment time availability and
-costs are read again live, **at the agreed price**; nothing is registered before the wallet is charged.
-
-### Order execution (`api/src/modules/orders/execution.service.ts`, worker)
-
-1. **Reconcile** — an operation left `running` or `uncertain` (timeout after sending, killed worker) is
-   checked at its registrar first: if the domain is in our account it is a success; nothing is bought twice.
-2. **Revalidate** — live costs at the agreed price, registrars that refused this line excluded.
-3. **Register** — idempotency key per (line, registrar). A definitive refusal moves to the next
-   admissible registrar; a taken name fails the line and refunds it; an uncertain result is retried later.
-4. **Conclude** — domain created (internal id, registrar reference apart), selected cost, runner-up cost
-   and margin stored on the line, `domain.registered` emitted, waiting connection started.
-
-No admissible registrar (cost went up, all down) → the line is **on hold**, retried every 15 min and
-refunded after 48 h; the user may cancel and be refunded at once. Never sold at a loss.
 
 ### DNS and connection (`modules/dns`, `modules/connections`)
 
@@ -143,7 +107,7 @@ Public contract: `GET /v1/openapi.json`. Main routes (session cookie unless note
 | `POST /v1/domain-sessions`, `GET /v1/domain-sessions/:id` | a flow opened by iDeploy / iCode for an application |
 | `POST/GET /v1/domain-connections[/:id]`, `…/retry`, `DELETE …/:id` | connect a domain to an application |
 | `/internal/v1/*` (`IDOMAIN_SERVICE_KEY`) | IDEM API: catalog, prepaid pack orders, a user's domains |
-| `/admin/v1/*` (`IDOMAIN_ADMIN_KEY`) | idem-admin: KPIs, prices and rules, promotions, registrars and costs, FX, orders, retries, refunds, audit, webhooks |
+| `/admin/v1/*` (`IDOMAIN_ADMIN_KEY`) | Admin console: KPIs, prices and rules, promotions, registrars and costs, FX, orders, retries, refunds, audit, webhooks |
 
 ## Data
 

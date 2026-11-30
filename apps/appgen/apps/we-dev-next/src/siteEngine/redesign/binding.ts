@@ -19,7 +19,7 @@
  * Aucune image légendée, ou aucune correspondance : rien ne change (comportement d'avant).
  */
 import type { MediaAsset } from '../media/mediaPipeline.js';
-import type { SectionContent } from '../sectionCatalog/copy.js';
+import type { SectionContent } from '../sectionCatalog/index.js';
 
 /** Mots trop communs pour distinguer deux éléments (fr / en). */
 const STOP = new Set(

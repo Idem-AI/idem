@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describeStyle, personalityOf, seedConfig, type Family } from '../src/siteEngine/designConfig.js';
-import { markSurface } from '../src/siteEngine/sectionCatalog/assemble.js';
+import { markSurface } from '../src/siteEngine/sectionCatalog/index.js';
 import { renderEntry } from '../src/siteEngine/project.js';
 import { renderBrandModule, renderMediaModule } from '../src/siteEngine/siteData.js';
 import { designSystemFiles, templateFiles } from '../src/siteEngine/template.js';

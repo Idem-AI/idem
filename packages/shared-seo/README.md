@@ -5,8 +5,6 @@ La source unique du référencement d'IDEM : l'organisation, la promesse
 le parcours, les graphes JSON-LD qui les relient d'un domaine à l'autre, et
 l'adresse des images de partage.
 
-Le fonctionnement complet est dans [`docs/SEO.md`](../../docs/SEO.md).
-
 ```ts
 import { buildPageGraph, ogImageUrl, SERVICES } from '@idem/shared-seo';
 ```

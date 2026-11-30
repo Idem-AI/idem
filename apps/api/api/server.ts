@@ -101,7 +101,7 @@ import { userRoutes } from './routes/user.routes';
 import githubRoutes from './routes/github.routes';
 import archetypeRoutes from './routes/archetype.routes';
 import cacheRoutes from './routes/cache.routes';
-import catalogRoutes from './routes/catalog.routes';
+import { mountExtensions } from './extensions';
 import fontRoutes from './routes/font.routes';
 import { PdfService } from './services/pdf.service';
 import RedisConnection from './config/redis.config';
@@ -267,8 +267,8 @@ app.use('/journey', journeyRoutes);
 app.use('/archetypes', archetypeRoutes);
 app.use('/github', githubRoutes);
 app.use('/cache', cacheRoutes);
-// Le catalogue de gabarits en ligne : état, rafraîchissement par la CI du dépôt `idem-templates`, surcharges.
-app.use('/catalog', catalogRoutes);
+// Les routes propres à l'édition (`extensions/`) : aucune dans l'édition communautaire.
+mountExtensions(app);
 app.use('/fonts', fontRoutes);
 app.use('/project', policyRoutes);
 
@@ -296,9 +296,9 @@ app.use('/internal/blog', blogInternalRoutes);
 // Idem Builders : vitrine publique et candidature (console) ; décision par le panel admin.
 app.use('/builders', buildersRoutes);
 app.use('/internal/builders', buildersInternalRoutes);
-// Crédits de programme (iÉlan, cohortes, partenaires) : panel idem-admin et offre institutionnelle, par clé de service.
+// Crédits de programme (lauréats, cohortes, partenaires) : panel admin-console et services internes, par clé de service.
 app.use('/internal/programs', programsInternalRoutes);
-// Transcription locale (Whisper) pour les services qui lisent des vidéos (iJury), par clé de service.
+// Transcription locale (Whisper) pour les services qui lisent des vidéos, par clé de service.
 app.use('/internal/transcribe', transcribeRoutes);
 // Débit du portefeuille pour un service interne sans portefeuille (offre aux organisations), par clé de service.
 app.use('/internal/wallet', walletInternalRoutes);

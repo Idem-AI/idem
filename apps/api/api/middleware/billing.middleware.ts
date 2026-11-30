@@ -267,7 +267,7 @@ async function decide(
       let price: number = COMMUNICATION_PRICES[item];
       if (action === 'motion_video') {
         // Création d'une vidéo : le prix suit le périmètre choisi (`video/pricing`, en francs).
-        price = videoCost(normalizeScope((req.body as Record<string, unknown> | undefined)?.scope));
+        price = videoCost(normalizeScope((req.body as Record<string, unknown> | undefined)?.scope), String((req.body as Record<string, unknown> | undefined)?.type ?? ''));
       } else if (action === 'motion_video_rerender') {
         // Export : le premier est inclus, les suivants coûtent une fraction du périmètre — calculé
         // par la route avec `video/pricing`, en francs.

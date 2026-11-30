@@ -21,8 +21,8 @@ import path from 'path';
 import { buildTokens, compileTailwind, lightnessOf, patternLayerHtml, patternVerdict, planPattern, QUIET_STRENGTH, QUIET_STYLES } from '@idem/graphic-engine';
 import type { PatternTile } from '@idem/graphic-engine';
 import type { BrandTokens } from '../../contracts/brand-tokens';
-import { CATALOG_RUNTIME } from '../../catalog/runtime';
-import { isCatalogScript } from '../../catalog/assemble';
+import { CATALOG_RUNTIME, isCatalogScript } from '../../catalog';
+import { DEMO_RUNTIME, isDemoScript } from '../../demo/runtime';
 
 export type AnimationLib = 'gsap' | 'anime';
 
@@ -188,6 +188,8 @@ export async function buildComposition(input: CompositionInput): Promise<string>
   // Les scènes du CATALOGUE : leur script n'est que des données pour le runtime `__ge` (découpe, mise à la taille,
   // tweens, transitions), embarqué avant elles ; leurs panneaux de transition vivent dans un calque au-dessus.
   const catalog = input.scenes.some((s) => isCatalogScript(s.script));
+  // Les scènes d'ÉCRAN d'une démo d'app : leur script n'est que des données pour le runtime `__demo`.
+  const demo = input.scenes.some((s) => isDemoScript(s.script));
   const scenesHtml = input.scenes
     .map((s, i) => `<section id="${s.key}" class="clip scene" data-start="${s.start.toFixed(3)}" data-duration="${s.duration.toFixed(3)}" data-track-index="0" style="position:absolute;left:0;top:0;width:${input.width}px;height:${input.height}px;overflow:hidden">${fillScene(s.html, s, input.media, input.logo, input.logoDark)}</section>${scenePattern(input, s, i)}`)
     .join('\n');
@@ -227,6 +229,7 @@ ${catalog && input.logoSvg ? `window.__geLogoSvg = ${JSON.stringify(input.logoSv
 ${catalog ? `window.__gePalette = ${JSON.stringify({ primary: input.brand.colors.primary, secondary: input.brand.colors.secondary, accent: input.brand.colors.accent, ground: input.brand.colors.background, ink: input.brand.colors.text }).replace(/</g, '\\u003c')};` : ''}
 </script>
 ${catalog ? `<script>${CATALOG_RUNTIME}</script>` : ''}
+${demo ? `<script>${DEMO_RUNTIME}</script>` : ''}
 <script>
 ${preview ? `function __buildFilm() {\nmaster = gsap.timeline({ paused: true });\n${scripts}\n}\n__buildFilm();` : scripts}
 </script>

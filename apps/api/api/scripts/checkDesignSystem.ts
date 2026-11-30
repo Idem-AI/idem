@@ -31,7 +31,7 @@ import {
   selectableArtDirectionStyleIds,
 } from '../services/brand/artDirection.catalog';
 
-// Le catalogue des DA vient du dépôt (idem-templates) : les fiches remplissent aussi STYLE_DATA du moteur.
+// Les fiches des DA (module `directions` du moteur) remplissent aussi STYLE_DATA du moteur.
 const ART_DIRECTION_STYLES = artDirectionStyles();
 const ART_DIRECTION_STYLE_IDS: string[] = artDirectionStyleIds();
 const SELECTABLE_ART_DIRECTION_STYLE_IDS: string[] = selectableArtDirectionStyleIds();

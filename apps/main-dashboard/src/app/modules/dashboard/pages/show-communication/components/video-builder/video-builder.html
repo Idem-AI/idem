@@ -182,6 +182,82 @@
 
       <div class="vdb-config">
         <div class="glass-card vdb-settings">
+          <!-- Démo de l'app : l'application filmée écran par écran (curseur, saisie, cartes d'étape). -->
+          <section class="vdb-section" aria-labelledby="vdb-demo-title">
+            <h3 id="vdb-demo-title" class="vdb-section-title">{{ 'dashboard.showCommunication.video.builder.demo.title' | translate }}</h3>
+            <label class="vdb-switch">
+              <input type="checkbox" [ngModel]="demoOn()" (ngModelChange)="setDemo($event)" name="vdbDemo" />
+              <span>
+                <span class="vdb-switch-title">{{ 'dashboard.showCommunication.video.builder.demo.toggle' | translate }}</span>
+                <span class="vdb-switch-hint">{{ 'dashboard.showCommunication.video.builder.demo.toggleHint' | translate }}</span>
+              </span>
+            </label>
+
+            @if (demoOn()) {
+              <div class="vdb-demo">
+                @if (demoTargets().length) {
+                  <p class="vdb-field-label">{{ 'dashboard.showCommunication.video.builder.demo.which' | translate }}</p>
+                  <div class="vdb-pills" role="radiogroup" [attr.aria-label]="'dashboard.showCommunication.video.builder.demo.which' | translate">
+                    @for (t of demoTargets(); track t.url) {
+                      <button type="button" role="radio" class="vdb-pill" [class.vdb-on]="demoChoice() === t.url" [attr.aria-checked]="demoChoice() === t.url" (click)="demoChoice.set(t.url)">
+                        {{ t.name || t.url }}
+                      </button>
+                    }
+                    <button type="button" role="radio" class="vdb-pill" [class.vdb-on]="demoChoice() === 'other'" [attr.aria-checked]="demoChoice() === 'other'" (click)="demoChoice.set('other')">
+                      {{ 'dashboard.showCommunication.video.builder.demo.other' | translate }}
+                    </button>
+                  </div>
+                } @else {
+                  <p class="vdb-hint">{{ 'dashboard.showCommunication.video.builder.demo.noApps' | translate }}</p>
+                }
+
+                @if (demoOther()) {
+                  <label class="vdb-field">
+                    <span>{{ 'dashboard.showCommunication.video.builder.demo.urlLabel' | translate }}</span>
+                    <input type="url" inputmode="url" autocomplete="url" [ngModel]="demoUrl()" (ngModelChange)="demoUrl.set($event)" name="vdbDemoUrl" [attr.placeholder]="'dashboard.showCommunication.video.builder.demo.urlPlaceholder' | translate" />
+                  </label>
+                  <label class="vdb-switch">
+                    <input type="checkbox" [ngModel]="demoConsent()" (ngModelChange)="demoConsent.set($event)" name="vdbDemoConsent" required />
+                    <span>
+                      <span class="vdb-switch-title">{{ 'dashboard.showCommunication.video.builder.demo.consent' | translate }}</span>
+                    </span>
+                  </label>
+                }
+
+                <p class="vdb-field-label">{{ 'dashboard.showCommunication.video.builder.demo.device' | translate }}</p>
+                <div class="vdb-segmented" role="radiogroup" [attr.aria-label]="'dashboard.showCommunication.video.builder.demo.device' | translate">
+                  @for (d of ['desktop', 'mobile']; track d) {
+                    <button type="button" role="radio" class="vdb-seg" [class.vdb-seg-on]="demoDevice() === d" [attr.aria-checked]="demoDevice() === d" (click)="demoDevice.set($any(d))">
+                      <span class="vdb-seg-main"><i class="pi" [class.pi-desktop]="d === 'desktop'" [class.pi-mobile]="d === 'mobile'" aria-hidden="true"></i> {{ 'dashboard.showCommunication.video.builder.demo.' + d | translate }}</span>
+                    </button>
+                  }
+                </div>
+
+                <button type="button" class="vdb-more-toggle" [attr.aria-expanded]="demoLoginOpen()" (click)="demoLoginOpen.set(!demoLoginOpen())">
+                  {{ 'dashboard.showCommunication.video.builder.demo.loginToggle' | translate }}
+                  <i class="pi" [class.pi-chevron-down]="!demoLoginOpen()" [class.pi-chevron-up]="demoLoginOpen()" aria-hidden="true"></i>
+                </button>
+                @if (demoLoginOpen()) {
+                  <div class="vdb-demo-login">
+                    <p class="vdb-hint"><i class="pi pi-lock" aria-hidden="true"></i> {{ 'dashboard.showCommunication.video.builder.demo.loginHint' | translate }}</p>
+                    <label class="vdb-field">
+                      <span>{{ 'dashboard.showCommunication.video.builder.demo.username' | translate }}</span>
+                      <input type="text" autocomplete="off" [ngModel]="demoUser()" (ngModelChange)="demoUser.set($event)" name="vdbDemoUser" />
+                    </label>
+                    <label class="vdb-field">
+                      <span>{{ 'dashboard.showCommunication.video.builder.demo.password' | translate }}</span>
+                      <input type="password" autocomplete="new-password" [ngModel]="demoPass()" (ngModelChange)="demoPass.set($event)" name="vdbDemoPass" />
+                    </label>
+                    <label class="vdb-field">
+                      <span>{{ 'dashboard.showCommunication.video.builder.demo.loginUrl' | translate }}</span>
+                      <input type="url" inputmode="url" autocomplete="off" [ngModel]="demoLoginUrl()" (ngModelChange)="demoLoginUrl.set($event)" name="vdbDemoLoginUrl" [attr.placeholder]="'dashboard.showCommunication.video.builder.demo.loginUrlPlaceholder' | translate" />
+                    </label>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+
           <!-- Ce que l'IA a compris de la demande : une ligne, corrigeable. -->
           <section class="vdb-section" aria-labelledby="vdb-intent-title" aria-live="polite">
             <div class="vdb-section-head">
@@ -453,6 +529,12 @@
               <dt>{{ 'common.creativity.title' | translate }}</dt>
               <dd>{{ 'common.creativity.levels.' + creativity() + '.label' | translate }}</dd>
             </div>
+            @if (demoOn()) {
+              <div>
+                <dt>{{ 'dashboard.showCommunication.video.builder.demo.summary' | translate }}</dt>
+                <dd>{{ demoOther() ? demoUrl() : demoChoice() }}</dd>
+              </div>
+            }
             @if (media().length) {
               <div>
                 <dt>{{ 'dashboard.showCommunication.video.builder.summary.media' | translate }}</dt>

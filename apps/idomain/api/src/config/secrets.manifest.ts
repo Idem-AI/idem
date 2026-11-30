@@ -9,7 +9,7 @@ export const SECRET_MANIFEST = {
   app: 'idomain-api',
   required: ['IDOMAIN_DB_PASSWORD', 'IDOMAIN_SERVICE_KEY', 'IDOMAIN_IDEPLOY_KEY'],
   optional: [
-    // Console d'administration (idem-admin) : sans elle, `/admin/v1` reste fermé.
+    // Console d'administration (admin-console) : sans elle, `/admin/v1` reste fermé.
     'IDOMAIN_ADMIN_KEY',
     // Signature des événements envoyés à iDeploy et iCode.
     'IDOMAIN_WEBHOOK_SECRET',

@@ -12,7 +12,7 @@ Read these before changing code in this repository.
 |---|---|---|---|
 | `apps/api` | Express, TypeScript, MongoDB, Redis | 3001 | [README](../apps/api/README.md), [docs](../apps/api/docs) |
 | `apps/main-dashboard` | Angular 20 | 4200 | [README](../apps/main-dashboard/README.md) |
-| `apps/landing` | Angular 20, SSR prerender, `@angular/localize` | 4201 | [README](../apps/landing/README.md) |
+| `apps/landing` | Angular 20, SSR prerender, `@angular/localize` | 4201 | — |
 | `apps/ideploy-web` | Angular 20 | 4202 | [README](../apps/ideploy-web/README.md) |
 | `apps/simulation` | Angular 22 | 4203 | [README](../apps/simulation/README.md) |
 | `apps/ideploy-api` | Express, TypeScript, PostgreSQL, BullMQ | 3002 | [README](../apps/ideploy-api/README.md) |

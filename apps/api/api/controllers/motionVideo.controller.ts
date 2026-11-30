@@ -21,6 +21,8 @@ import { IdemVideoStore } from '../services/Communication/video/idemVideoStore';
 import { StorageService } from '../services/storage.service';
 import { getRequestLanguage } from '../utils/request-language';
 import { refundRequestCredits } from '../middleware/billing.middleware';
+import { NextFunction } from 'express';
+import { demoRequestOf, DemoRequestError, demoTargetsOf } from '../services/video/demo-target.service';
 
 const communicationService = new CommunicationService(new PromptService());
 // Le service vidéo est celui du moteur partagé iVision ; IDEM lui donne ses projets.
@@ -95,6 +97,45 @@ const clarificationOf = (raw: unknown): CreateVideoInput['clarification'] => {
   return o && typeof o.id === 'string' && typeof o.option === 'string' ? { id: o.id.slice(0, 40), option: o.option.slice(0, 40) } : undefined;
 };
 
+/**
+ * Middleware des créations de vidéo : la démo demandée est vérifiée AVANT le débit (cible connue ou consentement),
+ * et le compte de démo retiré du corps de la requête (gardé dans une fermeture à usage unique, jamais stocké).
+ */
+export const prepareVideoDemo = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> => {
+  const id = ids(req, res);
+  if (!id) return;
+  try {
+    const prepared = await demoRequestOf(id.userId, id.projectId, req.body);
+    (req as CustomRequest & { videoDemo?: typeof prepared }).videoDemo = prepared;
+    next();
+  } catch (error) {
+    if (error instanceof DemoRequestError) {
+      res.status(400).json({ error: error.message, message: error.message });
+      return;
+    }
+    fail(res, error, 'prepareVideoDemo');
+  }
+};
+
+/** La démo préparée par `prepareVideoDemo` (film « démo de l'app ») ou l'ancien lien de démo produit. */
+const demoInputOf = (req: CustomRequest): Pick<CreateVideoInput, 'demo' | 'resolveDemoLogin'> => {
+  const prepared = (req as CustomRequest & { videoDemo?: Awaited<ReturnType<typeof demoRequestOf>> }).videoDemo;
+  if (prepared?.demo) return { demo: prepared.demo, ...(prepared.resolveDemoLogin ? { resolveDemoLogin: prepared.resolveDemoLogin } : {}) };
+  const legacy = demoOf(req.body?.demo);
+  return legacy ? { demo: legacy } : {};
+};
+
+/** GET /project/communication/:projectId/videos/demo-targets — les applications du projet que l'on peut filmer. */
+export const demoTargetsController = async (req: CustomRequest, res: Response): Promise<void> => {
+  const id = ids(req, res);
+  if (!id) return;
+  try {
+    res.json({ targets: await demoTargetsOf(id.userId, id.projectId) });
+  } catch (error) {
+    fail(res, error, 'demoTargetsController');
+  }
+};
+
 /** Une démo produit à filmer : un lien http(s) (la garde réseau du moteur refuse les adresses privées). */
 const demoOf = (raw: unknown): CreateVideoInput['demo'] => {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
@@ -147,11 +188,11 @@ export const createVideoController = async (req: CustomRequest, res: Response): 
   if (!id) return;
   try {
     const scope = normalizeScope(req.body?.scope);
-    const paid = req.billing?.charged ? req.billing.cost : videoCost(scope);
+    const paid = req.billing?.charged ? req.billing.cost : videoCost(scope, String(req.body?.type ?? ''));
     const video = await motionVideoService.createVideo(
       id.userId,
       id.projectId,
-      { brief: req.body?.brief, scope, type: videoTypeOf(req.body?.type), contentId: typeof req.body?.contentId === 'string' ? req.body.contentId.slice(0, 120) : undefined, language: getRequestLanguage(), creativity: normalizeCreativity(req.body?.creativity), intent: intentOf(req.body?.intent), clarification: clarificationOf(req.body?.clarification), demo: demoOf(req.body?.demo) },
+      { brief: req.body?.brief, scope, type: videoTypeOf(req.body?.type), contentId: typeof req.body?.contentId === 'string' ? req.body.contentId.slice(0, 120) : undefined, language: getRequestLanguage(), creativity: normalizeCreativity(req.body?.creativity), intent: intentOf(req.body?.intent), clarification: clarificationOf(req.body?.clarification), ...demoInputOf(req) },
       paid
     );
     res.status(201).json(video);
@@ -412,11 +453,11 @@ export const createVideoStreamController = async (req: CustomRequest, res: Respo
   const heartbeat = setInterval(() => open && res.write(': ping\n\n'), 15000);
   try {
     const scope = normalizeScope(req.body?.scope);
-    const paid = req.billing?.charged ? req.billing.cost : videoCost(scope);
+    const paid = req.billing?.charged ? req.billing.cost : videoCost(scope, String(req.body?.type ?? ''));
     const video = await motionVideoService.createVideo(
       id.userId,
       id.projectId,
-      { brief: req.body?.brief, scope, type: videoTypeOf(req.body?.type), contentId: typeof req.body?.contentId === 'string' ? req.body.contentId.slice(0, 120) : undefined, language: getRequestLanguage(), creativity: normalizeCreativity(req.body?.creativity), intent: intentOf(req.body?.intent), clarification: clarificationOf(req.body?.clarification), demo: demoOf(req.body?.demo) },
+      { brief: req.body?.brief, scope, type: videoTypeOf(req.body?.type), contentId: typeof req.body?.contentId === 'string' ? req.body.contentId.slice(0, 120) : undefined, language: getRequestLanguage(), creativity: normalizeCreativity(req.body?.creativity), intent: intentOf(req.body?.intent), clarification: clarificationOf(req.body?.clarification), ...demoInputOf(req) },
       paid,
       (event) => send({ type: 'progress', ...event })
     );

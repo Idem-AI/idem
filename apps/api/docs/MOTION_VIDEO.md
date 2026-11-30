@@ -4,9 +4,8 @@ Module Communication (écran « Mes vidéos ») et iVision (atelier Vidéo). Cod
 `apps/ivision/core/src/video/` ; IDEM le branche par `api/services/ivision/host.ts` et
 `Communication/video/idemVideoStore.ts`.
 
-Chaque vidéo est **assemblée par le code depuis le catalogue** (`idem-templates`) et rendue par **HyperFrames** : chaque
-scène est une page HTML Tailwind animée par GSAP, sans mise en page imposée (le catalogue propose, le code assemble,
-jamais un modèle n'écrit le HTML). Un texte n'est jamais coupé, reste le temps d'être lu, et la même vidéo s'affiche
+Chaque vidéo est **composée par le code** (compositeur de films, `video/catalog/`) et rendue par **HyperFrames** :
+chaque scène est une page HTML Tailwind animée par GSAP (jamais un modèle n'écrit le HTML). Un texte n'est jamais coupé, reste le temps d'être lu, et la même vidéo s'affiche
 bien dans chaque format, zones d'interface des plateformes comprises. Le fonctionnement du moteur :
 [VIDEO_ENGINE.md](VIDEO_ENGINE.md).
 
@@ -124,8 +123,8 @@ jamais du goût d'un modèle.
 
 ## L'autocorrection des scènes
 
-Avant que la vidéo soit montrée, une scène qui plante prend, **sans modèle**, le candidat suivant de sa liste dans le
-catalogue (`motionVideo.service.ts#repairHtmlScenes`) ; le film est réassemblé puis recontrôlé réellement dans Chrome.
+Avant que la vidéo soit montrée, une scène qui plante passe, **sans modèle**, à une autre composition
+(`motionVideo.service.ts#repairHtmlScenes`) ; le film est réassemblé puis recontrôlé réellement dans Chrome.
 Une scène qui marchait n'est jamais remplacée par une version qui plante. Ce qui résiste reste signalé sur sa scène
 (« Corriger » relance la même boucle).
 

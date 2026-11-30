@@ -64,21 +64,17 @@ pixels (rounding of cut lines) therefore used to produce a half-empty page. Two 
 `PdfService.generatePdf` also closes its Chromium page on every path: a failed print used to leave a tab open on the
 shared browser. `pagination.debug` is now forwarded to the runtime (plan and fill traces in `report.warnings`).
 
-## Pages from the template catalogue (graphic engine 2.6)
+## Pages from the graphic engine
 
-The engine assembles a business-plan page as a **flat sequence of top-level blocks** (one per content unit), never as
-rows of side-by-side zones: a multi-element row is never cut and used to be pushed whole or scaled down. Compact blocks
-(heading, chart, image, quote, hypothesis, persona…) carry `data-keep-together`; a short final quote or hypothesis is
-kept with the block before it (`data-keep-with-next`). Vertical spacing is padding or child margins
-(`*:not-first:mt-[…]`), never a flex `gap` (the paginator re-applies measured gaps as margins: a `gap` was counted twice).
-Images in a flow page have an explicit height. Check: `npm run check:bpcatalog` (real `PdfService`, every business-plan
-template: no near-blank page, no scaled block, no block moved by the safety net, no section page under 60 %, all text
-printed).
+A composer lays out a business-plan page as a **flat sequence of top-level blocks** (one per content unit), never as
+rows of side-by-side zones: a multi-element row would never be cut. Compact blocks (heading, chart, image, quote…) carry
+`data-keep-together`; vertical spacing is padding or child margins, never a flex `gap` (the paginator re-applies
+measured gaps as margins: a `gap` would be counted twice). Images in a flow page have an explicit height.
 
 ## Business-plan pages composed by the engine (graphic engine 2.6.2, 11 November 2026)
 
-In catalogue mode the engine no longer hands the paginator a flow to re-cut: it **composes the A4 pages itself**
-(`renderPaged`, `packages/graphic-engine/src/catalog/paginate.ts`), and the preview and the PDF show the same sheets.
+The engine no longer hands the paginator a flow to re-cut: it **composes the A4 pages itself** (`renderPaged`,
+`packages/graphic-engine/src/runtime/paginate.ts`), and the preview and the PDF show the same sheets.
 
 1. The flow is laid out once in Chromium at full width; every block (`data-ge-piece`) is measured, with its list items
    (`data-ge-item`) and table rows.
@@ -97,7 +93,6 @@ re-measure, no re-cut). The shared editor's preview (`editor-iframe.ts`) shows e
 loads the Tailwind CDN when every section carries its compiled sheet (`data-ge-tailwind`), nor rewrites engine roots.
 `GRAPHIC_BP_PAGED=0` falls back to the flow. Known limit: every section starts on a new page.
 
-`npm run check:bpcatalog` also checks the preview: same pages per section as the PDF, no sheet overflowing.
 
 ## Special cases
 

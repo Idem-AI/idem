@@ -4,6 +4,7 @@ import { surveyGuard } from './guards/survey.guard';
 import { guidedAccessGuard } from './guards/guided-access.guard';
 import { translationChunkGuard } from './shared/i18n/translation-chunks';
 import { withProjectAccess } from './guards/project-access.guard';
+import { EXTENSION_ROUTES } from './modules/extensions/extensions.routes';
 
 export const routes: Routes = withProjectAccess([
   // Redirect root to console
@@ -761,5 +762,8 @@ export const routes: Routes = withProjectAccess([
   },
 
   // Catch all unknown routes and redirect to 404
+  // Les pages propres à une édition (`modules/extensions`), avant la page introuvable.
+  ...EXTENSION_ROUTES,
+
   { path: '**', redirectTo: 'not-found' },
 ]);

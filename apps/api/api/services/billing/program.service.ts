@@ -1,7 +1,7 @@
 /**
  * Crédits de programme — plan du 29/11/2026, fichier 03 § 3 et fichier 09 (brique générique du dépôt ouvert).
  *
- * Un programme (iÉlan pour les lauréats d'une compétition, une cohorte d'incubateur, un partenaire) offre des
+ * Un programme (les lauréats d'une compétition, une cohorte d'incubateur, un partenaire) offre des
  * crédits IDEM à ses bénéficiaires. Ils vivent au grand livre, compte `programme:<id>` de chaque bénéficiaire,
  * jamais dans son portefeuille :
  *
@@ -10,7 +10,7 @@
  *   - expirés à la fin de la convention (`endsAt`), par la tâche horaire qui expire les octrois datés ; rien
  *     n'est retiré avant, même si le programme est annulé (aucun retrait rétroactif).
  *
- * Le panel (idem-admin) et l'offre institutionnelle privée y accèdent par `/internal/programs/*` (clé de service).
+ * Le panel (admin-console) et l'offre institutionnelle privée y accèdent par `/internal/programs/*` (clé de service).
  */
 import logger from '../../config/logger';
 import { CREDIT_UNITS, isProgramAccount, programAccount, type ProgramAccount } from '../../models/offer.model';

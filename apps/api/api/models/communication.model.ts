@@ -210,6 +210,8 @@ export interface ContentIdea {
    * story) — « Générer » crée une vidéo de CE type. Cf. motionVideo.model.ts.
    */
   videoType?: VideoType;
+  /** Film « démo de l'app » (`videoType: 'appdemo'`) : l'application à filmer (jamais de compte de démo ici). */
+  demoTarget?: import('../../../ivision/core/src/video/demo/types').DemoTarget;
   /** Durée de la vidéo en secondes (60, 90, 120 ou 180) : chaque vidéo du calendrier dure de 1 à 3 minutes. */
   videoDurationSec?: number;
   /** Rendez-vous récurrent auquel ce contenu appartient (jour fixe de la semaine), s'il y en a un. */

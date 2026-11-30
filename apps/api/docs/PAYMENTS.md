@@ -213,22 +213,6 @@ The two databases share no identifier: the e-mail is the only link between an ID
 
 **Metrics**: `payments_initiated_total`, `payments_completed_total`, `payments_failed_total{failure_code}`, `payment_time_to_final_seconds`, `pawapay_api_requests_total`, `pawapay_api_duration_seconds`, `payment_callbacks_total{result}`, `payments_pending_stuck`, `payment_fulfillment_failures_total`, `credits_debited_total{engine,action}`, `emails_sent_total{template,status}`, `billing_job_runs_total{job,result}`.
 
-**Alerts** (`idem-admin/monitoring/prometheus/alert-rules.yml`, group `payments_health`) — nine rules, two of them without a threshold because any non-zero value is an incident:
-
-| Alert | Severity | Trigger |
-| --- | --- | --- |
-| `PaymentFulfillmentFailure` | critical | A customer paid and received nothing |
-| `PaymentCallbackSignatureInvalid` | critical | Invalid callback signature |
-| `PawapayApiErrors` | critical | More than 10 % of calls in error |
-| `PaymentReconcilerNotRunning` | critical | Reconciliation no longer runs |
-| `PaymentsStuck` | warning | Payment without a final status for 30 min |
-| `PaymentSuccessRateLow` | warning | Success below 60 % (minimum volume 5) |
-| `PaymentCallbackIpRejected` | warning | Callback from an unknown IP |
-| `BillingJobFailing` | warning | A scheduled task fails |
-| `TransactionalEmailsFailing` | warning | More than 20 % of e-mails failing |
-
-**Grafana dashboard**: `IDEM — Payments` (uid `idem-payments`) — funnel, success per operator, failure reasons, pawaPay latency, callback outcomes, and the Loki log filtered on `payment.*`.
-
 ## Checks
 
 ```bash
@@ -239,12 +223,3 @@ npm run check:payments:sandbox  # end to end on the sandbox (network + database)
 
 The third uses pawaPay's test numbers and checks the most important point: **replaying a delivery does not credit twice**.
 
-## Going to production
-
-1. pawaPay production account, token created and stored in Infisical (project `api`, `PAWAPAY_API_TOKEN`) (`npm run secrets -- push api …` or `rotate api PAWAPAY_API_TOKEN`). It is declared in `api/config/secrets.manifest.ts`.
-2. `PAWAPAY_ENV=production`.
-3. Callback URL declared: `https://api.idem.africa/billing/webhooks/pawapay/deposits`.
-4. Signing enabled on pawaPay's side, then `PAWAPAY_CALLBACK_SIGNATURE=enforce`.
-5. Production IPs allowed by the network team (see the list in `pawapay-signature.ts`).
-6. A real end-to-end payment, on a small amount, checked in the admin panel.
-7. Alerts active: delivery failure, stuck payments, invalid signature.

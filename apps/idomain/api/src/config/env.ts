@@ -31,7 +31,7 @@ export const env = {
   get ideployKey() {
     return process.env.IDOMAIN_IDEPLOY_KEY || '';
   },
-  /** Clé de la console d'administration (idem-admin, de serveur à serveur). */
+  /** Clé de la console d'administration (admin-console, de serveur à serveur). */
   get adminKey() {
     return process.env.IDOMAIN_ADMIN_KEY || '';
   },

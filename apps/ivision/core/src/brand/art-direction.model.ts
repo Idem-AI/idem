@@ -8,13 +8,12 @@
  *
  * La direction artistique est ce parti pris, décidé UNE fois à partir du projet
  * et de son identité, puis imposé à toutes les générations. Elle s'ancre sur un
- * DA du catalogue (`idem-templates/catalog/directions`) que le modèle CHOISIT, avec une déclinaison par champ
+ * DA (module `directions` du moteur graphique) que le modèle CHOISIT, avec une déclinaison par champ
  * rédigée d'avance : il n'invente aucun élément de direction (décision du 11/11/2026).
  */
 
 /**
- * Identifiant d'une DA du catalogue (`idem-templates/catalog/directions`) : une chaîne, validée contre le catalogue
- * chargé (il évolue sans redéploiement). Les 20 d'origine restent valables, 10 nouvelles s'y ajoutent.
+ * Identifiant d'une DA : une chaîne, validée contre les fiches chargées (module `directions` du moteur graphique).
  */
 export type ArtDirectionStyleId = string;
 

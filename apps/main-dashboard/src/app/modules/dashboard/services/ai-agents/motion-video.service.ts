@@ -6,6 +6,7 @@ import { SseClient } from 'ngx-sse-client';
 import { TokenService } from '../../../../shared/services/token.service';
 import { environment } from '../../../../../environments/environment';
 import {
+  DemoTarget,
   MotionVideo,
   MusicMood,
   MusicTrack,
@@ -60,7 +61,7 @@ export class MotionVideoService {
    * choisit le type (ou en combine plusieurs) d'après la demande ; `contentId` :
    * vidéo d'un contenu du calendrier (brief et type viennent du contenu).
    */
-  createStream(projectId: string, input: { brief: Partial<VideoBrief>; scope: VideoScope; type: VideoType | 'auto'; contentId?: string; creativity?: CreativityLevel; intent?: VideoIntentOverride; clarification?: { id: string; option: string } }): Observable<VideoStreamEvent> {
+  createStream(projectId: string, input: { brief: Partial<VideoBrief>; scope: VideoScope; type: VideoType | 'auto'; contentId?: string; creativity?: CreativityLevel; intent?: VideoIntentOverride; clarification?: { id: string; option: string }; demo?: VideoDemoRequest }): Observable<VideoStreamEvent> {
     return from(this.tokenService.getTokenAsync()).pipe(
       switchMap(
         (token: string | null) =>
@@ -153,6 +154,11 @@ export class MotionVideoService {
 
   /** « Améliorer ma demande » : réécriture précise, faits conservés (gratuit). */
   /** L'interprétation d'une demande avant création (gratuite) : objectif, matière, mouvement, et la question éventuelle. */
+  /** Les applications du projet qu'un film « démo de l'app » peut montrer. */
+  demoTargets(projectId: string): Observable<{ targets: DemoTarget[] }> {
+    return this.http.get<{ targets: DemoTarget[] }>(`${this.apiUrl}/${projectId}/videos/demo-targets`);
+  }
+
   interpret(projectId: string, input: { brief: Partial<VideoBrief>; type: VideoType | 'auto'; creativity?: CreativityLevel }): Observable<VideoInterpretation> {
     return this.http.post<VideoInterpretation>(`${this.apiUrl}/${projectId}/videos/interpret`, input);
   }
@@ -195,10 +201,24 @@ export interface VideoIntent {
   subtitles: 'yes' | 'no' | 'ask';
   confidence: number;
   pipeline: 'motion' | 'montage';
+  /** L'agent a lu une démo de l'application du projet (type laissé libre, une application à filmer). */
+  appDemo?: boolean;
 }
 
 /** Ce que l'utilisateur corrige dans l'interprétation. */
 export type VideoIntentOverride = Partial<Pick<VideoIntent, 'objective' | 'productionModes' | 'motionDirection'>>;
+
+/**
+ * La démo demandée : l'application (du projet ou une adresse, avec le consentement de l'utilisateur), l'appareil, et
+ * le compte de démo facultatif — envoyé une fois avec la création, jamais gardé (le serveur l'oublie après la connexion).
+ */
+export interface VideoDemoRequest {
+  source: 'idem-app' | 'url';
+  url: string;
+  device: 'desktop' | 'mobile';
+  consent?: boolean;
+  login?: { username: string; password: string; loginUrl?: string };
+}
 
 export interface VideoInterpretation {
   intent: VideoIntent;

@@ -13,7 +13,7 @@ import logger from './config/logger';
 import { errorHandler, notFound } from './middleware/error';
 import { requestTraceMiddleware } from './middleware/request-trace.middleware';
 import { v1 } from './routes/v1';
-import { catalogRoutes } from './routes/catalog';
+import { mountExtensions } from './extensions';
 import { compressionMiddleware } from './middleware/compression.middleware';
 
 export function createApp(): Express {
@@ -55,8 +55,8 @@ export function createApp(): Express {
     const db = databaseReady();
     res.status(db ? 200 : 503).json({ status: db ? 'ok' : 'degraded', service: 'ivision-api', db });
   });
-  // Le webhook de publication des catalogues (images et vidéos) : hors `/v1`, au même chemin que l'API IDEM.
-  app.use('/catalog', catalogRoutes);
+  // Les routes propres à l'édition (`extensions/`), hors `/v1`.
+  mountExtensions(app);
   app.use('/v1', v1);
   app.use(notFound);
   app.use(errorHandler);
