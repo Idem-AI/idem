@@ -72,10 +72,7 @@ export class LoginCardComponent implements OnInit {
   private resendTimer: ReturnType<typeof setInterval> | null = null;
 
   private readonly allProviders: ProviderButton[] = [
-    // Google : connexion suspendue le temps de régler le problème côté compte
-    // d'IDEM. Le bouton reste visible pour signaler l'intention, mais il est
-    // désactivé et clairement marqué « indisponible pour le moment ».
-    { id: 'google', label: 'Google', icon: 'pi pi-google', unavailable: true },
+    { id: 'google', label: 'Google', icon: 'pi pi-google' },
     { id: 'linkedin_oidc', label: 'LinkedIn', icon: 'pi pi-linkedin' },
   ];
 
