@@ -1,20 +1,3 @@
-/**
- * UN PROJET IDEM À PARTIR D'UN SITE — l'utilisateur colle le lien de son site (iVision), IDEM en fait un
- * projet complet, comme s'il l'avait créé lui-même :
- *
- *   1. le site est lu (moteur partagé `apps/ivision/core/src/site`) : couleurs par usage, polices et leurs
- *      fichiers `@font-face`, logo, textes, style relevé (typographie, formes) et lu sur la capture ;
- *   2. le PROJET : nom, description courte et détaillée, type, cible, portée — rédigés depuis les textes du
- *      site, jamais inventés ;
- *   3. l'IDENTITÉ : le logo du site vectorisé (couleurs gardées) et ses déclinaisons (texte / icône × fond
- *      clair, sombre, monochrome) ; les trois palettes ; la typographie — la police du site si un catalogue
- *      public la sert (Google, Fontshare, Fontsource), sinon SES FICHIERS recopiés dans notre stockage
- *      (`customFontService`) ; la direction artistique, qui CODIFIE le style du site ; les motifs signature ;
- *   4. le document de la charte se génère dans IDEM, quand l'utilisateur l'ouvre (parcours et prix habituels).
- *
- * Le même site relu rouvre le même projet (aucun doublon). L'avancement est tenu dans le cache partagé :
- * iVision le suit étape par étape (`siteImportJobs`).
- */
 import crypto from 'crypto';
 import sharp from 'sharp';
 import logger from '../../config/logger';
@@ -60,12 +43,7 @@ export interface SiteImportResult {
   /** Les grandes images du site (URL d'origine) : l'hôte les recopie s'il en a l'usage. */
   images: string[];
   logo: boolean;
-  /** Les polices : d'un catalogue public, ou recopiées depuis le site. */
   fonts: { display: string; body: string; copied: string[] };
-  /**
-   * La direction artistique du catalogue rapprochée du site, et à quel point elle lui correspond : la charte
-   * (générée plus tard, à la demande) en partira, avec les couleurs et les polices du site.
-   */
   artDirection?: { styleId: string; styleName: string; siteMatch?: { level: 'close' | 'partial' | 'distant'; siteStyle: string } };
   /** Les chiffres que le site affiche, retenus dans la fiche du projet. */
   keyFigures?: Array<{ label: string; value: string }>;
@@ -291,10 +269,6 @@ async function importLogo(userId: string, projectId: string, scan: SiteScanResul
   } as unknown as LogoModel;
 }
 
-/**
- * Une police du site : celle d'un catalogue public si elle y est (Google, Fontshare, Fontsource), sinon SES
- * fichiers, recopiés dans notre stockage — la marque garde sa typographie au lieu d'une approximation.
- */
 async function brandFont(userId: string, family: string, faces: SiteFontFace[], fallback: string, copied: string[]): Promise<BrandFontModel> {
   const found = family ? await fontCatalogService.resolve(family, undefined, userId).catch(() => null) : null;
   if (found) return fontCatalogService.toBrandFont(found.family, found.source, userId);
@@ -757,8 +731,6 @@ export async function createProjectFromSite(
   // de polices pensé pour la police de titre du site plutôt que sa paire brute telle que relevée.
   let chosenTypography = curated?.typography[0] || typography.proposals.find((t) => t.id === 'pairing') || typography.chosen;
   let chosenColors = colors[0];
-  // Une REFONTE garde la marque telle que le site la montre : ses couleurs relevées et SES polices (fichiers
-  // recopiés si aucun catalogue ne les sert). La palette tirée du logo n'est que proposée (`brandCheck`).
   const sitePalette = siteColors.find((c) => c.id === 'site') ?? siteColors[0];
   const palettes = options.withContent ? { site: sitePalette?.id, logo: curated?.colors[0]?.id } : undefined;
   let typographyCheck: SiteContent['typographyCheck'];

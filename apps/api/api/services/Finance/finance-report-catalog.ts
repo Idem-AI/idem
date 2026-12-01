@@ -1,27 +1,3 @@
-/**
- * Les pages du rapport financier composées par le MOTEUR GRAPHIQUE (@idem/graphic-engine) — la couverture
- * et la synthèse, exactement la même logique que le business plan (squelette, habillage et gabarit choisis
- * par le catalogue, selon la direction artistique réelle de la marque).
- *
- * ── CE QUI RESTE HORS DE CE FICHIER, ET POURQUOI ────────────────────────────
- *
- * Les chapitres chiffrés (modèle de revenus, structure de coûts, fiscalité, compte d'exploitation, bilan,
- * trésorerie, ratios…) restent sur `finance-report.sections.ts` / `finance-report.template.ts` : ce sont des
- * tableaux et des barèmes réglementaires (SYSCOHADA, fiscalité par juridiction), déjà conformes et mesurés
- * (contraste, double nuance de teinte plutôt que couleur d'état). Les reconstruire en blocs génériques
- * table/chart n'apporterait aucune variété utile — un tableau de compte d'exploitation se lit toujours pareil
- * — et ferait courir un risque de régression sur une conformité déjà acquise. Seules la couverture et la page
- * de synthèse, qui sont des pages de PRÉSENTATION plutôt que des états réglementaires, gagnent à varier avec
- * la charte du projet.
- *
- * ── ZÉRO JETON AJOUTÉ ────────────────────────────────────────────────────────
- *
- * Les deux pages sont des `SectionContent` déjà remplis par le CODE à partir des chiffres déjà calculés
- * (`finance.computed`) : aucune n'est confiée à un rédacteur. Seul le CHOIX du squelette/habillage/gabarit
- * passe par le catalogue (cran `low` : 0 appel, le code choisit). C'est la même philosophie qui a retiré
- * l'agent de couverture du business plan ("Un appel de modèle et son attente disparaissent du chemin
- * critique") — appliquée ici à la place d'un homebrew HTML qui dupliquait, à la main, la même composition.
- */
 
 import type { SectionContent } from '@idem/graphic-engine';
 import { coverContent } from '@idem/graphic-engine';
@@ -46,11 +22,6 @@ export function financeReportCoverCatalogSection(o: {
   });
 }
 
-/**
- * La page de synthèse : les mêmes chiffres que `summarySection` (aucun recalcul), reformés en blocs du
- * catalogue — un chiffre qui domine (le besoin de financement, ou sa couverture), les six chiffres-clés
- * de lecture rapide, puis l'évolution du chiffre d'affaires et du résultat net sur tout l'horizon.
- */
 export function financeReportSummaryCatalogSection(o: {
   finance: FinanceModel;
   jurisdiction: AccountingJurisdiction;
@@ -81,7 +52,6 @@ export function financeReportSummaryCatalogSection(o: {
       `Prévisions établies sur ${ce.length} exercices, ${fiscalYearPeriod(o.finance.fiscalCalendar, 0)} pour le premier. ` +
       `${o.jurisdiction.frameworkLabel} · ${o.jurisdiction.country}. Tous les montants sont en ${o.currency}.`,
     blocks: [
-      // Le chiffre qui domine la page : une unique entrée pour que le gabarit le mette en avant.
       { id: 'headline', kind: 'metrics', items: [heroItem] },
       {
         id: 'key-figures',

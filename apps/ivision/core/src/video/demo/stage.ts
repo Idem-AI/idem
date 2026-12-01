@@ -1,10 +1,3 @@
-/**
- * LA SCÈNE D'ÉCRAN — le HTML et le script d'une scène de démo, posés par le code.
- *
- * Le compositeur (catalogue ou communautaire) choisit le CADRE (`DemoFrame`) ; ce module en tire le fragment HTML
- * (médias par `{{media.<id>}}`, remplis par la composition) et le script `__demo(...)`, uniquement des données.
- * Thème clair seulement : la scène prend le fond de la marque (`bg-ground`).
- */
 import type { DemoSceneSpec } from './types';
 
 /** Les cadres possibles d'une scène d'écran. */
@@ -19,7 +12,6 @@ export interface DemoFrameStyle {
   fill: number;
 }
 
-/** Le cadre par défaut d'un appareil (édition communautaire, ou catalogue sans scène de démo). */
 export function defaultFrame(device: DemoSceneSpec['device']): DemoFrameStyle {
   return device === 'mobile' ? { frame: 'phone', radius: 46, shadow: 'deep', fill: 0.9 } : { frame: 'browser', radius: 16, shadow: 'soft', fill: 0.9 };
 }

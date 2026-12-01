@@ -1,10 +1,3 @@
-/**
- * Le lecteur du montage (style et script de la page), embarqué tel quel dans le HTML.
- *
- * Écrit en JavaScript simple, sans dépendance : la page n'a qu'une vidéo, des sous-titres et des
- * cartes. Tout est calculé depuis t (`draw(t)`), jamais depuis une horloge : la même image sort
- * de l'aperçu et du rendu. Pas de littéraux de gabarit ici (le texte est lui-même un gabarit).
- */
 
 export const MONTAGE_PAGE_STYLE = String.raw`
 *{box-sizing:border-box;margin:0;padding:0}

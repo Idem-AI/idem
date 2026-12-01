@@ -1,12 +1,3 @@
-/**
- * Starter « application mobile » : Vite + React 18 + Tailwind v3 mis en page
- * pour le téléphone, installable en PWA, emballé par Capacitor.
- *
- * Tout ce qui rendait ce gabarit coûteux à générer — manifeste, service
- * worker, icône, configuration Capacitor, cadre d'écran (barre d'onglets,
- * barre de titre), stockage local — est posé ici. Le modèle écrit les écrans,
- * la liste des onglets (`src/tabs.js`) et les données de départ.
- */
 
 import { DesignSystem } from '../design/tokenForge.js';
 import { ProjectModel } from '../types/project.js';

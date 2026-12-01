@@ -1,11 +1,4 @@
 /// <reference path="./vendor.d.ts" />
-/**
- * LES MOTIFS PROCÉDURAUX — semis, lignes de flux, grain, tracés à la main, en SVG.
- *
- * Le code dessine, l'agent choisit : il demande une NATURE de motif et ses couleurs (celles de la marque), le code
- * rend une tuile SVG déterministe (même graine, même tuile). Aucun motif n'est un gabarit de page : c'est une
- * matière que l'auteur pose où il veut, avec parcimonie.
- */
 import { z } from 'zod';
 import { createNoise2D } from 'simplex-noise';
 import PoissonDiskSampling from 'poisson-disk-sampling';

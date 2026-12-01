@@ -1,11 +1,3 @@
-/**
- * LA DIRECTION ARTISTIQUE D'UNE MARQUE, COMPOSÉE DEPUIS LE CATALOGUE — jamais rédigée par un modèle.
- *
- * Décision du 11/11/2026 : l'agent de la charte CHOISIT une DA (module `directions` du moteur graphique) et une
- * déclinaison par champ ; ce module en tire la direction de la marque, mot pour mot. Seuls deux textes viennent de
- * l'agent, et aucun n'est un élément de direction : la raison du choix (montrée dans la charte) et les sujets des
- * images de la marque (ce qu'on photographie, propre à son activité).
- */
 import { getDirection, pickVariant, selectableDirections, type DirectionNode, type DirectionVariantField } from '@idem/graphic-engine';
 import type { ArtDirectionModel } from './art-direction.model';
 
@@ -44,21 +36,12 @@ export function composeArtDirection(d: DirectionNode, picks: Record<string, unkn
   };
 }
 
-/**
- * Une direction déjà enregistrée, remise d'accord avec le catalogue : sa DA et ses déclinaisons sont relues, les textes
- * se recomposent (une fiche corrigée dans le dépôt corrige toutes les marques). Une DA disparue garde l'ancienne
- * direction telle quelle.
- */
 export function recomposeArtDirection(saved: ArtDirectionModel): ArtDirectionModel {
   const d = getDirection(saved.styleId);
   if (!d) return saved;
   return { ...composeArtDirection(d, saved.variants, { rationale: saved.rationale, subjects: saved.imagery?.subjects, catalogVersion: saved.catalogVersion }), ...(saved.id ? { id: saved.id } : {}), ...(saved.createdAt ? { createdAt: saved.createdAt } : {}), ...(saved.siteMatch ? { siteMatch: saved.siteMatch } : {}) };
 }
 
-/**
- * Les deux réponses de l'agent (DA, puis déclinaisons) → la direction de la marque. Un identifiant hors catalogue,
- * à fond sombre imposé ou écarté ne passe jamais : repli sur l'éditorial (ou la première DA proposable).
- */
 export function directionFromReplies(
   first: { styleId?: unknown; rationale?: unknown } | null | undefined,
   second: { variants?: Record<string, unknown>; subjects?: unknown } | null | undefined,

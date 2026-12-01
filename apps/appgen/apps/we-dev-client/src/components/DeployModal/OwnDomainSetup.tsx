@@ -4,7 +4,7 @@ import { Check, Copy, ExternalLink } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { ChoiceList } from '@/components/ui/ChoiceList';
 import { IdemLoader } from '@idem/shared-loader/react';
-import { IDOMAIN_AVAILABLE, createIdomainClient, type Connection } from '@idem/shared-idomain';
+import { DOMAINSVC_AVAILABLE, createDomainsvcClient, type Connection } from '@idem/shared-domainsvc';
 
 const API_BASE = process.env.REACT_APP_NEXT_API_BASE_URL || 'http://localhost:3000';
 
@@ -34,18 +34,11 @@ interface DomainCheck {
   https: { status: string };
 }
 
-type Step = 'host' | 'source' | 'records' | 'idomain';
+type Step = 'host' | 'source' | 'records' | 'domainsvc';
 
-/**
- * « Oui, j'ai un nom de domaine » : le nom, puis où il a été acheté.
- *   - chez iDomain : iDomain le relie tout seul (rien à régler) ;
- *   - ailleurs : le nom est ajouté à l'application comme dans l'onglet « Nom de domaine »
- *     d'iDeploy, et la page montre le réglage à faire chez le fournisseur, en trois étapes.
- * Tout passe par les API d'iDeploy et d'iDomain : leurs règles restent les leurs.
- */
 export function OwnDomainSetup({
   appUuid,
-  idomainApiUrl,
+  domainsvcApiUrl,
   lang,
   onDone,
   onCancel,
@@ -54,7 +47,7 @@ export function OwnDomainSetup({
   /** Des noms déjà ajoutés à l'application : la fenêtre rouvre directement leurs réglages. */
   resumeHosts?: string[];
   appUuid: string;
-  idomainApiUrl: string;
+  domainsvcApiUrl: string;
   lang: string;
   onDone: () => void;
   onCancel: () => void;
@@ -70,7 +63,7 @@ export function OwnDomainSetup({
   const [provider, setProvider] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [connection, setConnection] = useState<Connection | null>(null);
-  const idomain = useRef(createIdomainClient(idomainApiUrl, () => lang)).current;
+  const domainsvc = useRef(createDomainsvcClient(domainsvcApiUrl, () => lang)).current;
 
   const domain = bareHost(host);
 
@@ -109,19 +102,18 @@ export function OwnDomainSetup({
     }
   };
 
-  /** Chez iDomain : relié par iDomain, sans réglage. Un nom qui n'y est pas ne passe pas par là. */
-  const chooseIdomain = async () => {
+  const chooseDomainsvc = async () => {
     setBusy(true);
     setError(null);
     try {
-      const created = await idomain.connect({ host: domain, appUuid });
+      const created = await domainsvc.connect({ host: domain, appUuid });
       if (created.method !== 'managed') {
-        await idomain.detach(created.id).catch(() => undefined);
-        setError(t('deployModal.ownDomain.notInIdomain', { domain }));
+        await domainsvc.detach(created.id).catch(() => undefined);
+        setError(t('deployModal.ownDomain.notInDomainsvc', { domain }));
         return;
       }
       setConnection(created);
-      setStep('idomain');
+      setStep('domainsvc');
     } catch (raw) {
       setError((raw as Error)?.message || t('deployModal.ownDomain.saveError'));
     } finally {
@@ -151,12 +143,12 @@ export function OwnDomainSetup({
   }, [step, loadGuide]);
 
   useEffect(() => {
-    if (step !== 'idomain' || !connection || connection.status === 'active' || connection.status === 'failed') return;
+    if (step !== 'domainsvc' || !connection || connection.status === 'active' || connection.status === 'failed') return;
     const timer = setInterval(() => {
-      idomain.connection(connection.id).then(setConnection).catch(() => undefined);
+      domainsvc.connection(connection.id).then(setConnection).catch(() => undefined);
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [step, connection, idomain]);
+  }, [step, connection, domainsvc]);
 
   const copy = async (value: string, key: string) => {
     try {
@@ -220,11 +212,11 @@ export function OwnDomainSetup({
             busy={busy ? busyChoice : null}
             choices={[
               { value: 'other', label: t('deployModal.ownDomain.other'), description: t('deployModal.ownDomain.otherHint') },
-              ...(IDOMAIN_AVAILABLE ? [{ value: 'idomain', label: t('deployModal.ownDomain.idomain'), description: t('deployModal.ownDomain.idomainHint') }] : []),
+              ...(DOMAINSVC_AVAILABLE ? [{ value: 'domainsvc', label: t('deployModal.ownDomain.domainsvc'), description: t('deployModal.ownDomain.domainsvcHint') }] : []),
             ]}
             onChoose={(value) => {
               setBusyChoice(value);
-              void (value === 'idomain' ? chooseIdomain() : chooseOther());
+              void (value === 'domainsvc' ? chooseDomainsvc() : chooseOther());
             }}
           />
           <button type="button" onClick={() => setStep('host')} disabled={busy} className="button-ghost button-sm justify-self-start !px-2">
@@ -233,16 +225,16 @@ export function OwnDomainSetup({
         </>
       )}
 
-      {step === 'idomain' && connection && (
+      {step === 'domainsvc' && connection && (
         <div className="grid gap-3">
           <p className="flex items-center gap-2 text-sm text-text-primary" role="status">
             {connection.status !== 'active' && connection.status !== 'failed' && <IdemLoader size="xs" />}
             {t(
               connection.status === 'active'
-                ? 'deployModal.ownDomain.idomainLive'
+                ? 'deployModal.ownDomain.domainsvcLive'
                 : connection.status === 'failed'
-                  ? 'deployModal.ownDomain.idomainFailed'
-                  : 'deployModal.ownDomain.idomainPending',
+                  ? 'deployModal.ownDomain.domainsvcFailed'
+                  : 'deployModal.ownDomain.domainsvcPending',
               { domain: connection.host }
             )}
           </p>

@@ -1,48 +1,8 @@
-/**
- * SYSTÈME DE PROMPTS DE SECTION — contrat et composition.
- *
- * Les neuf sections historiques avaient chacune leur `agent-*.prompt.ts`,
- * écrit à la main. Les vingt-huit sections apportées par les structures
- * (dossier bancaire, plan investisseur, demande de subvention…) n'en avaient
- * pas : elles partaient toutes avec le même gabarit de brief, et un plan
- * bancaire recevait exactement la consigne d'un plan de levée de fonds.
- *
- * C'était le défaut : le rendu d'une section ne dépend pas que de son sujet,
- * il dépend de QUI la lit. Un analyste crédit et un associé de fonds
- * d'amorçage ouvrent la même page « plan financier » en cherchant deux choses
- * différentes, et la section qui ne répond qu'à l'une des deux est mauvaise
- * pour l'autre.
- *
- * D'où une consigne DÉCOMPOSÉE plutôt qu'un bloc de texte :
- *
- *   frame      invariants du livrable, identiques partout
- *   reader     ce que CE destinataire cherche (cf. `audience-lens.prompt.ts`)
- *   position   rang dans le document, section précédente et suivante
- *   objective  ce que la section doit accomplir
- *   must_cover le contenu obligatoire
- *   emphasis   l'inflexion de CETTE section pour CE destinataire
- *   pitfalls   les défauts propres à cette section
- *   blocks     le vocabulaire de rendu suggéré
- *
- * Chaque partie est écrite une fois, à un seul endroit, et recomposée pour
- * chaque génération. Ajouter un public revient à écrire une lentille ; ajouter
- * une section revient à écrire une spécification.
- */
 
 import type { BusinessPlanAudience } from '../structure/audience.types';
 
-/**
- * Consigne d'une section, en pièces détachées.
- *
- * Aucune de ces pièces ne décrit une COMPOSITION (balises, Tailwind, Chart.js) :
- * sous gabarit c'est le code qui compose, et une consigne de mise en page dans
- * un prompt dont la sortie est du JSON prend la place d'une consigne utile.
- * `npm run check:prompts` le vérifie section par section.
- */
 export interface SectionPromptSpec {
-  /** Clé du catalogue (cf. `structure/section-catalog.ts`). */
   key: string;
-  /** Nom canonique — doit correspondre exactement à celui du catalogue. */
   name: string;
   /** Ce que la section doit accomplir, en une phrase qui engage. */
   objective: string;
@@ -123,13 +83,6 @@ const positionBlock = (ctx: SectionPromptContext): string => {
   return lines.join('\n');
 };
 
-/**
- * Compose la consigne de CONTENU d'une section — le mode gabarit.
- *
- * Ordre voulu : le cadre, puis le lecteur, puis la position, puis le travail.
- * Un modèle arbitre entre consignes en suivant la plus proche de sa sortie ;
- * ce qui doit peser le plus est donc placé au plus près de la fin.
- */
 export function composeSectionBrief(
   spec: SectionPromptSpec,
   ctx: SectionPromptContext,

@@ -47,7 +47,7 @@ const IMAGES = [
  * Les applications sans image à elles. Le contrôle les signale : une
  * application qu'on ne sait pas déployer est un fait, pas un détail.
  */
-const WITHOUT_IMAGE = ['apps/idomain/web', 'apps/idomain/api'];
+const WITHOUT_IMAGE = ['apps/domainsvc/web', 'apps/domainsvc/api'];
 
 /**
  * Les manques connus, et pourquoi ils ne sont pas comblés par un `COPY`.

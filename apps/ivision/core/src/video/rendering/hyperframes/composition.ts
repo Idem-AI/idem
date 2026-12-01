@@ -1,21 +1,3 @@
-/**
- * LA COMPOSITION HYPERFRAMES — un film devient UNE page HTML que HyperFrames (Apache 2.0) rend image par image dans
- * Chrome, puis encode avec FFmpeg.
- *
- * Pourquoi : les petits modèles écrivent mal le TSX de Motion Canvas (banc : 3 MP4 valides sur 8) mais bien le HTML
- * Tailwind — celui que le moteur graphique leur fait déjà écrire. Chaque scène est un fragment HTML Tailwind aux
- * couleurs de la marque, animé par GSAP. Depuis le 11/11/2026 les scènes sont ASSEMBLÉES depuis le catalogue vidéo
- * (`video/catalog/`) ; les films écrits avant (HTML libre, parfois Anime.js) se rendent toujours tels quels.
- *
- * Ce que le CODE garantit (l'IA ne fait que le fragment et son animation) :
- *   · les textes EXACTS (`{{text.clé}}`) et les médias (`{{media.id}}`, `{{logo}}`) posés par le code ;
- *   · la feuille Tailwind compilée avec le thème de la marque (le compilateur du moteur graphique) ;
- *   · le temps : chaque scène est un clip HyperFrames (`data-start`, `data-duration`) et son animation est ajoutée à
- *     UNE timeline GSAP maîtresse, en pause, enregistrée sur `window.__timelines` — HyperFrames la positionne image par
- *     image (rendu déterministe). Une timeline Anime.js est pilotée par cette même timeline (`seek`) ;
- *   · le cloisonnement : politique de sécurité de contenu sans réseau (`connect-src 'none'`), médias servis depuis le
- *     dossier du rendu, une erreur de script ne coupe que sa scène (elle est relevée, et la scène dite en erreur).
- */
 import fs from 'fs';
 import path from 'path';
 import { buildTokens, compileTailwind, lightnessOf, patternLayerHtml, patternVerdict, planPattern, QUIET_STRENGTH, QUIET_STYLES } from '@idem/graphic-engine';
@@ -175,7 +157,6 @@ function sceneScript(s: HtmlScene): string {
 })();`;
 }
 
-/** Le code d'un format pour les variantes des mises en page du catalogue (`group-data-[f=ls]/f:…`). */
 export function formatCode(width: number, height: number): 'st' | 'po' | 'sq' | 'ls' {
   if (width > height * 1.05) return 'ls';
   if (Math.abs(width - height) <= height * 0.05) return 'sq';
@@ -185,8 +166,6 @@ export function formatCode(width: number, height: number): 'st' | 'po' | 'sq' | 
 export async function buildComposition(input: CompositionInput): Promise<string> {
   const out = input.output ?? { width: input.width, height: input.height };
   const scale = out.width / input.width;
-  // Les scènes du CATALOGUE : leur script n'est que des données pour le runtime `__ge` (découpe, mise à la taille,
-  // tweens, transitions), embarqué avant elles ; leurs panneaux de transition vivent dans un calque au-dessus.
   const catalog = input.scenes.some((s) => isCatalogScript(s.script));
   // Les scènes d'ÉCRAN d'une démo d'app : leur script n'est que des données pour le runtime `__demo`.
   const demo = input.scenes.some((s) => isDemoScript(s.script));
@@ -240,20 +219,6 @@ ${preview ? previewPlayer(input) : ''}
 /** Un JSON posé dans un `<script>` : rien ne peut y fermer la balise. */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
-/**
- * L'aperçu dans le navigateur : le lecteur que les éditeurs pilotent (`@idem/shared-video-editor`, résultat iVision) :
- *
- *   → parent  `ivision:ready` (durée, scènes, erreurs) · `ivision:loading` / `ivision:playable` (sons et médias en
- *             mémoire) · `ivision:time` (instant, lecture) · `ivision:errors`
- *             `ivision:picked {key, at, t, zone, roles, texts}` (réponse à un pointage)
- *   ← parent  `ivision:play` · `ivision:pause` · `ivision:seek {t}` · `ivision:focus {key}` · `ivision:edit {key, texts?, media?}`
- *             · `ivision:pick {x, y, w, h}` (zone pointée, fractions de l'iframe)
- *
- * La scène (taille de sortie, 1080 px et plus) est mise à l'échelle pour TENIR dans l'iframe, centrée — sans cela
- * l'aperçu n'en montrait que le coin haut-gauche. La mise à l'échelle n'est posée qu'APRÈS la mise à la taille des
- * textes du catalogue (mesurée sans transformation, comme au rendu). Une retouche de texte ou de photo recompose
- * les scènes depuis leurs modèles et rejoue les animations : la vidéo change sans être rechargée.
- */
 function previewPlayer(input: CompositionInput): string {
   const out = input.output ?? { width: input.width, height: input.height };
   const audio = input.audio ?? { voice: [] };

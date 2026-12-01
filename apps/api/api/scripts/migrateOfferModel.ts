@@ -1,24 +1,3 @@
-/**
- * Bascule du catalogue vers le modèle au portefeuille — `npm run billing:migrate-offer`.
- *
- * Le modèle « Créer, Garder, Faire tourner, Grandir » (`models/offer.model.ts`) ne vend plus
- * qu'un produit par mobile money : la recharge du portefeuille (`wallet-topup`). Ce script :
- *
- *  1. amorce `wallet-topup` s'il manque (le démarrage le fait aussi) ;
- *  2. retire de la vente les anciens produits (abonnements, packs de crédits, passes, options) —
- *     ils restent en base pour l'historique, les factures et les abonnements en cours ;
- *  3. programme la fin des abonnements payants en cours à leur échéance : ils ne se
- *     renouvellent plus, et le droit acquis jusque-là est respecté (un abonnement payant actif
- *     vaut forfait Croissance dans `entitlements.offer`) ;
- *  4. compte les soldes de crédits business qui seront convertis en francs (13 F le crédit) à
- *     la première lecture du portefeuille — la conversion elle-même est paresseuse.
- *
- * Idempotent. Sans `--apply`, il compte seulement ce qu'il ferait. Les bêta-testeurs ne sont
- * pas touchés (accès offert, `provider: 'beta'`).
- *
- *   npm run billing:migrate-offer            # compte
- *   npm run billing:migrate-offer -- --apply # applique
- */
 import { loadSecrets } from '../config/secrets';
 import mongoDBConnection from '../config/mongodb.config';
 import { DEFAULT_PRODUCTS } from '../models/billing.model';

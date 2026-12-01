@@ -30,8 +30,7 @@ COPY ./packages/shared-seo ./packages/shared-seo
 COPY ./packages/shared-journey /packages/shared-journey
 # Promotions (prix barrés de la page Tarifs) : même alias, vise /packages.
 COPY ./packages/shared-promotions /packages/shared-promotions
-# Achat et branchement de nom de domaine : l'alias `../../../../packages/shared-idomain` vise /packages.
-COPY ./packages/shared-idomain /packages/shared-idomain
+COPY ./packages/shared-domainsvc /packages/shared-domainsvc
 # Install dependencies
 RUN pnpm install --no-frozen-lockfile
 

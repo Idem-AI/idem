@@ -44,7 +44,6 @@ export interface MeterCatalog {
   domains: Record<string, { registrar: string; priceXaf: number; renewalXaf: number; packXaf: number }>;
 }
 
-/** Un domaine de l'utilisateur, tenu par iDomain (relayé par l'API IDEM). */
 export interface UserDomain {
   id: string;
   name: string;
@@ -82,7 +81,6 @@ export class MeterService {
     return this.http.post<{ ok: true; meter: AppMeter }>(`${this.base}/deploy/meters/${encodeURIComponent(appUuid)}/wake`, {}, { withCredentials: true });
   }
 
-  /** Les domaines de l'utilisateur : iDomain en est la seule source, l'API IDEM les relaie. */
   domains(): Observable<{ domains: UserDomain[] }> {
     return this.http.get<{ domains: UserDomain[] }>(`${this.base}/domains`, { withCredentials: true });
   }

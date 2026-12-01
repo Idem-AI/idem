@@ -58,10 +58,6 @@ export interface SectionDigest {
   origin: 'deterministic' | 'model' | 'cache';
 }
 
-// ── Digest construit PAR LE CODE depuis le contenu structuré (diagnostic S1, 18/11/2026) ─────────────────────────
-//
-// Une section sous gabarit existe d'abord en OBJET (titres, blocs, chiffres) avant d'être rendue en HTML. Ses faits
-// s'en extraient sans modèle : titres, valeurs et libellés des blocs, phrases chiffrées ou nommées de la prose.
 
 /** Les sections rendues de ce processus, par leur HTML : l'objet dont elles viennent (borné, plus ancien retiré). */
 const STRUCTURED = new Map<string, unknown>();

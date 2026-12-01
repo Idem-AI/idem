@@ -321,7 +321,6 @@ export function chunkHtml(piece: FlowPiece, m: PieceMetrics, chunk: Chunk, openP
   return html;
 }
 
-/** Le gabarit d'une page A4 fixe : la marge d'impression, les morceaux les uns sous les autres. */
 export function pageTemplate(chunks: string[], padding: string, fill = 1): string {
   // Une page un peu trop pleine (fin de section gardée avec elle) est RESSERRÉE : un zoom calculé, qui garde la pleine
   // largeur (le texte se recompose) et la marge du bas.

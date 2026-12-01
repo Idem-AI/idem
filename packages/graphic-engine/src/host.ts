@@ -57,7 +57,6 @@ export interface EngineHost {
    * les variantes d'une page (plan qualité créative). Absent : le choix se fait sur les seules mesures du code.
    */
   judgeImage?: (base64: string, mimeType: string, instruction: string) => Promise<string>;
-  /** Les réglages d'exploitation du compositeur, tenus par l'hôte (forme propre au compositeur). */
   catalogOverrides?: () => Promise<unknown>;
 }
 

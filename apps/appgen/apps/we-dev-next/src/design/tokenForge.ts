@@ -243,9 +243,7 @@ function googleFontsHrefs(fonts: FontPairing): string[] {
 export interface ForgeOverrides {
   /** Couleur de marque, en hexadécimal. Ignorée si elle n'est pas analysable. */
   brandColor?: string;
-  /** `id` d'une direction artistique du catalogue. */
   directionId?: string;
-  /** Police d'affichage d'un appariement du catalogue. */
   fontPairingDisplay?: string;
   /** Le registre imposé : un site vitrine est toujours « marketing », quelle que soit la config du projet. */
   register?: Register;
@@ -300,10 +298,6 @@ export function forgeDesignSystem(
     ? ART_DIRECTIONS.find((candidate) => candidate.id === overrides.directionId)
     : undefined;
 
-  // La direction artistique de la CHARTE passe avant le tirage au sort : c'est
-  // elle que la charte, le business plan et le deck appliquent déjà. Le site
-  // tirait la sienne dans un catalogue à part, et ne ressemblait donc à aucun
-  // des autres livrables du même projet.
   const branding = projectData?.analysisResultModel?.branding as any;
   const charterStyle = resolveCharterStyle(branding?.artDirection?.styleId);
   const seeded = pick(usable.length ? usable : ART_DIRECTIONS, random);

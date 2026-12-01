@@ -1,16 +1,3 @@
-/**
- * LE CATALOGUE DES GÉNÉRATEURS — les symboles que le moteur sait construire.
- *
- * Un générateur est une construction géométrique paramétrée : « rosace à N pétales », « barres
- * ascendantes », « flamme », « hibou ». L'agent n'en dessine pas le tracé, il CHOISIT un
- * générateur et règle ses paramètres : quelques dizaines de tokens au lieu de milliers, un
- * résultat propre par construction, et un espace de variations immense (formes × paramètres ×
- * graine × opérations booléennes).
- *
- * Chaque générateur dessine dans la boîte 0–100 et annonce les tons qu'il utilise :
- *   a  couleur principale de la couche      b  seconde encre (ink2)
- *   c  accent                               knockout  découpe (le fond transparaît)
- */
 import type { GeometryKernel } from '../../kernel/geometry';
 
 export type Tone = 'a' | 'b' | 'c' | 'knockout';

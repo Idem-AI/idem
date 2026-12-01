@@ -113,7 +113,6 @@ COPY --from=builder --chown=apiuser:nodejs /app/apps/api/dist ./dist
 COPY --from=builder --chown=apiuser:nodejs /app/apps/api/public ./public
 # Les sources du runtime vidéo (kit, harnais, lecteur, exemples) : esbuild les compile avec chaque film.
 COPY --from=builder --chown=apiuser:nodejs /app/apps/ivision/core/motion ./dist/apps/ivision/core/motion
-# Les fichiers de données du compositeur vidéo, s'il en a (copiés à côté de sa version compilée).
 COPY --from=builder --chown=apiuser:nodejs /app/apps/ivision/core/src/video/catalog ./dist/apps/ivision/core/src/video/catalog
 # Les sons réels des films « démo de l'app » (clic de souris, clavier, souffle ; CC0).
 COPY --from=builder --chown=apiuser:nodejs /app/apps/ivision/core/assets/demo-sfx ./dist/apps/ivision/core/assets/demo-sfx

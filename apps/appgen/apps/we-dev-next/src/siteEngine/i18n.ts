@@ -1,21 +1,3 @@
-/**
- * LES LANGUES D'UN SITE, POSÉES PAR LE CODE — chaque site du moteur sort prêt à être traduit, qu'il ait une langue
- * ou cinq (le système du template : `src/i18n`, voir son en-tête).
- *
- * Les auteurs écrivent leurs textes en clair, dans la langue du site, comme avant : aucune clé à inventer, aucune
- * consigne de plus à suivre. Après eux, le code :
- *
- *   1. enveloppe chaque texte affiché (texte JSX, `alt`, `placeholder`, `aria-label`, textes des listes de contenu)
- *      dans `t("…")`, et chaque lien interne dans `localePath(…)` — `localizeCode`, sans modèle, vérifié par une
- *      relecture de l'arbre syntaxique (un fichier qui ne se relit plus garde son code d'origine) ;
- *   2. relève tous les textes du site (`collectMessages`) : c'est le catalogue de la langue principale ;
- *   3. confie à l'agent traducteur ce qui manque dans chaque autre langue (`translateCatalog`), par lots, en JSON :
- *      texte d'origine → traduction, noms propres, marques, prix et coordonnées inchangés ;
- *   4. écrit `src/i18n/config.json`, `src/i18n/messages/<langue>.json` et `src/i18n/messages.ts`.
- *
- * Le site d'une seule langue a déjà ses `t()` : demander l'anglais plus tard ne réécrit aucune section, seulement
- * les catalogues (`/translate`).
- */
 
 import ts from 'typescript';
 import { ChatLogger } from '../utils/logger.js';
@@ -125,7 +107,6 @@ function contentPosition(node: ts.Node): boolean {
 
 export interface LocalizeResult {
   code: string;
-  /** Les textes enveloppés (catalogue de ce fichier). */
   texts: string[];
   changed: boolean;
 }
@@ -262,7 +243,6 @@ export function localizeCode(code: string, path = 'Component.tsx'): LocalizeResu
   return { code: out, texts, changed: true };
 }
 
-/** Tous les textes `t("…")` d'un ensemble de fichiers : le catalogue de la langue principale. */
 export function collectMessages(files: Record<string, string>): string[] {
   const found = new Set<string>();
   for (const [path, code] of Object.entries(files)) {
@@ -315,10 +295,6 @@ export const languageLabel = (code: string, fr: boolean) => LANGUAGE_LABELS[code
 
 const BATCH = 60;
 
-/**
- * Traduit ce qui manque d'un catalogue dans une langue, par lots de soixante textes, en parallèle. Un lot refusé
- * deux fois est laissé à l'original (le site s'affiche quand même, dans la langue principale pour ces textes).
- */
 export async function translateCatalog(options: {
   caller: ModelCaller;
   texts: string[];
@@ -401,7 +377,6 @@ export function siteLanguagesOf(files: Record<string, string>): { main: string; 
   }
 }
 
-/** Le catalogue existant d'une langue. */
 export function catalogOf(files: Record<string, string>, lang: string): Record<string, string> {
   try {
     const parsed = JSON.parse(files[`src/i18n/messages/${lang}.json`] ?? '{}');
@@ -411,11 +386,6 @@ export function catalogOf(files: Record<string, string>, lang: string): Record<s
   }
 }
 
-/**
- * Remet les catalogues à jour après une retouche (ou un ajout de langue) : les textes nouveaux sont traduits, les
- * autres gardent leur traduction. Rend les fichiers de langues à écrire (rien quand le site n'a qu'une langue et
- * qu'aucune n'est ajoutée).
- */
 export async function syncCatalogs(options: {
   caller: ModelCaller;
   /** Tous les fichiers du site, retouches comprises. */

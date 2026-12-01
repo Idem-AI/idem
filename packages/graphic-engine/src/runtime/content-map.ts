@@ -25,7 +25,6 @@ export interface ContentMap {
   primitives: Map<string, Block>;
   /** Tous les blocs de la page (les tuiles de motif lisent le leur). */
   blocks: Map<string, Block>;
-  /** Les champs de carte en mode gabarit : `{{champ}}` reste tel quel dans un élément `data-field`. */
   markers: Set<string>;
   /** L'inventaire lisible donné à l'auteur. */
   listing: string;

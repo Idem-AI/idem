@@ -126,7 +126,6 @@ export type PaymentIntentType =
 
 export interface PaymentIntent {
   type: PaymentIntentType;
-  /** Produit du catalogue (`billing_products.code`). */
   productCode: string;
   /** Compteur visé — indispensable pour une recharge, qui n'en porte pas. */
   engine?: BillingEngine | null;
@@ -180,11 +179,6 @@ export interface PaymentFulfillment {
 // ÉVÉNEMENTS
 // ============================================
 
-/**
- * Étapes journalisées d'une transaction. La liste est fermée : le panel admin
- * s'appuie dessus pour dire « bloqué à telle étape », ce qu'un champ libre ne
- * permettrait pas.
- */
 export type PaymentEventType =
   | 'created'
   | 'provider_predicted'

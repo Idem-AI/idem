@@ -1,24 +1,3 @@
-/**
- * Catalogue de bibliothèques : le menu dans lequel l'agent choisit.
- *
- * Trois façons d'ajouter du composant à un projet, et une seule est écrite par
- * le modèle :
- *
- * 1. le socle — déjà là, rien à faire ;
- * 2. un paquet npm — une commande, déterministe, hors ligne une fois en cache ;
- * 3. un registre shadcn (shadcn/ui, Magic UI, Aceternity) — le CLI écrit les
- *    fichiers dans le projet, donc le composant arrive *en code source*, pas en
- *    dépendance opaque.
- *
- * Le modèle ne branche rien lui-même : il NOMME ce qu'il veut, et le code pose
- * les commandes. Choisir dans un menu est à la portée d'un petit modèle ;
- * écrire une intégration ne l'est pas. C'est le même principe que la trousse de
- * composants et le kit de sections, poussé jusqu'aux bibliothèques tierces.
- *
- * Les registres shadcn sont marqués `réseau` : le CLI télécharge au moment de
- * la génération. Quand il échoue, rien n'est cassé — le projet tourne déjà sans
- * eux, et le portail de compilation remplace l'import manquant.
- */
 
 import { BuildTarget } from '../config/buildTarget.js';
 
@@ -42,13 +21,6 @@ export interface Library {
   network?: boolean;
 }
 
-/**
- * Le catalogue.
- *
- * Tenu court volontairement : un menu de quarante entrées ne fait pas choisir
- * mieux, il fait choisir au hasard. Chaque entrée est stable, maintenue, et
- * compatible Vite + React 18 + Tailwind v3 — ce que le socle pose.
- */
 export const LIBRARIES: Library[] = [
   {
     id: 'motion',
@@ -173,14 +145,6 @@ export function resolveLibraryCommands(
   return { commands, chosen, unknown };
 }
 
-/**
- * Le catalogue déposé dans l'espace de travail (`idem.libraries.json`).
- *
- * L'atelier en a besoin pour traduire les choix du plan en commandes, et il ne
- * peut pas importer ce module (il tourne dans le navigateur). Le passer par un
- * fichier du socle évite d'en tenir une seconde copie côté client, qui finirait
- * par diverger de celle-ci.
- */
 export function renderLibraryManifest(target: BuildTarget): string {
   const entry: Record<string, unknown> = {};
 

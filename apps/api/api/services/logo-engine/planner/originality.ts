@@ -1,29 +1,3 @@
-/**
- * L'ORIGINALITÉ — ce qui empêche le moteur de dessiner deux cuillères pour un restaurant.
- *
- * Un logo cliché montre ce que la marque VEND (une tasse pour un café, un toit pour l'immobilier,
- * une croix pour une clinique). Un logo original montre ce qu'elle PORTE : son nom, ses valeurs,
- * son histoire, son lieu. Le moteur applique cette règle de métier à trois niveaux :
- *
- *   1. LE SENS AVANT LE SECTEUR (code, sans token). Les mots du brief sont séparés en deux :
- *      le secteur (`literal`) et le sens (`meaning` : nom, personnalité, valeurs, accroche, public,
- *      description privée des mots du secteur). Un générateur gagne des points par le sens et en
- *      PERD par le secteur : la représentation littérale du métier devient l'exception.
- *
- *   2. LES CLICHÉS NOMMÉS PAR LE DIRECTEUR (une ligne de plus dans l'appel des directions, aucun
- *      appel supplémentaire). L'agent dit lui-même quelles images tout designer dessinerait
- *      d'abord pour CETTE marque (identifiants du catalogue + mots libres). Le code bannit ces
- *      générateurs partout : directions, brouillons du planificateur, brouillons de l'IA, patchs
- *      du critique. Les mots libres sont donnés aux auteurs (« ne jamais dessiner ») et au critique.
- *      Sans directeur (modèle muet), le code estime les clichés par le secteur (`literalGenerators`).
- *
- *   3. LA RARETÉ À L'ÉCHELLE D'IDEM (mémoire de l'hôte). Les générateurs montrés le plus souvent
- *      à TOUS les projets sont pénalisés (logarithme de leur fréquence), et un candidat trop proche
- *      d'un logo récemment proposé à un autre projet (`crowd`, empreintes) est écarté en sélection.
- *
- * Rien ici n'interprète la demande du client : la compréhension est faite par l'agent (point 2) ;
- * le code n'applique que des faits (identifiants bannis, fréquences, distances d'empreintes).
- */
 import type { GeneratorFamily, GeneratorSpec } from '../render/generators';
 import { listGenerators } from '../render/generators';
 import { affinity, keywords } from './brief';
@@ -93,7 +67,6 @@ export function literalGenerators(brief: PlanBrief, families?: GeneratorFamily[]
   return scored.filter((x) => x.s >= Math.max(1, top >= 2 ? 2 : top)).slice(0, max).map((x) => x.id);
 }
 
-/** Le catalogue, ordonné du plus original au plus littéral pour cette marque (menu du directeur). */
 export function originalCatalog(o: OriginalityContext, family: GeneratorFamily): GeneratorSpec[] {
   return listGenerators(family)
     .map((g) => ({ g, s: generatorScore(g, o) }))

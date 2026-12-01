@@ -393,9 +393,6 @@ export class PitchDeckService extends GenericService {
       };
     });
 
-    // Chaque slide reçoit son propre budget de tokens et sa température (AI_CONFIG.pitchDeck.sections).
-    // Les dépendances entre slides viennent du catalogue (`deck-types.ts`) — notamment `Ask` ←
-    // `Financials`, pour que le montant demandé découle des projections affichées plus tôt.
     const slideQuality = {
       format: 'html' as const,
       minChars: 300,

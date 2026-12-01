@@ -122,7 +122,6 @@ export interface AgentRunInput {
   messages: AIChatMessage[];
   userId?: string;
   projectId?: string;
-  /** Élément produit — ventile le coût dans le panel admin (ex: 'Financial Plan'). */
   element?: string;
   /** Budget partagé par tous les agents d'un même livrable. */
   budget?: RunBudget;

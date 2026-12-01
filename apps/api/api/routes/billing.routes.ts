@@ -10,15 +10,6 @@ import { authenticate } from '../services/auth.service';
 import { verifyApiKey } from '../middleware/verifyApiKey';
 import { rateLimitByUser, rateLimitByIP } from '../middleware/rate-limit.middleware';
 
-/**
- * Routes de facturation.
- *
- * Trois régimes d'accès :
- *  - `/billing/*` : utilisateur authentifié ;
- *  - `/billing/webhooks/*` : pawaPay, non authentifié (voir le contrôleur pour
- *    les trois protections qui remplacent la session) ;
- *  - `/internal/billing/*` : panel admin, par clé de service.
- */
 
 const router = Router();
 
@@ -42,20 +33,7 @@ const predictLimit = rateLimitByUser({
   keyPrefix: 'ratelimit:predict',
 });
 
-// ============================================
-// CATALOGUE ET DROITS
-// ============================================
 
-/**
- * @openapi
- * /billing/catalog:
- *   get:
- *     tags: [Billing]
- *     summary: Catalogue des offres actives
- *     security: [{ bearerAuth: [] }]
- *     responses:
- *       '200': { description: Produits, pays et devise de référence }
- */
 router.get('/catalog', authenticate, (req: Request, res: Response) =>
   billingController.getCatalog(req as any, res)
 );
@@ -481,9 +459,6 @@ router.post('/internal/payments/:reference/refund', verifyApiKey, (req: Request,
   billingController.internalRefund(req, res)
 );
 
-// --- Bêta premium ----------------------------------------------------------
-// Le panel admin tient la liste ; l'ouverture des droits et l'envoi des
-// invitations restent ici, où vivent la facturation et les crédits.
 
 router.get('/internal/beta/testers', verifyApiKey, (req: Request, res: Response) =>
   billingController.internalBetaList(req, res)
@@ -565,14 +540,12 @@ router.get('/internal/pricing/history', verifyApiKey, (req: Request, res: Respon
 );
 
 export { router as billingRoutes };
-// Modèle « au portefeuille » : codes, compteurs (les domaines sont chez iDomain : /admin/v1).
 router.post('/internal/codes', verifyApiKey, (req: Request, res: Response) =>
   offerController.internalGenerateCodes(req, res)
 );
 router.get('/internal/codes/agents/:agentId', verifyApiKey, (req: Request, res: Response) =>
   offerController.internalAgentReport(req, res)
 );
-// Promotions : réglées et terminées depuis le panel admin.
 router.get('/internal/promotions', verifyApiKey, (req: Request, res: Response) => promotionController.internalList(req, res));
 router.get('/internal/promotions/quota-preset', verifyApiKey, (req: Request, res: Response) => promotionController.internalQuotaPreset(req, res));
 router.get('/internal/promotions/:id', verifyApiKey, (req: Request, res: Response) => promotionController.internalGet(req, res));

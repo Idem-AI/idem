@@ -1,10 +1,3 @@
-/**
- * LE BUDGET D'AGENTS PAR CRAN — combien de tâches du moteur sont déléguées à l'IA (hors mise en page, qui revient au
- * compositeur, `composer-api.ts`).
- *
- *   explore        quatre pistes d'idée écrites par un agent, puis une retenue par le code (Ultra seulement)
- *   judge          le juge visuel à questions fermées (un appel de vision par composition mesurée)
- */
 import type { CreativityLevel } from '../contracts/common';
 
 export interface LevelEffort {

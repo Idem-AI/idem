@@ -1,15 +1,3 @@
-/**
- * Structure choisie pour le business plan d'un projet.
- *
- * Persistée sur chaque plan (`analysisResultModel.businessPlans[].structure`). Elle est lue par
- * la génération (quelles sections produire, dans quel ordre), par le PDF
- * (ordre d'affichage) et par l'UI (complétude, régénération ciblée).
- *
- * Seules les CLÉS du catalogue sont persistées : les noms, briefs et volumes
- * restent dans le code. Un projet généré il y a six mois reste ainsi lisible
- * après une correction de brief, et une structure ne peut pas contenir une
- * section qui n'existe pas.
- */
 
 /**
  * @openapi

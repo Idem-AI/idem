@@ -249,18 +249,6 @@ export function applyTier(config: FeatureAIConfig): FeatureAIConfig {
   };
 }
 
-/**
- * Étage d'un modèle nommé explicitement dans `ai.config.ts`.
- *
- * Sert au routage inverse: quand une feature impose déjà son modèle, on veut
- * quand même savoir de quel étage elle part pour pouvoir escalader depuis là.
- *
- * UNE SEULE recherche inverse, désormais. Ce fichier en avait une (exacte sur
- * `MODEL_TIERS`, puis `/pro/` et `/lite/`) et le registre des fournisseurs une
- * autre (`roleOfModel`) : deux jeux d'expressions régulières sur les mêmes noms
- * de modèles, qui répondaient déjà différemment hors catalogue. Un étage étant
- * un rôle, il suffit de traduire.
- */
 export function tierOfModel(modelName: string): ModelTier {
   return ROLE_TIER[roleOfModel(modelName)];
 }

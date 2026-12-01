@@ -79,7 +79,6 @@ export const DirectionNode = z.object({
 export type DirectionNode = z.infer<typeof DirectionNode>;
 export type DirectionVariantField = keyof DirectionNode['variants'];
 
-/** La version légère d'une DA, portée par chaque manifeste de gabarits (images, vidéos, iCode). */
 export const DirectionInfo = z.object({
   id: Id,
   name: Bi(60).optional(),

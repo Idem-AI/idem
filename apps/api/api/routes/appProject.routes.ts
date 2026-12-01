@@ -1,20 +1,3 @@
-/**
- * UN PROJET IDEM POUR UNE APPLICATION iDEPLOY — `/journey/app-project/*`, appelé par iDeploy web.
- *
- * Une application mise en ligne sur iDeploy sans passer par iCode n'a pas de projet IDEM : rien pour gérer sa
- * communication, sa charte, son business plan. iDeploy le propose ; l'utilisateur accepte les politiques d'IDEM
- * (jamais cochées d'avance) ; l'API lit le site EN LIGNE comme iCode et iVision le font (`createProjectFromSite` :
- * fiche, cible, chiffres affichés, logo, couleurs, polices, direction artistique du catalogue la plus proche) et
- * relie l'application au projet. La boucle IDEM prend ensuite le relais (faire connaître le site, son nom…).
- *
- *   GET  /journey/app-project?appUuid=     l'état : projet relié, sinon de quoi le proposer
- *   POST /journey/app-project              { appUuid, consent?, projectId? } → lecture du site en tâche de fond
- *   GET  /journey/app-project/jobs/:jobId  l'avancement
- *
- * L'adresse lue n'est JAMAIS celle envoyée par le navigateur : c'est celle qu'iDeploy connaît pour une
- * application de l'utilisateur (lecture de la base iDeploy). Gratuit, comme les autres lectures de site, borné
- * par le quota « Aides IA ».
- */
 import { Response, Router } from 'express';
 import logger from '../config/logger';
 import { CustomRequest } from '../interfaces/express.interface';

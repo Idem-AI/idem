@@ -77,10 +77,10 @@ export const environment = {
     landing: {
       url: '${process.env.SERVICES_LANDING_URL || process.env.LANDING_URL || 'https://idem.africa'}',
     },
-    // iDomain : acheter un nom et le brancher à une application (page et API).
-    idomain: {
-      url: '${process.env.SERVICES_IDOMAIN_URL || 'http://localhost:4205'}',
-      api: '${process.env.SERVICES_IDOMAIN_API_URL || 'http://localhost:3007'}',
+    // Domainsvc : acheter un nom et le brancher à une application (page et API).
+    domainsvc: {
+      url: '${process.env.SERVICES_DOMAINSVC_URL || 'http://localhost:4205'}',
+      api: '${process.env.SERVICES_DOMAINSVC_API_URL || 'http://localhost:3007'}',
     },
   },
   realtime: {

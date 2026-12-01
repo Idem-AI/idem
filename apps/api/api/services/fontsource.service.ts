@@ -2,24 +2,11 @@ import axios from 'axios';
 import logger from '../config/logger';
 import { cacheService } from './cache.service';
 
-/**
- * Catalogue Fontsource, restreint aux familles qui ne viennent PAS de Google.
- *
- * Fontsource republie ~2000 familles, dont l'écrasante majorité est déjà le
- * catalogue Google : les reprendre toutes ne ferait que doubler chaque entrée
- * de la liste. Son champ `type` sépare `google`, `icons` et `other` ; seul
- * `other` nous intéresse — ce sont des familles libres publiées ailleurs
- * (Adwaita, Apfel Grotezk, Geist, Bluu Next…), introuvables chez Google.
- *
- * Les fichiers sont servis par jsDelivr, sans clé ni quota.
- */
 
 const FONTSOURCE_API = 'https://api.fontsource.org/v1/fonts';
 const FONTSOURCE_CDN = 'https://cdn.jsdelivr.net/npm/@fontsource';
 
 const CACHE_TTL_SECONDS = 24 * 60 * 60;
-// v2 : écarte les jeux techniques (cf. `isBrandUsable`). Le numéro fait
-// expirer le catalogue déjà en cache au lieu d'attendre 24 h.
 const CACHE_KEY = 'catalog:other:v2';
 const CACHE_PREFIX = 'fontsource';
 
@@ -126,8 +113,6 @@ export class FontsourceService {
     const fonts = items
       .filter((item) => item.id && item.family && item.type === 'other')
       .filter(isBrandUsable)
-      // Le catalogue n'expose aucun signal de popularité : l'ordre
-      // alphabétique vaut mieux qu'un classement inventé.
       .sort((a, b) => a.family!.localeCompare(b.family!))
       .map((item, index) => toFontsourceFont(item, index));
 

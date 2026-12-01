@@ -1,11 +1,3 @@
-/**
- * Catalogue des directions artistiques — VUE sur les fiches des DA du moteur graphique (`@idem/graphic-engine`,
- * module `directions`).
- *
- * Il n'y a plus de table ici. Les fiches sont rédigées une fois, dans le dépôt, avec leurs règles (anglais, pour les
- * prompts), leurs déclinaisons (français, montrées dans la charte), leurs interdits et leurs sources d'inspiration ; le
- * modèle n'invente aucun style, il CHOISIT une fiche et une déclinaison par champ (voir la charte, API IDEM).
- */
 import { directionsSync, getDirection, selectableDirections, type DirectionNode } from '@idem/graphic-engine';
 import type { ArtDirectionStyleId } from '../brand/art-direction.model';
 
@@ -61,7 +53,6 @@ export function artDirectionStyles(): Record<string, ArtDirectionStyle> {
   return Object.fromEntries([...directionsSync().values()].map((d) => [d.id, toStyle(d)]));
 }
 
-/** Les identifiants du catalogue, pour valider une sortie de modèle. */
 export function artDirectionStyleIds(): ArtDirectionStyleId[] {
   return [...directionsSync().keys()];
 }
@@ -74,17 +65,12 @@ export function selectableArtDirectionStyleIds(): ArtDirectionStyleId[] {
   return selectableDirections().map((d) => d.id);
 }
 
-/**
- * Catalogue condensé injecté dans le prompt de sélection : identifiant, nom, essence, marques visées. Assez pour
- * choisir, pas assez pour noyer le prompt.
- */
 export function buildStyleCatalogBrief(): string {
   return selectableDirections()
     .map((d) => `- ${d.id} — ${d.name.en}: ${d.essence.en} Fits: ${d.fitsBrands.en}`)
     .join('\n');
 }
 
-/** Style du catalogue, ou repli éditorial si l'identifiant est inconnu/absent. */
 export function resolveStyle(id?: string | null): ArtDirectionStyle {
   const d = getDirection(id) ?? getDirection(DEFAULT_STYLE_ID) ?? [...directionsSync().values()][0];
   return toStyle(d);

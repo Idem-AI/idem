@@ -1,10 +1,3 @@
-/**
- * UNE SECTION REMISE EN FORME — « présente les services en cartes », « un autre style pour les témoignages ».
- *
- * La section garde ses textes, ses visuels et son ancre. La nouvelle mise en page vient des compositions de
- * `./sectionCatalog` (`restyleSection`) ; quand aucune ne convient (ou qu'il n'y en a pas), l'appelant retouche le
- * code directement.
- */
 import { ChatLogger } from '../utils/logger.js';
 import { LAYOUTS, ManifestSection } from './manifest.js';
 import { readSavedDesign } from './plan.js';
@@ -29,7 +22,6 @@ export function mediaKeysOf(code: string): string[] {
   return [...new Set(Array.from(String(code).matchAll(/\bmedia\[\s*['"]([^'"]+)['"]\s*\]/g)).map((m) => m[1]))];
 }
 
-/** Les compositions du catalogue, une ligne chacune, pour l'agent d'aiguillage. */
 export function layoutMenuOf(catalog: LoadedSectionCatalog | null, fr: boolean): string {
   const ids = catalog?.kinds.size ? [...catalog.kinds.keys()] : Object.keys(LAYOUTS);
   return ids

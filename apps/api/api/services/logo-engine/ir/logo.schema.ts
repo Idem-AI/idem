@@ -246,7 +246,6 @@ export const TextLayerSchema = z.object({
 export const GeneratorLayerSchema = z.object({
   kind: z.literal('generator'),
   ...BaseLayer,
-  /** Identifiant d'un générateur du catalogue (voir `render/generators.ts`). */
   generator: z.string().min(1).max(40),
   /** Paramètres du générateur : ramenés dans leurs bornes par le moteur, inconnus ignorés. */
   params: z.record(z.union([z.number(), z.string(), z.boolean()])).default({}),

@@ -1,18 +1,3 @@
-/**
- * Conformité du catalogue au modèle économique — `npm run check:billing`.
- *
- * Le catalogue en base est amorcé depuis `DEFAULT_PRODUCTS`, et ce fichier est
- * censé transcrire la section 7 du business plan. « Censé » est le mot : un
- * prix corrigé dans le document et oublié dans le code ne provoque aucune
- * erreur — la plateforme encaisse simplement le mauvais montant, et personne
- * ne s'en aperçoit avant le rapprochement comptable.
- *
- * Ce contrôle fige donc les valeurs du business plan et échoue si le code
- * s'en écarte. Il ne touche ni au réseau ni à la base : c'est une propriété
- * du code, vérifiable en une seconde avant chaque déploiement.
- *
- *   npx ts-node --transpile-only api/scripts/checkBilling.ts
- */
 
 import { OFFER_PRICE_SLOTS } from '../models/offer.model';
 import {
@@ -131,15 +116,6 @@ const EXPECTED_CREDITS: Record<string, number> = {
   'recharge-power': 320,
 };
 
-/**
- * Prix de référence des bundles, tels qu'annoncés dans le business plan.
- *
- * `unitTotalXaf` est le cumul mis en avant sur la page publique ; il ne se
- * réduit pas à la somme des produits du catalogue, parce qu'IDEM Complete
- * comprend **iMentor Premium à 10 000 F/mois** — un accompagnement humain, qui
- * n'a pas de code produit puisqu'il ne se livre pas depuis la plateforme.
- * D'où la distinction entre composants logiciels et services humains.
- */
 const BUNDLE_REFERENCE: Record<
   string,
   { unitTotalXaf: number; discountPercent: number; humanServicesXaf: number }
@@ -271,8 +247,6 @@ for (const [bundleCode, parts] of Object.entries(BUNDLE_COMPOSITION)) {
     Math.abs(actualDiscount - reference.discountPercent) <= 1
   );
 
-  // Le cumul annoncé dépasse le prix des composants logiciels quand le bundle
-  // inclut un service humain (iMentor), qui n'est pas au catalogue.
   check(
     `${bundleCode} : cumul annoncé cohérent avec les composants (${softwareTotal} F logiciels + ${reference.humanServicesXaf} F de services)`,
     softwareTotal + reference.humanServicesXaf === reference.unitTotalXaf,
@@ -298,12 +272,6 @@ for (const [bundleCode, parts] of Object.entries(BUNDLE_COMPOSITION)) {
 section('Fichier de tarification');
 // ============================================
 
-/**
- * Le fichier `pricing.config.json` est la tarification par défaut : l'API le
- * relit à chaud, le dashboard l'embarque comme valeurs de secours. Il doit
- * donc rester d'accord avec le catalogue du code (mêmes produits) et avec le
- * modèle économique (mêmes prix en zone CFA).
- */
 const pricing = loadPricingDefaults();
 
 const missingInFile = DEFAULT_PRODUCTS.filter((product) => !pricing.products[product.code]);
@@ -313,7 +281,6 @@ check(
   missingInFile.map((product) => product.code).join(', ')
 );
 
-// Les prix du modèle au portefeuille (`offer-*`) sont déclarés par `OFFER_PRICE_SLOTS`, pas par le catalogue.
 const unknownInFile = Object.keys(pricing.products).filter((code) => !byCode.has(code) && !(code in OFFER_PRICE_SLOTS));
 check('Le fichier ne tarifie aucun produit inconnu du code', unknownInFile.length === 0, unknownInFile.join(', '));
 const slotsMissing = Object.keys(OFFER_PRICE_SLOTS).filter((code) => !pricing.products[code]);

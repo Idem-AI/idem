@@ -360,7 +360,6 @@ export function autocorrect(source: string, theme: ThemeColors, options: { keepC
           } else if (icons.has(imported)) {
             take('lucide-react').named.set(local, imported);
           } else if (isUi) {
-            // Un nom inconnu du catalogue : il sera signalé s'il est employé.
             fixes.push(`${imported} retiré (inconnu de ${source})`);
           } else {
             take(source).named.set(local, imported);

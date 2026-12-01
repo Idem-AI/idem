@@ -2,19 +2,6 @@ import axios from 'axios';
 import logger from '../config/logger';
 import { cacheService } from './cache.service';
 
-/**
- * Catalogue Fontshare (Indian Type Foundry).
- *
- * Pourquoi cette source : Google Fonts est un immense catalogue, mais c'est
- * AUSSI celui que tout le monde utilise — c'est de là que vient l'impression
- * « déjà vu » sur une charte. Fontshare publie une centaine de familles
- * dessinées récemment, libres d'usage commercial, et absentes de Google : une
- * marque qui y pioche ne ressemble plus à la moyenne du web.
- *
- * Le catalogue est paginé par 100. Les fichiers de police restent servis par
- * `api.fontshare.com`, exactement comme Google sert les siens : on ne récupère
- * ici que les métadonnées.
- */
 
 const FONTSHARE_API = 'https://api.fontshare.com/v2/fonts';
 const FONTSHARE_CSS = 'https://api.fontshare.com/v2/css';
@@ -24,7 +11,6 @@ const CACHE_KEY = 'catalog:v1';
 const CACHE_PREFIX = 'fontshare';
 
 const PAGE_SIZE = 100;
-/** Garde-fou : le catalogue fait ~150 familles, 10 pages couvrent large. */
 const MAX_PAGES = 10;
 
 export interface FontshareFont {
@@ -112,8 +98,6 @@ export class FontshareService {
       await cacheService.set(CACHE_KEY, fonts, { prefix: CACHE_PREFIX, ttl: CACHE_TTL_SECONDS });
       return fonts;
     } catch (error: any) {
-      // Une source indisponible ne doit jamais casser la recherche : le
-      // catalogue agrégé se contente alors des autres sources.
       logger.warn('Fontshare catalog unavailable', { error: error.message });
       this.remember([]);
       return [];

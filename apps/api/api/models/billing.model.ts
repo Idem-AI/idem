@@ -392,12 +392,6 @@ export type CreditEntryReason =
   | 'manual_adjustment'
   | 'consumption'
   | 'refund'
-  /**
-   * Crédit de bienvenue accordé une fois aux comptes antérieurs à la
-   * facturation. Sa propre raison, et non `manual_adjustment` : c'est ce qui
-   * rend l'octroi rejouable sans risque (on sait qui l'a déjà reçu) et
-   * mesurable séparément dans le panel admin.
-   */
   | 'welcome_grant'
   /** Recharge du portefeuille en francs (mobile money ou code IDEM). */
   | 'topup'
@@ -451,17 +445,9 @@ export interface CreditLedgerEntryModel {
   updatedAt?: Date;
 }
 
-// ============================================
-// CATALOGUE PAR DÉFAUT
-// ============================================
 
 type SeedProduct = Omit<BillingProductModel, 'id' | 'createdAt' | 'updatedAt'>;
 
-/**
- * Catalogue complet, transcrit de la page publique. Sert de graine :
- * `seedProducts()` n'écrase jamais un produit existant, pour qu'un prix ajusté
- * en production survive au redémarrage.
- */
 export const DEFAULT_PRODUCTS: SeedProduct[] = [
   // ── Le portefeuille ──────────────────────────────────────────────────────
   //

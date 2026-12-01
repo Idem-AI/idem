@@ -9,7 +9,6 @@ export const SECRET_MANIFEST = {
   app: 'ivision-api',
   required: ['MONGODB_PASSWORD', 'MINIO_ACCESS_KEY', 'MINIO_SECRET_KEY', 'IVISION_SERVICE_KEY'],
   optional: [
-    // Banques d'images et de musiques (le moteur s'en passe : génération, catalogue local).
     'PEXELS_API_KEY',
     'JAMENDO_CLIENT_ID',
     'FREESOUND_API_KEY',

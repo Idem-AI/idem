@@ -25,7 +25,6 @@ interface ModelConfig {
   selectable?: boolean;
 }
 
-/** Ce que l'on sert à l'interface : le catalogue *sans* les identifiants. */
 export type PublicModelConfig = Omit<
   ModelConfig,
   'apiKeyEnv' | 'apiUrlEnv' | 'defaultApiUrl'
@@ -65,19 +64,6 @@ export function openRouterFallbackCredentials(): ModelCredentials | undefined {
   return { apiKey, apiUrl: readEnv(OPENROUTER_ENDPOINT.apiUrlEnv) ?? OPENROUTER_ENDPOINT.defaultApiUrl, backend: 'openrouter' };
 }
 
-/**
- * Le catalogue exposé à l'interface — modèles OUVERTS, servis par OpenRouter, ou par
- * nos machines avec `IDEM_AI_BACKEND=idem-ml` (passerelle d'idem-ml, mêmes identifiants). Mêmes identifiants exacts et licences vérifiés côté API
- * IDEM (`config/openrouter.config.ts`).
- *
- * Ajouter une entrée ici suffit à la faire apparaître — c'est cette liste que sert
- * `/api/model/config`, et sa première entrée sélectionnable qui devient le défaut.
- * Température de précision : c'est du code — imports valides, JSX équilibré, hooks
- * corrects, la bonne réponse est unique et une température haute y produit des
- * bugs, pas de la créativité. La créativité attendue est VISUELLE, et elle ne
- * vient pas de l'échantillonnage : elle vient du design system calculé
- * (tokenForge), de la direction artistique tirée par projet et des skills routés.
- */
 const OPENROUTER_ENDPOINT = {
   apiKeyEnv: 'OPENROUTER_API_KEY',
   apiUrlEnv: 'OPENROUTER_BASE_URL',
@@ -96,17 +82,6 @@ const GENERATION = {
   ...OPENROUTER_ENDPOINT,
 } as const;
 
-/**
- * UN SEUL MODÈLE (18/11/2026, décision produit) : le moins cher et le plus rapide entre Qwen, DeepSeek et GLM, aux
- * poids ouverts — DeepSeek V4.1 Flash 1017 (MIT). Mesuré le 18/11/2026 sur le moteur de sites : 1,5 s pour une
- * section, sans invention ; sortie à 0,07 $/M chez l'hébergeur le moins cher ; lit les images ; coupe son
- * raisonnement à la demande (GLM-5.3-Flash l'impose). Le cran de créativité ne change PLUS le modèle : il choisit
- * une mise en page plus riche (module `sectionCatalog`).
- *
- * La résilience vient des hébergeurs : OpenRouter sert ce modèle chez plus de 40 fournisseurs et bascule de l'un à
- * l'autre (`allow_fallbacks`). Changer de modèle : `APPGEN_TEXT_MODEL` (une clé de ce catalogue) ou
- * `POST /api/model/default`.
- */
 export const SINGLE_MODEL_KEY = 'deepseek/deepseek-v4.1-flash-1017';
 
 const defaultModelConfigs: ModelConfig[] = [
@@ -119,10 +94,6 @@ const defaultModelConfigs: ModelConfig[] = [
   },
 ];
 
-// ── Le NIVEAU DE CRÉATIVITÉ ne choisit plus le modèle ──────────────────────
-//
-// Depuis le 18/11/2026, le cran choisit la gamme des gabarits (catalogue iCode, champ `tier`), jamais le modèle :
-// tous les crans partent sur le modèle unique. `APPGEN_CREATIVITY_MODELS` reste lu pour un essai ponctuel.
 export const CREATIVITY_LEVELS = ['low', 'medium', 'high', 'ultra'] as const;
 export type CreativityLevel = (typeof CREATIVITY_LEVELS)[number];
 
@@ -148,7 +119,6 @@ export function modelForCreativity(level: CreativityLevel): string {
     overrides = {};
   }
   const wanted = overrides[level] || CREATIVITY_LADDER[level];
-  // Un modèle hors catalogue (faute de frappe) : le modèle par défaut, jamais une erreur pour l'utilisateur.
   return isKnown(wanted) ? wanted : getDefaultModelKey();
 }
 
@@ -163,12 +133,6 @@ export const FASTEST_ROUTING = {
   max_price: { prompt: 0.4, completion: 1.5 },
 } as const;
 
-// ── Modèle par défaut, modifiable À CHAUD ───────────────────────────────────
-//
-// Départ : `APPGEN_DEFAULT_MODEL` (une clé du catalogue), sinon la première entrée
-// sélectionnable. Ensuite : `POST /api/model/default` (cf. routes/model.ts) change
-// le modèle par défaut sans redémarrage. L'état vit en mémoire de l'instance : avec
-// plusieurs instances, appeler chacune, ou fixer la variable d'environnement.
 let chosenModelKey: string | undefined;
 
 function isKnown(modelKey: string | undefined): modelKey is string {
@@ -191,7 +155,6 @@ function hasCredentials(conf: ModelConfig): boolean {
   return textBackend() === 'idem-ml' || Boolean(readEnv(conf.apiKeyEnv));
 }
 
-/** Le catalogue complet, repli inclus — usage interne (résolution, repli). */
 export const allModelConfigs: ModelConfig[] = defaultModelConfigs;
 
 /** Le modèle voulu en tête : le choix à chaud, puis la variable d'environnement. */
@@ -201,11 +164,6 @@ function preferredKey(): string | undefined {
   return isKnown(fromEnv) ? fromEnv : undefined;
 }
 
-/**
- * Les modèles dans l'ordre d'essai : le modèle choisi d'abord, puis le reste du
- * catalogue. Sans aucune clé, le catalogue entier (l'erreur nommera la variable
- * manquante).
- */
 function orderedConfigs(): ModelConfig[] {
   const head = preferredKey();
   const ranked = [
@@ -280,10 +238,6 @@ export function resolveModelCredentials(modelKey: string): ModelCredentials {
   return { apiKey, apiUrl, backend: 'openrouter' };
 }
 
-/**
- * Le catalogue public. Sert `/api/model/config`, donc part vers le navigateur :
- * il ne doit contenir aucun identifiant.
- */
 export function getPublicModelConfig(): PublicModelConfig[] {
   return orderedConfigs()
     .filter((model) => model.selectable !== false)

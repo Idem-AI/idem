@@ -1,25 +1,3 @@
-/**
- * LE DIRECTEUR DE CRÉATION — la demande de l'utilisateur, rendue PRODUCTIBLE.
- *
- * Une demande courte (« une annonce pour le lancement de ma marque ») donnait une vidéo courte d'idées : des cartons de
- * texte qui se succèdent, sans image, sans histoire. Avant le directeur et le storyboard, un agent écrit donc un BRIEF DE
- * PRODUCTION complet, à partir de la demande, de la marque (activité, promesse, ton, direction artistique), des médias
- * disponibles (ce que chacun montre), de la durée et du choix de voix off :
- *
- *   objectif, public, message clé, l'histoire en une phrase ;
- *   la narration : voix off ou non, et UN ton, constant d'un bout à l'autre (jamais un cri puis un murmure) ;
- *   le rythme et la continuité : un film, pas des diapositives qui se suivent ;
- *   ce qu'on MONTRE, concrètement (photos, plans filmés, illustrations du sujet réel de la marque) ;
- *   le déroulé, temps par temps : ce qu'on voit, ce que dit le texte à l'écran, ce que dit la voix, le lien avec la suite ;
- *   la fin (la marque, l'appel à l'action) et la musique.
- *
- * Le modèle répond en JSON ; le CODE écrit le brief. Ainsi le texte rendu ne ressemble jamais à un scénario « mot pour
- * mot » (aucun « Scène 1 », aucun minutage, aucun texte entre guillemets inventé : `parseRequest` le lit comme un brief,
- * il n'impose rien à la lettre), et un chiffre absent de la demande et de la marque est retiré avec sa phrase.
- *
- * Le même agent sert le bouton « Améliorer ma demande » (texte montré à l'utilisateur) et la reformulation automatique de
- * chaque création — IDEM (module Communication) et iVision. Sans réponse exploitable : une amélioration par gabarit.
- */
 import { CopyContext, CopyWriter, estimateTokens } from './facts';
 import { parseRequest } from './request';
 
@@ -82,7 +60,6 @@ export interface EnhanceResult {
   prompt: string;
   source: 'llm' | 'template';
   tokens: { input: number; output: number };
-  /** Le brief structuré (absent en repli par gabarit). */
   brief?: CreativeBrief;
 }
 
@@ -345,7 +322,6 @@ export async function enhanceRequest(input: EnhanceInput, writer?: CopyWriter): 
         }
       }
     } catch {
-      /* repli par gabarit */
     }
   }
   return { prompt: templateEnhance(input), source: 'template', tokens: { input: 0, output: 0 } };

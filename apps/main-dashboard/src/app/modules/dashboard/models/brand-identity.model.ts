@@ -60,11 +60,6 @@ export interface ArtDirectionModel {
 export interface TypographyModel {
   id: string;
   name: string;
-  /**
-   * Feuille de style qui charge RÉELLEMENT les deux familles : lien du
-   * catalogue retenu (Google, Fontshare, Fontsource) ou, pour une police
-   * importée par l'utilisateur, le `@font-face` servi depuis notre bucket.
-   */
   url?: string;
   primaryFont: string;
   secondaryFont: string;

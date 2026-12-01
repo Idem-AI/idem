@@ -49,7 +49,7 @@ export const RETAINED_COLLECTIONS = new Set([
   'payment_callbacks_raw',
   'billing_invoices',
   'billing_subscriptions',
-  'idomain_charges',
+  'domainsvc_charges',
   'deploy_meters',
   'promotion_redemptions',
 ]);

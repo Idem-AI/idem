@@ -74,7 +74,6 @@ export class ShowBusinessPlan implements OnInit {
   protected readonly brandingMissingElements = signal<string[]>([]);
   protected readonly project = signal<ProjectModel | null>(null);
   protected readonly underFilledSections = signal<string[]>([]);
-  /** Catalogue des sections : traduit les clés de structure en noms canoniques. */
   private readonly catalogSections = signal<BusinessPlanCatalogSection[]>([]);
 
   /** Le plan affiché, parmi ceux du projet. */
@@ -92,15 +91,6 @@ export class ShowBusinessPlan implements OnInit {
 
   protected readonly heading = computed(() => this.plan()?.name || this.variantLabel());
 
-  /**
-   * Sections ATTENDUES pour ce plan.
-   *
-   * Elles viennent de sa structure (dossier bancaire, plan investisseur,
-   * sommaire composé…), pas d'une liste figée : sinon un plan bancaire de neuf
-   * sections serait affiché comme incomplet parce qu'il ne contient pas
-   * « Opportunity ». La liste historique reste le repli tant que le catalogue
-   * n'est pas chargé ou qu'aucune structure n'a été choisie.
-   */
   protected readonly expectedSectionNames = computed<readonly string[]>(() => {
     const keys = this.plan()?.structure?.sectionKeys;
     const catalog = this.catalogSections();
@@ -124,12 +114,6 @@ export class ShowBusinessPlan implements OnInit {
     return completeness.hasStarted && (!completeness.isComplete || this.underFilledSections().length > 0);
   });
 
-  /**
-   * Sections attendues transmises à l'aperçu. Tant que le catalogue n'a pas
-   * répondu, les noms d'un plan structuré sont inconnus : on ne transmet rien,
-   * plutôt que d'afficher comme manquantes des sections que ce plan ne
-   * contient pas (la liste historique n'est pas la sienne).
-   */
   protected readonly previewOutline = computed(() => {
     const keys = this.plan()?.structure?.sectionKeys;
     if (keys?.length && this.catalogSections().length === 0) return [];
@@ -145,12 +129,9 @@ export class ShowBusinessPlan implements OnInit {
       return;
     }
 
-    // Le catalogue est mémorisé par le service : le charger ici ne coûte une
-    // requête qu'à la première ouverture de la session.
     this.businessPlanService.getStructureCatalog().subscribe({
       next: (catalog) => this.catalogSections.set(catalog.sections),
       error: () => {
-        // Sans catalogue, la complétude retombe sur la liste historique.
       },
     });
 

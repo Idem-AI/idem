@@ -56,7 +56,7 @@ export const publicGuard: CanActivateFn = async (route) => {
       // Les autres applications lisent le cookie `session` :
       // s'il a expiré, on le rétablit avant de les y renvoyer, sinon elles
       // reviendraient aussitôt ici sans utilisateur.
-      if (redirectParam === 'simulation' || redirectParam === 'ideploy' || redirectParam === 'ivision' || redirectParam === 'idomain' || fromAppGen) {
+      if (redirectParam === 'simulation' || redirectParam === 'ideploy' || redirectParam === 'ivision' || redirectParam === 'domainsvc' || fromAppGen) {
         await authService.ensureServerSession();
       }
 
@@ -66,9 +66,8 @@ export const publicGuard: CanActivateFn = async (route) => {
         return false;
       }
 
-      if (redirectParam === 'idomain') {
-        // Déjà connecté : retour direct dans iDomain, le cookie de session y est valable.
-        redirectToApp('idomain', route.queryParamMap.get('returnUrl'));
+      if (redirectParam === 'domainsvc') {
+        redirectToApp('domainsvc', route.queryParamMap.get('returnUrl'));
         return false;
       }
 

@@ -4,7 +4,6 @@ interface AppGenLandingProps {
   onStart: (prompt?: string) => void;
 }
 
-/** L'accueil de l'édition communautaire d'iCode : une demande, et l'atelier s'ouvre. */
 export function AppGenLanding({ onStart }: AppGenLandingProps) {
   const [prompt, setPrompt] = useState('');
   const french = typeof navigator !== 'undefined' && navigator.language.startsWith('fr');

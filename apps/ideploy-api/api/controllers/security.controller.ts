@@ -129,7 +129,6 @@ export async function deployFirewall(req: CustomRequest, res: Response): Promise
 }
 
 // ── Geo-blocking ──────────────────────────────────────────
-/** The country catalogue, named in the caller's language. */
 export async function listCountries(req: CustomRequest, res: Response): Promise<void> {
   try {
     const locale = String(req.query.locale ?? 'en');

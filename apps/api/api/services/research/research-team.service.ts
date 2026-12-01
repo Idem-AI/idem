@@ -127,23 +127,6 @@ const WRITER_CONFIG: PromptConfig = {
   provider: AI_CONFIG.businessPlan.provider,
   modelName: AI_CONFIG.businessPlan.modelName,
   promptType: 'research-writer',
-  // Le rédacteur produit désormais du CONTENU STRUCTURÉ (`SectionContent`), pas
-  // du HTML : c'est le gabarit qui compose la page. Trois conséquences, et
-  // c'est ici qu'elles se règlent.
-  //
-  //  · RAISONNEMENT COUPÉ. Il servait à arbitrer une mise en page et à tenir la
-  //    charte ; le gabarit et le linter ont repris les deux. Ce qui restait
-  //    n'était plus de la réflexion utile mais du budget consommé — et les
-  //    tokens de réflexion se décomptent de `maxOutputTokens`. C'est ce qui
-  //    tronquait les sections : celles issues de la recherche sont les plus
-  //    longues du livrable, donc les premières à toucher le plafond. Trois
-  //    pages d'un business plan livré sont ainsi sorties en JSON brut.
-  //  · MODE JSON. La sortie est un objet ; l'exiger évite le préambule en prose
-  //    que certains modèles ajoutent et qui fait échouer l'analyse.
-  //  · BUDGET INCHANGÉ à 10 000, volontairement large. La réflexion ne le
-  //    grignote plus, le contenu réel tient sous 3 000, et la marge restante ne
-  //    coûte rien : ce sont les tokens PRODUITS qui font la latence, pas le
-  //    plafond autorisé. Cette marge est ce qui rend la troncature improbable.
   llmOptions: {
     maxOutputTokens: 10000,
     temperature: 0.55,
@@ -813,9 +796,6 @@ export class ResearchTeamService {
           ...WRITER_CONFIG,
           userId: ctx.userId,
           language: ctx.language,
-          // La section est un OBJET JSON (contrat du catalogue, `jsonMode` de
-          // WRITER_CONFIG), même en flux. Le budget reste large : une section
-          // qui se coupe en plein milieu ne se rattrape pas.
           llmOptions: WRITER_CONFIG.llmOptions,
         },
         messages,
@@ -823,11 +803,6 @@ export class ResearchTeamService {
       )
     );
 
-    // Une section sous gabarit DOIT repartir en contenu structuré. Quand elle
-    // ne l'est pas, on redemande — une fois, et sans streaming, le temps que le
-    // mode JSON s'applique de bout en bout. C'est la réparation la moins
-    // destructrice : elle conserve les citations, les tableaux et les séries de
-    // graphique que la récupération HTML, elle, ne saurait pas reconstituer.
     const finalContent = await this.ensureStructured(content, section, ctx, agentId, runId, emit);
 
     await this.emitAgent(emit, runId, 'writer', agentId, section.name, {

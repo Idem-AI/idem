@@ -578,10 +578,6 @@ const median = (values: number[]): number => {
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
 };
 
-/**
- * Ce que le site montre de son style, en lignes factuelles : la direction artistique de la marque est tirée
- * de LUI (le site existe, on le codifie), pas d'un catalogue.
- */
 function styleEvidenceOf(facts: PageFacts, palette: BrandPalette, typo: { display: string; body: string; original: { display?: string; body?: string } }, art: (Partial<ArtDirectionModel> & { seen?: SeenArt }) | undefined, voice: BrandVoice): string {
   const lines: string[] = [];
   const titles = facts.titleStyles;
@@ -745,8 +741,6 @@ export function brandKitFromScan(scan: Pick<SiteScanResult, 'palettes' | 'typogr
         ...(logo.iconUrl ? { icon: logo.iconUrl } : {}),
       },
     },
-    // Jamais l'ébauche lue par la vision telle quelle (ce serait une DA inventée) : la DA du catalogue la plus proche,
-    // composée depuis sa fiche. L'agent de la charte, avec les relevés du site, choisira ensuite ses déclinaisons.
     artDirection: catalogDirectionOf(scan.artDirection?.styleId),
   };
 }

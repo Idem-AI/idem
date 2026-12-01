@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../../shared/services/api.service';
-import { IDOMAIN_AVAILABLE } from '@idem/shared-idomain';
-import { DomainManageComponent, DomainPurchaseComponent } from '@idem/shared-idomain/angular';
+import { DOMAINSVC_AVAILABLE } from '@idem/shared-domainsvc';
+import { DomainManageComponent, DomainPurchaseComponent } from '@idem/shared-domainsvc/angular';
 import { environment } from '../../../../environments/environment';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
 import { Application, DomainDnsCheck, DomainDnsGuide } from '../../../shared/models/ideploy.models';
@@ -67,14 +67,13 @@ interface DomainRow {
               <li><i class="pi pi-check mr-1.5 text-[10px]" style="color:var(--color-success);" aria-hidden="true"></i>{{ 'applications.domain.inviteHttps' | translate }}</li>
               <li><i class="pi pi-check mr-1.5 text-[10px]" style="color:var(--color-success);" aria-hidden="true"></i>{{ 'applications.domain.inviteTime' | translate }}</li>
             </ul>
-            <!-- Deux chemins : acheter un nom (iDomain règle tout), ou brancher celui qu'on a déjà. -->
             <div class="mt-5 flex flex-wrap gap-2">
-              @if (idomainAvailable) {
+              @if (domainsvcAvailable) {
                 <button type="button" class="inner-button" (click)="buying.set(true)">{{ 'applications.domain.buy' | translate }}</button>
               }
               <button type="button" class="outer-button" (click)="openWizard([])">{{ 'applications.domain.connect' | translate }}</button>
             </div>
-            @if (idomainAvailable) {
+            @if (domainsvcAvailable) {
               <p class="mt-2 text-xs" style="color:var(--color-text-tertiary);">{{ 'applications.domain.buyHint' | translate }}</p>
             }
           </div>
@@ -82,10 +81,10 @@ interface DomainRow {
       }
 
       <!-- Les noms achetés chez IDEM pour cette application : gérés ici, sans quitter iDeploy. -->
-      <idem-domain-manage #manage [apiUrl]="idomainApi" [appUuid]="app().uuid" [lang]="lang()" (changed)="afterDomainChange()" />
+      <idem-domain-manage #manage [apiUrl]="domainsvcApi" [appUuid]="app().uuid" [lang]="lang()" (changed)="afterDomainChange()" />
 
       @if (buying()) {
-        <idem-domain-purchase [apiUrl]="idomainApi" [appUuid]="app().uuid" [appName]="app().name" [lang]="lang()" [topupUrl]="topupUrl" [initial]="suggestedName()"
+        <idem-domain-purchase [apiUrl]="domainsvcApi" [appUuid]="app().uuid" [appName]="app().name" [lang]="lang()" [topupUrl]="topupUrl" [initial]="suggestedName()"
           (closed)="buying.set(false); afterDomainChange()" (finished)="afterDomainChange()" />
       }
 
@@ -97,7 +96,7 @@ interface DomainRow {
             <p class="mt-1 text-sm" style="color:var(--color-text-secondary);">{{ 'applications.domain.listHint' | translate }}</p>
           </div>
           @if (customCount() > 0 && !wizardOpen()) {
-            @if (idomainAvailable) {
+            @if (domainsvcAvailable) {
               <button type="button" class="button-ghost button-sm" (click)="buying.set(true)">{{ 'applications.domain.buyAnother' | translate }}</button>
             }
             <button type="button" class="outer-button button-sm" (click)="openWizard([])">
@@ -164,7 +163,7 @@ interface DomainRow {
   `,
 })
 export class DomainTabComponent implements OnInit {
-  protected readonly idomainAvailable = IDOMAIN_AVAILABLE;
+  protected readonly domainsvcAvailable = DOMAINSVC_AVAILABLE;
   private api = inject(ApiService);
   private translate = inject(TranslateService);
 
@@ -183,13 +182,12 @@ export class DomainTabComponent implements OnInit {
   protected readonly redeploying = signal(false);
   protected readonly wizardOpen = signal(false);
   protected readonly wizardHosts = signal<string[]>([]);
-  /** La fenêtre d'achat d'un nom (iDomain, sans quitter iDeploy). */
   protected readonly buying = signal(false);
   /** The free address being renamed (« Personnaliser »), if any. */
   protected readonly renaming = signal<string | null>(null);
   protected readonly renamedNote = signal(false);
   protected readonly manage = viewChild<DomainManageComponent>('manage');
-  protected readonly idomainApi = environment.services.idomain.api;
+  protected readonly domainsvcApi = environment.services.domainsvc.api;
   protected readonly topupUrl = `${environment.services.console.url}/account/plans`;
   protected readonly lang = signal(this.translate.currentLang || this.translate.getDefaultLang() || 'fr');
   /** Le nom de l'application, proposé comme première recherche. */

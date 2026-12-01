@@ -1171,13 +1171,6 @@ export const editLogoController = async (req: CustomRequest, res: Response): Pro
   }
 };
 
-/**
- * Direction artistique du projet.
- *
- * GET la renvoie (en la générant si elle n'existe pas encore), POST en propose
- * une AUTRE — le style déjà retenu est explicitement écarté du catalogue, sans
- * quoi le brief étant inchangé, le modèle reproposerait le même.
- */
 export const getArtDirectionController = async (
   req: CustomRequest,
   res: Response

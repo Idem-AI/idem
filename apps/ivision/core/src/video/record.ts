@@ -19,9 +19,6 @@ export function recordFromVideo(video: Pick<MotionVideo, 'film' | 'creativity' |
     outcome: a.source === 'llm' ? 'accepted' : `failed${a.failure ? ` (${a.failure})` : ''}`,
   }));
   const intent = video.brief?.intent;
-  // LA TENUE DES NŒUDS DU CATALOGUE VIDÉO : une scène qui n'a pas tourné, ou dont un texte s'affiche mal, compte
-  // contre TOUS les nœuds qui l'ont composée (mise en page, animations, transition, thème). Même mesure que les
-  // documents : c'est l'accumulation qui désigne un nœud fragile, jamais un film isolé.
   const templates = new Map<string, { uses: number; repairs: number; blocking: number }>();
   const theme = film?.catalog?.theme;
   for (const scene of film?.scenes ?? []) {

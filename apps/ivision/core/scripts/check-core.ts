@@ -446,7 +446,6 @@ class MemoryStore implements VideoStore {
     );
     fs.writeFileSync(path.join(OUT, 'visual-photo.png'), withPhoto.png);
     check(
-      // Le catalogue cadre la photo par le code, sur son point d'intérêt (`[[focal]]`) : aucun modèle n'a à le savoir.
       `story avec la photo de l’utilisateur : cadrée par le code sur son point d’intérêt (${withPhoto.parsed.layout})`,
       !!withPhoto.parsed.photo && withPhoto.parsed.layout === 'catalog' && /object-\[\d+%_\d+%\]/.test(withPhoto.html) && !withPhoto.audit.blocking
     );

@@ -1,30 +1,3 @@
-/**
- * LA MODIFICATION D'UN SITE VITRINE DÉJÀ GÉNÉRÉ — ciblée, économe, fidèle à la demande.
- *
- * Avant : une retouche (« diminue la taille des titres ») renvoyait au modèle TOUT le site et le laissait
- * réécrire ce qu'il voulait — beaucoup de jetons, et des changements non demandés (la police remplacée).
- * Ici :
- *
- *   aiguillage   un agent lit la carte du site (`siteMap.ts`) et comprend la demande : où la faire, quoi y changer,
- *                ce qu'elle autorise (couleurs, police, retrait) — jamais une liste de mots-clés ;
- *   apparence    une demande générale change UN réglage du design system (sans modèle pour les cas
- *                courants), recompilé par le compilateur du template : aucune section n'est réécrite ;
- *   section      le modèle reçoit SEULEMENT le fichier visé et rend des blocs RECHERCHER / REMPLACER ;
- *                les garde-fous refusent une police, une couleur ou une structure changées sans demande,
- *                le composant est monté avec les données du site (comme à la génération) ; un échec =
- *                rien n'est modifié, et la réponse le dit ;
- *   nouvelle     une section neuve écrite par l'auteur habituel, posée dans la page sans toucher au reste.
- *   mise en forme  une section passée dans une autre composition (`restyleSection`), ses textes gardés ;
- *   pages        sections retirées ou réordonnées par le code (aucun modèle) ;
- *   code         tout autre fichier du site, quand la demande ne tient dans aucune case : le code est modifié
- *                directement. Une retouche que les blocs RECHERCHER / REMPLACER n'arrivent pas à poser est réécrite
- *                en fichier entier, avec les mêmes vérifications : la demande est faite, pas abandonnée.
- *
- * Les garde-fous (police, couleurs, retrait) ne refusent plus une retouche de leur propre chef : quand ils voient un
- * tel changement, un agent relit la demande et dit si elle l'appelle. La personne obtient ce qu'elle a demandé.
- *
- * La réponse est une phrase (ce qui a changé), jamais un récapitulatif technique.
- */
 
 import type { Response } from 'express';
 import { transform } from 'esbuild';
@@ -223,8 +196,6 @@ export function createSiteEditStream(input: SiteEditInput): ResilientStream {
             })
           );
         }
-        // Une section remise en forme avec le catalogue ; si aucune variante ne convient, son code est retouché
-        // directement — la demande est faite dans tous les cas.
         const restyled = new Set<string>();
         for (const target of (plan.restyle ?? []).filter((t) => components.has(t.id) && components.get(t.id)!.page).slice(0, MAX_FILES)) {
           const component = components.get(target.id)!;
@@ -438,7 +409,6 @@ export interface EditPlan {
   theme?: string;
   /** Une section à ajouter : sa page, son nom de composant, la section qu'elle suit. */
   newSection?: { page: string; name: string; after?: string; change: string };
-  /** Une section à remettre en forme avec une composition du catalogue (la même dans une autre variante, ou une autre). */
   restyle?: Array<{ id: string; layout?: string; change: string; quote?: string }>;
   /** Des sections à retirer de leur page. */
   remove?: string[];
@@ -499,9 +469,6 @@ async function planEdit(
     .map((section) => [section.id, layoutOf(section)])
     .filter(([, layout]) => layout)
     .map(([id, layout]) => `- [${id}] : ${layout}`);
-  // Ce qui ne change jamais d'une retouche à l'autre (rôle, règles, catalogue, forme de la réponse) vient EN TÊTE, dans
-  // l'invite système : un préfixe identique que l'hébergeur garde en cache (DeepSeek : ~10 fois moins cher relu).
-  // Ce qui dépend du site et de la demande suit, dans le message.
   const system = [
     'You decide WHERE and HOW a change requested on a live website must be made, using the map of the site. The change WILL be made: your job is to route it so that the person sees exactly what they asked for — and nothing else changes. You answer with JSON only.',
     `# Your answer
@@ -813,8 +780,6 @@ async function editData(
 
 type FontLookup = (family: string) => Promise<{ family: string; cssUrl?: string } | null>;
 
-/** La police retrouvée par l'API IDEM dans les catalogues, avec l'adresse de sa feuille (rien n'est téléchargé) ; sans
- * session, la famille seule (le compilateur la charge depuis Google Fonts). `null` : aucune police de ce nom. */
 async function findFont(family: string, credentials: Record<string, string> | undefined, signal: AbortSignal): Promise<{ family: string; cssUrl?: string } | null> {
   if (!credentials || !Object.keys(credentials).length) return { family };
   try {
@@ -826,11 +791,6 @@ async function findFont(family: string, credentials: Record<string, string> | un
   }
 }
 
-/**
- * Une police changée : la famille retrouvée dans un catalogue, l'adresse de sa feuille écrite telle quelle dans le
- * design system (aucun fichier téléchargé, le bucket n'est pas chargé). L'adresse de l'ancienne police est retirée :
- * sans cela, le compilateur chargeait toujours l'ancienne. Les adresses proposées par le modèle ne sont jamais reprises.
- */
 async function applyFonts(set: Record<string, unknown>, config: Record<string, any>, find: FontLookup): Promise<{ set: Record<string, unknown>; missing: string[] }> {
   const out: Record<string, unknown> = Object.fromEntries(Object.entries(set).filter(([path]) => !/FontUrl$/.test(path)));
   const missing: string[] = [];
@@ -892,7 +852,6 @@ async function editTheme(caller: ModelCaller, request: string, files: Record<str
           : 'That setting is already at its limit: nothing changed.',
     };
 
-  // Une adresse de police à `null` : retirée de la configuration (le compilateur charge alors la famille du catalogue).
   const next = applyTheme(config, allowed);
   for (const role of ['heading', 'body']) if (next.tokens?.typography?.[`${role}FontUrl`] === null) delete next.tokens.typography[`${role}FontUrl`];
   const compiled = designSystemFiles(next);

@@ -1,31 +1,3 @@
-/**
- * OpenRouter — LISTE BLANCHE des modèles ouverts, et table rôle → modèle.
- *
- * Objectif produit : tourner sur des modèles dont les POIDS sont publiés, pour
- * pouvoir les auto-héberger (vLLM pour le texte, diffusers pour l'image et la vidéo) :
- * la passerelle d'idem-ml sert ces MÊMES identifiants, et `IDEM_AI_BACKEND=idem-ml`
- * y bascule (`ai-backend.config.ts`).
- *
- * ── POURQUOI UNE LISTE BLANCHE ──────────────────────────────────────────────
- *
- * « Disponible sur OpenRouter » ne veut PAS dire « open-weight ». Relevé sur le
- * catalogue réel : `qwen/qwen3.5-plus`, `qwen/qwen3.5-flash`, `qwen/qwen3.7-*`,
- * `qwen/qwen-image-3`, `black-forest-labs/flux.2-pro|max|flex` et tous les
- * modèles vidéo (Wan 3.0 compris) sont des API FERMÉES : aucun poids public.
- * Un nom qui ressemble à un modèle ouvert est donc refusé tant qu'il n'a pas
- * été vérifié ici, avec ses trois preuves :
- *
- *   1. `hugging_face_id` renseigné dans le catalogue OpenRouter ;
- *   2. licence lue sur la fiche Hugging Face (pas sur le nom du modèle) ;
- *   3. identifiant OpenRouter EXACT.
- *
- * `npm run openrouter:matrix` refait ces vérifications sur le catalogue en
- * direct et signale tout écart (modèle retiré, licence changée, poids retirés).
- * Date de la dernière vérification : voir `VERIFIED_ON`.
- *
- * Ce fichier est la SOURCE UNIQUE : le registre des fournisseurs, le garde-fou
- * et la matrice de comparaison le lisent tous.
- */
 
 import type { ModelRole } from './ai.config';
 import { openRouterTransmissionPolicy } from '../services/privacy/privacy-guard';
@@ -141,7 +113,6 @@ export const OPENROUTER_MODELS: readonly OpenRouterModel[] = [
     openWeights: true, commercialOk: true, selfHost: 'moyen', roles: ['writing'],
     pricing: { input: 0.039, output: 1.25, cachedInput: 0.0039 }, note: '1 M de contexte, dense, entrée image et vidéo. Auteur qualité, storyboard et départage visuel vidéo. Prix relevé le 29/10/2026.',
   },
-  // ── Ajoutés le 29/10/2026 (plan qualité vidéo) : trois preuves vérifiées sur le catalogue et Hugging Face ──────
   {
     id: 'qwen/qwen3.6-27b', kind: 'text', hfId: 'Qwen/Qwen3.6-27B', license: 'apache-2.0',
     openWeights: true, commercialOk: true, selfHost: 'moyen', roles: [],
@@ -271,9 +242,6 @@ export const OPENROUTER_MODELS: readonly OpenRouterModel[] = [
     pricing: { input: 0.5, output: 3, perImage: 0.077 },
     note: 'Gemini 3.1 Flash Image via OpenRouter pour les mockups de marque.',
   },
-  // ── Voix off ───────────────────────────────────────────────────────────────
-  // Le catalogue « speech » ne renseigne PAS hugging_face_id : la preuve des poids
-  // ouverts est ici la fiche Hugging Face lue à la main (hfId + licence ci-dessous).
   {
     id: 'elevenlabs/eleven-v4', kind: 'speech', license: 'propriétaire',
     openWeights: false, allowClosed: true, commercialOk: true, selfHost: 'impossible', roles: [],
@@ -366,19 +334,6 @@ export const OPENROUTER_MODELS: readonly OpenRouterModel[] = [
   },
 ];
 
-/**
- * LE MODÈLE UNIQUE (18/11/2026, décision produit) : un seul modèle texte pour TOUT IDEM — rédaction, raisonnement,
- * tâches mécaniques, lecture d'image, code — et à TOUS les crans de créativité (le cran choisit la gamme des gabarits
- * du catalogue, plus le modèle). Le moins cher et le plus rapide entre Qwen, DeepSeek et GLM, aux poids ouverts :
- * DeepSeek V4.1 Flash 1017 (MIT).
- *
- *   - sortie à 0,07 $/M (GLM-5.3-Flash : 0,078 $/M mais raisonnement OBLIGATOIRE, donc facturé et plus lent) ;
- *   - lit les images : aucun second modèle pour la vision ;
- *   - le plus rapide mesuré sur le moteur de sites (1,5 s par section, 18/11/2026).
- *
- * La résilience vient des HÉBERGEURS (plus de 40 chez OpenRouter, `allow_fallbacks`), pas d'une chaîne de modèles.
- * `IDEM_TEXT_MODEL` le change partout d'un coup (liste blanche obligatoire).
- */
 const SINGLE_DEFAULT = 'deepseek/deepseek-v4.1-flash-1017';
 export const TEXT_MODEL: string = (() => {
   const wanted = process.env.IDEM_TEXT_MODEL?.trim();
@@ -422,10 +377,8 @@ export const OPENROUTER_MEDIA = {
   tts: 'hexgrad/kokoro-82m',
 } as const;
 
-/** Voix off par défaut : le seul modèle vocal ouvert, commercial et francophone du catalogue. */
 export const SPEECH_MODEL_DEFAULT: string = OPENROUTER_MEDIA.tts;
 
-/** Voix Kokoro par langue (identifiants relevés au catalogue OpenRouter). */
 export const KOKORO_VOICES: Record<string, string> = {
   fr: 'ff_siwis', en: 'af_heart', es: 'ef_dora', it: 'if_sara',
   pt: 'pf_dora', hi: 'hf_alpha', ja: 'jf_alpha', zh: 'zf_xiaobei',

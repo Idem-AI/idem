@@ -1,8 +1,3 @@
-/**
- * `npm run check:photo` — une photo garde SES couleurs (18/11/2026). Reproduit les causes des photos « filtrées » :
- * gabarit duotone (grayscale + calque mix-blend-color), filtre posé sur un parent, calque en mélange sur la photo,
- * consignes de rendu d'image qui demandent une bichromie. Aucun appel de modèle.
- */
 import { naturalColourModifier, altersColours } from '@idem/design-tools';
 import { stripImageFilters } from '../src/runtime/photo-integrity';
 import { pageDocument, withPage } from '../src/runtime/browser';
@@ -16,7 +11,6 @@ const check = (label: string, ok: boolean, detail = '') => {
 const PHOTO = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#c0392b"/><circle cx="200" cy="200" r="120" fill="#27ae60"/></svg>').toString('base64')}`;
 
 async function main() {
-  // 1. Le code gardé (gabarit figure.duotone d'avant le 18/11).
   const duotone = `<figure class="relative h-full w-full overflow-hidden"><img src="${PHOTO}" alt="x" class="h-full w-full object-cover grayscale contrast-[1.1] brightness-[1.2] sepia hover:grayscale-0"><div data-ge-decor class="absolute inset-0 bg-brand-primary mix-blend-color"></div></figure>`;
   const cleaned = stripImageFilters(duotone);
   check('html : filtres retirés de l’image', !/grayscale|contrast-|brightness-|sepia/.test(cleaned.html) && /object-cover/.test(cleaned.html), cleaned.html);

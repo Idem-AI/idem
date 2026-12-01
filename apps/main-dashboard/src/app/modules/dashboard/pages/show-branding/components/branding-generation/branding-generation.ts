@@ -65,11 +65,6 @@ export class BrandingGenerationComponent implements OnInit, OnDestroy {
   // Signals for reactive state management
   protected readonly projectId = signal<string | null>(null);
   protected readonly pdfFormat = signal<string>('SLIDE_16_9');
-  /**
-   * Jauge de créativité de la charte : Medium = famille de mise en page choisie par un agent,
-   * High = archétype de chaque page, Max = réglages et critique du rythme, Ultra = pages
-   * composées par le compositeur (gabarit en repli).
-   */
   protected readonly creativity = signal<CreativityLevel>(DEFAULT_CREATIVITY);
   /** Prix au cran Low / Medium pour ce projet (null : prix non affiché). */
   protected readonly creativityBaseCost = signal<number | null>(null);

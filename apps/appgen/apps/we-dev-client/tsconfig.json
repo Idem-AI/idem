@@ -43,11 +43,11 @@
       "@idem/shared-promotions/*": [
         "../../../../packages/shared-promotions/src/*"
       ],
-      "@idem/shared-idomain": [
-        "../../../../packages/shared-idomain/src"
+      "@idem/shared-domainsvc": [
+        "../../../../packages/shared-domainsvc/src"
       ],
-      "@idem/shared-idomain/*": [
-        "../../../../packages/shared-idomain/src/*"
+      "@idem/shared-domainsvc/*": [
+        "../../../../packages/shared-domainsvc/src/*"
       ],
       "@idem/shared-trusted-by": [
         "../../../../packages/shared-trusted-by/src"

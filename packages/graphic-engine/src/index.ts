@@ -1,17 +1,3 @@
-/**
- * @idem/graphic-engine — le moteur de génération graphique d'IDEM AFRICA.
- *
- * Un PAQUET du monorepo, importé par les applications (API IDEM, API iVision, cœur iVision) : jamais un
- * service contacté par HTTP. Il produit, à partir d'un contenu structuré et de la charte d'un projet, les
- * pages du business plan, de la charte graphique, du pitch deck, les faces des cartes de visite, les
- * visuels (flyers, publications, bannières) et les graphiques.
- *
- *   contenu (ContentModel) → médias → disposition de la page (compositeur, `composer-api.ts`) → page remplie par le
- *   code (textes exacts, graphiques, tableaux), compilée → « s'affiche-t-elle ? » → RenderResult + trace
- *
- * Le code garantit l'exactitude et l'affichage. L'hôte branche ses ports une fois (`configureGraphicEngine`) : appel
- * d'agent, journaux, traces, mémoire, navigateur partagé, médias.
- */
 
 // ── Contrats (ContentModel, DesignSpec, RenderResult), validation, normalisation, récupération ──
 export * from './contracts';
@@ -99,5 +85,4 @@ export type { IdemBrandingLike, IdemLogoSetLike, IdemPaletteLike } from './adapt
 export { cardFaces, coverContent, sectionFromModel, sectionHtml, systemBlocks, systemSection, visualContent } from './adapters/sections';
 export type { SectionFromModelOptions, SectionFromModelResult, VisualCopy } from './adapters/sections';
 
-// Le compositeur (la disposition des pages) et ce qu'il expose à l'hôte : `composer-api.ts`.
 export * from './catalog';

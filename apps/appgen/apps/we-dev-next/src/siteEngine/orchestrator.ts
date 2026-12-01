@@ -1,28 +1,3 @@
-/**
- * Génération d'un site vitrine : design system dynamique, composition libre.
- *
- * Opération A — conception (deux appels courts, en parallèle) :
- *   - l'architecte écrit le manifeste du site (pages, sections, composants) ;
- *   - le directeur artistique écrit la configuration du design system (JSON).
- *
- * Opération B — application et génération :
- *   1. le socle (template React + TS + Tailwind + shadcn/ui + Motion) est déjà
- *      monté, ou posé ici s'il ne l'est pas ;
- *   2. le compilateur applique la configuration (variables CSS, réglages des
- *      composants) ;
- *   3. le code écrit les faits (`@/site/data`), les documents des pages, les
- *      points d'entrée ;
- *   4. les visuels sont choisis et produits ;
- *   5. un agent par composant écrit l'en-tête, le pied de page et chaque
- *      section, avec le contrat des composants disponibles ; chaque composant
- *      est monté dans un DOM avec les fichiers réels du site avant d'être
- *      accepté (`renderCheck.ts`) : un plantage à l'exécution repart au modèle
- *      comme une erreur de forme, avec sa ligne ;
- *   6. le code assemble les pages (imports dans l'ordre) et lance l'aperçu.
- *
- * Pas d'évaluation esthétique, pas de réparation après coup, pas de gabarit de
- * secours : une erreur est dite dans la conversation et le code est conservé.
- */
 
 import type { Response } from 'express';
 import { SiteStream } from './stream.js';
@@ -62,7 +37,6 @@ import { composeSection, composeShell, CopyTask, inDirection, markSurfaces, Page
 import type { ActionValue, SectionContent } from './sectionCatalog/index.js';
 import type { Authored } from './authoring.js';
 
-/** Composants assemblés et vérifiés en même temps (le catalogue n'appelle plus de modèle : du code et un montage jsdom). */
 const CONCURRENCY = 6;
 /** Pages rédigées en même temps : un appel court chacune sur un modèle rapide. */
 const COPY_CONCURRENCY = 6;
@@ -74,7 +48,6 @@ export interface SiteBuildInput {
   /** La demande telle qu'écrite (brief de l'atelier ou message de l'utilisateur). */
   request: string;
   model: string;
-  /** Le cran de créativité choisi : filtre les sections et en-têtes du catalogue par leur `tier`. */
   creativity?: string;
   userId: string | null;
   /** Le socle est-il déjà monté dans l'espace de travail ? Sinon, il part dans le flux. */
@@ -686,21 +659,15 @@ export function createSiteEngineStream(input: SiteBuildInput): ResilientStream {
 
       const issues: Issue[] = [];
       const valid = new Set<string>();
-      // Le code accepté de chaque composant, ses textes enveloppés dans `t()` : la source du catalogue des langues.
       const written: Record<string, string> = {};
       const limit = createLimiter(CONCURRENCY);
 
-      // Les compositions prêtes (`sectionCatalog`) : quand il y en a, les sections sont assemblées par le code à partir
-      // de textes rédigés en un appel JSON par page ; l'auteur de code écrit le reste. Aucune composition (édition
-      // communautaire) ou `SITE_SECTION_CATALOG=off` : tout passe par l'auteur.
       const catalog = (process.env.SITE_SECTION_CATALOG ?? 'on').toLowerCase() === 'off' ? null : await sectionCatalog();
       const useCatalog = !!catalog && catalog.sections.length > 0;
       // La DA de la charte : le site ne prend que les variantes et les en-têtes de sa DA (ou de ses voisines).
       const direction = String((projectData.analysisResultModel?.branding as { artDirection?: { styleId?: string } } | undefined)?.artDirection?.styleId ?? '').trim() || undefined;
       const seed = seedOf(`${projectData.id ?? facts.name}:${manifest.pages.map((p) => p.key).join(',')}`);
       const usedVariants = new Map<string, number>();
-      // Une refonte doit faire nettement mieux que l'ancien site : ses gabarits viennent au moins de la gamme « high »
-      // (même prix à tous les crans ; un cran plus haut demandé reste le sien).
       const asked = input.creativity ?? input.redesign?.creativity;
       const level = redesign && TIERS.indexOf(tierOf(asked)) < TIERS.indexOf('high') ? 'high' : asked;
       const primaryHref = siteDataOf(facts, manifest, language).primaryAction?.href ?? null;
@@ -856,7 +823,6 @@ export function createSiteEngineStream(input: SiteBuildInput): ResilientStream {
         return (await mediaBySlot.get(key)) ?? [];
       };
 
-      // Les composants assemblés par le catalogue (et non écrits par l'auteur) : eux seuls se recomposent par le code.
       const composedFromCatalog = new Set<string>();
       // Un composant refusé est gardé dans le projet, mais écrit APRÈS l'assemblage final des pages (qui ne l'importe
       // pas) : posé plus tôt, il casserait l'aperçu en direct de la page qui l'importe encore.
@@ -864,10 +830,6 @@ export function createSiteEngineStream(input: SiteBuildInput): ResilientStream {
 
       /** Le code accepté d'un composant, prêt à être traduit (textes dans `t()`, liens dans `localePath()`), dans l'aperçu. */
       const publish = async (path: string, label: string, accepted: string, props?: Record<string, unknown>) => {
-        // Un site en plusieurs langues : la version enveloppée est d'abord montée en pseudo-langue ; si elle ne
-        // s'affiche plus une fois traduite, le composant garde ses textes en clair (langue principale partout).
-        // Les cartes écrites à la main reçoivent le geste du projet (survol, trait d'accent) : `markSurfaces` est sans effet sur
-        // celles que le catalogue a déjà marquées, et couvre le code de l'auteur de secours.
         accepted = markSurfaces(accepted);
         const localized = localizeCode(accepted, path);
         let code = localized.code;
@@ -883,7 +845,6 @@ export function createSiteEngineStream(input: SiteBuildInput): ResilientStream {
         written[path] = code;
       };
 
-      /** Un composant : celui du catalogue s'il passe, sinon écrit par l'auteur de code. */
       const write = async (
         path: string,
         label: string,
@@ -984,7 +945,6 @@ export function createSiteEngineStream(input: SiteBuildInput): ResilientStream {
             const display = fr ? `la section « ${section.id} » (${page.label})` : `the "${section.id}" section (${page.label})`;
             const planned = plannedKeys(page, section);
             const fromCatalog = content && section.layout ? compose(planned) : undefined;
-            // Sans textes du catalogue, l'auteur écrira à coup sûr : ses visuels sont attendus AVANT de prendre une place.
             const prompt = fromCatalog ? authorPrompt : await authorPrompt();
             const ok = await limit(() => write(path, label, display, prompt, undefined, fromCatalog));
             // Composée avant ses visuels : s'ils ne sont pas venus comme prévu (échec, aucun choisi), la section est

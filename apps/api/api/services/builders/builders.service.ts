@@ -21,21 +21,6 @@ import { BuildersError } from './builder-errors';
 import { isOwnCover } from './builder-cover';
 import { ProjectExcerpt, brandOf, cityOf, inlineLogo, loadProjectExcerpts, storyOf, teamOf } from './builder-profile';
 
-/**
- * Idem Builders : candidature (console), décision (panel admin), vitrine (landing).
- *
- * **La condition d'entrée est vérifiée ici, pas seulement affichée.** Un projet
- * entre s'il est géré avec IDEM — en ligne par iDeploy, ou sa communication
- * tenue dans IDEM, ou son domaine pris par iDomain. Les faits sont ceux de la
- * boucle IDEM (`journeyService`) : ils disent déjà, pour les recommandations,
- * ce qu'un projet a fait dans chaque application. Les relire ailleurs donnerait
- * deux réponses à la même question.
- *
- * **Le panel décide, l'API accorde.** Comme pour la bêta, la validation passe
- * par un endpoint interne : c'est ici que vit le portefeuille, donc le bonus de
- * bienvenue. Le panel envoie ensuite lui-même l'e-mail de félicitations — et
- * peut le renvoyer sans reverser le bonus.
- */
 
 export { BuildersError };
 
@@ -333,7 +318,6 @@ export class BuildersService {
     return slug;
   }
 
-  // ── Panel admin ──────────────────────────────────────────────────────────
 
   private async load(id: string): Promise<BuilderApplicationDocument> {
     if (!isValidObjectId(id)) throw new BuildersError(400, 'INVALID_ID', 'Identifiant de candidature invalide.');

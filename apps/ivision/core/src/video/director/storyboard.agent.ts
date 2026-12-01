@@ -1,19 +1,3 @@
-/**
- * LE PLANIFICATEUR — UN appel pour tout le film (22/11/2026) : l'idée (titre, concept, direction nommée, musique,
- * narrateur) puis le storyboard (rôle, énergie, intention, sujet montré, textes exacts, médias, voix).
- *
- * Avant, quatre appels se succédaient en relisant chacun la demande : le directeur de création (`video.brief`), le
- * concept (`video.concept`), le storyboard, puis le choix dans le catalogue (`video.template`). Le film est assemblé
- * par le CODE depuis le catalogue (mises en page, animations, séquences, développements) : le modèle ne décrit donc
- * plus ni positions, ni tailles, ni courbes, ni transitions — une prose que rien ne lisait. Il décide ce que chaque
- * scène DIT et MONTRE. L'ancien enchaînement reste disponible (`IDEM_VIDEO_CONCEPT=1`, `IDEM_VIDEO_AUTO_BRIEF=1`).
- *
- * Le code ne touche à rien de créatif ; il garantit seulement ce qui est TECHNIQUE ou CONTRACTUEL :
- *   - les durées font la durée achetée (mise à l'échelle) ;
- *   - un scénario écrit par l'utilisateur garde ses scènes, ses textes et sa voix mot pour mot ;
- *   - un nombre absent de la demande (prix, date, numéro) ne s'affiche pas — l'écart est DIT ;
- *   - les médias cités existent ; les médias à produire tiennent dans les plafonds.
- */
 import { callFilmModel, FilmCallContext, ModelRun } from '../agents';
 import { isGrounded, urlInBrief } from '../request/facts';
 import { specConstraints } from '../request/request';

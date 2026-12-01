@@ -66,17 +66,7 @@ function addInterval(start: Date, interval: BillingInterval): Date {
 }
 
 export class BillingService {
-  // ============================================
-  // CATALOGUE
-  // ============================================
 
-  /**
-   * Amorce le catalogue depuis `DEFAULT_PRODUCTS`.
-   *
-   * `$setOnInsert` uniquement : un produit déjà en base n'est JAMAIS écrasé.
-   * Un prix ajusté en production ne doit pas être réinitialisé à chaque
-   * redémarrage.
-   */
   async seedProducts(): Promise<{ created: number; existing: number }> {
     let created = 0;
 

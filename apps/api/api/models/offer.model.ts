@@ -456,8 +456,6 @@ export const PACK_GROUP_SIZE = 5;
 // NOMS DE DOMAINE
 // ============================================
 
-// Les prix et les commandes de domaines vivent dans iDomain (`apps/idomain`), seule source :
-// l'API IDEM les lit par `services/idomain/idomain.client.ts`.
 
 // ============================================
 // CODES IDEM (agents, cadeaux)
@@ -472,13 +470,6 @@ export const AGENT_COMMISSION_RATE = 0.08;
 // PRIX RÉGLABLES DEPUIS LE PANEL
 // ============================================
 
-/**
- * Les montants ci-dessus sont les VALEURS PAR DÉFAUT. Chaque offre a aussi un code dans la grille
- * de prix (`pricing.config.json`, produits `offer-…`, marqués `wallet: true`) : le panel admin peut
- * les surcharger, et l'API applique la grille effective à ces objets (au démarrage puis chaque
- * minute, `pricingService.refreshOffers`). Tout le code qui lit `DELIVERABLES`, `PASSES`, `ICODE`…
- * voit donc le prix réglé — l'affichage (`/billing/offers`) comme le débit.
- */
 
 interface OfferPriceSlot {
   /** Libellé dans le panel. */

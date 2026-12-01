@@ -8,18 +8,6 @@ import { pawapayClient } from './pawapay.client';
 import { paymentEventsService } from './payment-events.service';
 import { paymentService } from './payment.service';
 
-/**
- * Les actions du panel admin sur les paiements, sans appel HTTP entre les deux services.
- *
- * Le panel écrit une DEMANDE dans `payment_admin_actions` (revérifier, relancer le callback,
- * rejouer la livraison, rembourser) ; le réconciliateur de paiements de l'API la prend à son
- * passage suivant (toutes les 60 s) et l'exécute avec les mêmes méthodes qu'avant. Seule l'API
- * détient la clé pawaPay et la chaîne d'encaissement : rien de cette logique d'argent n'est
- * dupliqué dans le panel, et le panel ne dépend plus de la disponibilité de l'API.
- *
- * Dans l'autre sens, l'API publie l'état de la chaîne d'encaissement (pawaPay joignable, soldes
- * des portefeuilles pawaPay) dans `billing_health`, que le panel lit.
- */
 
 export type PaymentAdminActionKind = 'recheck' | 'resend_callback' | 'fulfill' | 'refund';
 

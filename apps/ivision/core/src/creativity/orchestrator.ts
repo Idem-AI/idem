@@ -1,26 +1,3 @@
-/**
- * L'ORCHESTRATEUR DES AGENTS CRÉATIFS — commun aux six livrables de la jauge.
- *
- * Un livrable ne confie plus « tout » à un appel : il déclare une suite de TÂCHES
- * étroites (choisir la mise en page de cette scène, la transition de cette coupe, la
- * structure de ce deck…). Pour chacune, il dit :
- *
- *   minLevel   à partir de quel cran l'IA la prend (en dessous, le code décide)
- *   prompt     un prompt court (null = rien à décider, menu trop petit)
- *   parse      la lecture ET la validation de la réponse (undefined = refusée)
- *   fallback   la décision du code (graphe, gabarit, graine) — toujours disponible
- *   samples    au cran le plus haut, plusieurs tirages en parallèle, notés par le code
- *
- * L'orchestrateur garantit, pour toutes les tâches et une seule fois :
- *  - qu'aucune tâche au-dessus du cran ne part chez le modèle ;
- *  - qu'un agent en panne, lent, muet ou inventif cède la place au repli (jamais d'erreur) ;
- *  - qu'une réponse illisible fait monter le modèle d'UN étage (runtime d'agents) ;
- *  - le budget du livrable (coupe-circuit), les traces par agent, la progression (SSE).
- *
- * Les modèles passent par l'appel que l'HÔTE fournit (`AgentCall`) : dans IDEM, le runtime
- * d'agents (`apps/api/.../creativity/orchestrator.ts#runtimeCall` : étages, escalade, suivi
- * d'usage) ; les contrôles remplacent l'appel par une réponse simulée.
- */
 import { atLeast, CreativityLevel } from './levels';
 
 /** Estimation des tokens d'un texte (≈ 4 caractères par token), la même que le runtime d'agents. */

@@ -278,14 +278,6 @@ export class BusinessPlanService {
     );
   }
 
-  /**
-   * Catalogue des structures de plan : modèles prédéfinis (dossier bancaire,
-   * plan SBA, plan investisseur, subvention…) et sections composables.
-   *
-   * Le catalogue est le MÊME pour tout le monde et ne change qu'avec un
-   * déploiement : il est mémorisé pour la durée de la session plutôt que
-   * rappelé à chaque ouverture du sélecteur.
-   */
   private structureCatalog$?: Observable<BusinessPlanStructureCatalog>;
 
   getStructureCatalog(): Observable<BusinessPlanStructureCatalog> {
@@ -311,12 +303,6 @@ export class BusinessPlanService {
     );
   }
 
-  /**
-   * Enregistre la structure choisie AVANT de lancer la génération.
-   *
-   * `sectionKeys` omis = on adopte le sommaire du modèle tel quel. Fourni = le
-   * sommaire a été personnalisé, et l'API le revalide contre son catalogue.
-   */
   saveStructure(
     projectId: string,
     templateId: string,

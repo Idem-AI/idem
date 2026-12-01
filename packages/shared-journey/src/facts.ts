@@ -1,12 +1,3 @@
-/**
- * Ce que le projet a déjà, lu de deux sources qui se complètent :
- *
- *   le PROJET    la fiche IDEM (charte, business plan, communication…) — ce qui vit dans le document ;
- *   les GESTES   les événements de la boucle — ce qui vit ailleurs (code du site dans iCode, mise en ligne
- *                dans iDeploy, domaine dans iDomain), qu'une lecture du projet ne voit pas.
- *
- * Lu défensivement : les projets anciens n'ont pas tous la même forme.
- */
 import { JourneyEvent, NO_FACTS, ProjectFacts } from './model';
 
 /** La forme lue, toute facultative : un projet ancien peut n'en avoir qu'une partie, ou rien. */

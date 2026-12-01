@@ -60,17 +60,6 @@ export interface ImageSourcingPreferences {
 // (`visual-background`, `visual-analysis`). Dans IDEM : `AI_CONFIG.communication.imageSourcing`.
 
 
-/**
- * Une image GÉNÉRÉE pour un visuel ne porte jamais de texte : le texte du visuel est posé par le
- * compositeur (ajusté au millimètre, contrôlé) — un mot écrit par le modèle d'image est illisible,
- * non traduit et jamais à la bonne taille. En code et non laissé à un appelant : tout appel de
- * génération passant par ce service en bénéficie, qu'il fournisse ou non son propre `negativePrompt`.
- *
- * NE PAS écrire ceci comme un prompt négatif (« avoid: text »…) : le modèle d'image de l'hôte
- * (FLUX) n'applique PAS de guidance négative — une consigne « éviter » est pour lui un mot de plus
- * dans le prompt, pas une exclusion. L'absence de texte se dit donc en POSITIF : en tête (FLUX lit
- * le sujet d'abord) ET répétée en fin de prompt.
- */
 const NO_TEXT_PREFIX = 'A pure, textless photograph — no writing of any kind anywhere in the frame: ';
 const NO_TEXT_SUFFIX =
   'The whole image is completely free of text: no letters, no words, no numbers, no captions, no headline, no logo, no watermark, no signage, nothing written anywhere, on any surface. Just the photograph itself.';

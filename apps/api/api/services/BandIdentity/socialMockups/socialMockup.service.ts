@@ -1,17 +1,3 @@
-/**
- * Les mockups de réseaux sociaux de la charte : choisir, remplir, rendre.
- *
- * Deux pages en dépendent :
- *   · « Bannières réseaux sociaux » — la page ou le profil de la marque sur
- *     deux réseaux, avec une bannière composée pour elle ;
- *   · « Publications sociales » — deux publications, dont le visuel est produit
- *     par le pipeline des visuels du module communication.
- *
- * Aucun modèle d'image n'intervient dans le mockup lui-même : le gabarit HTML
- * est rempli (cf. `library.ts`), Chrome le photographie, l'image est déposée
- * dans le stockage. Seul le VISUEL d'une publication passe par l'IA, et s'il
- * manque, un visuel composé à la charte le remplace : la page n'est jamais vide.
- */
 
 import sharp from 'sharp';
 import {
@@ -45,11 +31,6 @@ import {
 /** Une bannière : une couverture de profil, une vignette vidéo, ou un visuel générique de secours. */
 export type BannerFormat = CoverFormat | MediaFormat | 'rollup';
 
-/**
- * Le format du moteur graphique de chaque bannière. Les couvertures ont leur zone sûre (l'avatar qui mord
- * le bas gauche, le recadrage mobile) ; elles sont rendues à leur taille canonique, et le gabarit du profil
- * les met à l'échelle.
- */
 const ENGINE_FORMAT: Record<BannerFormat, { format: FormatId; canonical?: boolean }> = {
   'facebook-cover': { format: 'cover-facebook', canonical: true },
   'linkedin-cover': { format: 'cover-linkedin', canonical: true },
@@ -190,13 +171,11 @@ export interface RenderedSocialAsset {
 const EMPTY_IMAGE =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
 
-/** Une bannière composée par le moteur, prête à poser dans un gabarit : un `<img>` à sa taille exacte. */
 function bannerImg(png: Buffer, width: number, height: number): string {
   return `<img src="data:image/png;base64,${png.toString('base64')}" width="${width}" height="${height}" alt="" style="display:block;width:${width}px;height:${height}px">`;
 }
 
 export class SocialMockupService {
-  /** Les `count` gabarits du type demandé, dans l'ordre de pertinence du public. */
   selectTemplates(kit: SocialBrandKit, kind: 'profile' | 'post', count = 2): SocialMockupTemplate[] {
     const library = loadSocialMockupLibrary().filter((template) => {
       if (template.kind !== kind) return false;
@@ -358,11 +337,6 @@ export class SocialMockupService {
     };
   }
 
-  /**
-   * Une bannière composée par le moteur graphique : contenu (la promesse), charte, zone sûre du format ;
-   * plusieurs compositions explorées, la page mesurée et réparée dans Chrome. Les couvertures sont rendues
-   * à leur taille canonique (le gabarit les met à l'échelle), les autres à la taille demandée.
-   */
   private async banner(kit: SocialBrandKit, format: BannerFormat, width: number, height: number, headline: string): Promise<Buffer> {
     // Le roll-up n'est pas un flyer : composition dédiée (logo, titre ajusté, points forts, zone sûre du pied d'enrouleur).
     if (format === 'rollup') {
@@ -424,7 +398,6 @@ export class SocialMockupService {
     upload: MockupUploader
   ): Promise<string> {
     const html = fillMockupTemplate(readMockupTemplate(template), values, template.id);
-    // Le gabarit est un document complet (ses polices, ses styles) : photographié tel quel.
     const png = await screenshot(html, { width: template.width, height: template.height, scale: 2 }, { fullPage: false });
     // JPEG : un mockup est plein cadre, sans transparence, et pèse quatre fois moins.
     const jpeg = await sharp(png).jpeg({ quality: 88, mozjpeg: true }).toBuffer();

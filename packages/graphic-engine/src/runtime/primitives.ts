@@ -177,11 +177,6 @@ export function proceduralPatternHtml(tokens: DesignTokens, kind: string, o: { c
 type Mockups = Extract<Block, { kind: 'mockupShowcase' }>;
 
 /**
- * Des MOCKUPS finis (publications, bannières, profils rendus dans le gabarit de leur réseau) : montrés ENTIERS, à leur
- * proportion, côte à côte — ou empilés quand ce sont des bannières. Jamais recadrés, pivotés ni recouverts : ils sont
- * la démonstration. `labels: false` : sans légende.
- */
-/**
  * La DISPOSITION d'une galerie de mises en situation (`data-layout`, 24/11/2026) — chaque rendu reste ENTIER
  * (`object-contain`, jamais rogné, incliné ni recouvert) ; seule l'organisation change :
  *   row (défaut)  côte à côte, à leurs proportions

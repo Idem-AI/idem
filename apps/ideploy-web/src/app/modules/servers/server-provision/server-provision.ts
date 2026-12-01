@@ -11,20 +11,8 @@ import {
   HetznerServerType,
 } from '../../../shared/models/ideploy.models';
 
-/** Images the API accepts; Hetzner's catalogue is far larger but these are the supported ones. */
 const IMAGES = ['ubuntu-24.04', 'ubuntu-22.04', 'debian-12'] as const;
 
-/**
- * Provision a server from a cloud provider.
- *
- * Hetzner today, because that is the only provider the API can actually create
- * a machine on. The credential never reaches the browser: the form sends the
- * token's id and the API decrypts it server-side to make the call.
- *
- * The catalogue (locations, machine types) is fetched with that same id, so
- * nothing is offered until a token is chosen — the alternative is a form full
- * of empty pickers that fail on submit.
- */
 @Component({
   selector: 'app-server-provision',
   imports: [RouterLink, ReactiveFormsModule, TranslateModule],
@@ -192,7 +180,6 @@ export class ServerProvisionComponent implements OnInit {
       error: () => this.initScripts.set([]),
     });
 
-    // The catalogue depends on the credential, so it is fetched when one is picked.
     this.form.controls.token_id.valueChanges.subscribe((id) => this.loadCatalogue(Number(id)));
   }
 

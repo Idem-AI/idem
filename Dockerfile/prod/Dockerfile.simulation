@@ -56,13 +56,6 @@ RUN apk add --no-cache nginx nginx-mod-http-brotli brotli zopfli && \
 COPY /apps/simulation/nginx.conf /etc/nginx/nginx.conf
 COPY --from=builder /app/apps/simulation/dist/simulation/browser /usr/share/nginx/html
 
-# Conversion WebP des images, à côté des originaux (`photo.png` ->
-# `photo.png.webp`). nginx sert la version WebP aux navigateurs qui
-# l'acceptent (voir la carte `$idem_webp`), l'original aux autres : aucune
-# référence à changer dans les gabarits. Gain typique : 70 % sur un PNG.
-#
-# `-q 82` : au-delà, le gain de qualité ne se voit plus et le poids remonte.
-# `-metadata none` retire les blocs EXIF, souvent plus lourds que l'image.
 RUN apk add --no-cache libwebp-tools && \
     find /usr/share/nginx/html -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
       -size +10k \

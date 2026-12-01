@@ -1,11 +1,10 @@
-/** Édition communautaire : aucun service de noms de domaine. Le catalogue est vide, aucune offre n'en propose. */
 export interface DomainPrice {
   priceXaf: number | null;
   renewalXaf: number | null;
   packXaf: number | null;
 }
 
-export const idomainClient = {
+export const domainsvcClient = {
   async catalog(): Promise<Record<string, DomainPrice>> {
     return {};
   },

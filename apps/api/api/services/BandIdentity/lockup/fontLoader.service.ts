@@ -4,30 +4,6 @@ import logger from '../../../config/logger';
 import { cacheService } from '../../cache.service';
 import { fontCatalogService } from '../../font-catalog.service';
 
-/**
- * Charge le VRAI fichier de police choisi par l'utilisateur et l'expose parsé,
- * avec ses métriques réelles.
- *
- * Pourquoi : un `font-family="Poppins"` dans un SVG ne garantit rien. Le rendu
- * final passe par librsvg (sharp → PNG), par `<img src="…svg">` ou par un PDF —
- * aucun de ces contextes ne va chercher la police sur Google. Le texte tombait
- * donc systématiquement sur une fallback système (DejaVu/Arial) : mauvaise
- * typographie ET mauvaises métriques, donc mauvais alignement.
- *
- * En chargeant le .ttf ici, on peut mesurer exactement le mot (largeur d'encre,
- * hauteur de capitale, jambages) puis le vectoriser : le logo devient
- * autoportant, identique partout, sans dépendance de police.
- *
- * La police n'est plus forcément chez Google : depuis l'ouverture aux autres
- * fonderies et à l'import, l'appelant passe la FEUILLE de la famille, dans
- * laquelle on cherche le fichier vectorisable. Google reste le repli quand on
- * ne connaît qu'un nom — c'est le seul catalogue adressable ainsi.
- *
- * Toutes les fonderies ne servent pas du TrueType : Fontsource ne publie que du
- * WOFF/WOFF2, qu'`opentype.js` ne sait pas décompresser, et un utilisateur peut
- * n'avoir importé que du WOFF2. Le lockup retombe alors sur son rendu `<text>`
- * dégradé, exactement comme lorsqu'une famille Google est indisponible.
- */
 
 const GOOGLE_FONTS_CSS_API = 'https://fonts.googleapis.com/css2';
 
@@ -163,15 +139,6 @@ export class FontLoaderService {
     return buffer;
   }
 
-  /**
-   * L'URL du fichier vectorisable de la famille.
-   *
-   * La feuille fournie par l'appelant est consultée d'abord : c'est la seule
-   * qui connaisse une police importée ou venue d'une autre fonderie. À défaut,
-   * on interroge le catalogue par le nom — ce qui rattrape les projets d'avant
-   * l'ouverture aux autres sources, dont la typographie ne porte pas encore sa
-   * feuille. Google reste le dernier recours.
-   */
   private async resolveFontFileUrl(
     family: string,
     weight: number,
@@ -202,7 +169,6 @@ export class FontLoaderService {
     return null;
   }
 
-  /** La feuille d'une famille connue seulement par son nom, via le catalogue. */
   private async lookupStylesheet(family: string): Promise<string | null> {
     try {
       const found = await fontCatalogService.resolve(family);

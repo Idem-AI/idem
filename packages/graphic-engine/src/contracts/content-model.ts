@@ -325,11 +325,6 @@ export const CoverBlock = z.strictObject({
 export const CARD_FIELDS = ['fullName', 'jobTitle', 'email', 'phone', 'mobile', 'website', 'address', 'linkedin', 'companyName', 'tagline'] as const;
 export type CardField = (typeof CARD_FIELDS)[number];
 
-/**
- * Les champs d'une carte de visite. En mode `markers`, le moteur émet `{{champ}}` et
- * `data-field="champ"` (le gabarit est partagé entre les porteurs) ; en mode `values`, il écrit les
- * valeurs échappées.
- */
 export const ContactBlock = z.strictObject({
   ...base,
   kind: z.literal('contact'),

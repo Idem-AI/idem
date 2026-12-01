@@ -1,19 +1,3 @@
-/**
- * Tarification IDEM — types et règles de résolution, partagés.
- *
- * Trois sources, dans cet ordre de priorité :
- *
- *  1. **Les surcharges** posées dans le panel admin (base de données) ;
- *  2. **Le fichier `pricing.config.json`** — les valeurs par défaut, modifiables
- *     directement pour un changement rapide ;
- *  3. rien d'autre : un prix absent des deux n'est pas un prix.
- *
- * Ce module ne lit rien : il ne fait que combiner. L'API lit le fichier sur
- * disque (pour qu'une modification s'applique sans redémarrage), le dashboard
- * l'embarque au build (pour afficher des prix même quand l'API est
- * indisponible). Les deux appliquent ici **la même règle** : c'est ce qui
- * garantit que le prix affiché et le prix encaissé ne divergent jamais.
- */
 
 export type PricingEngine = 'business' | 'appgen' | 'ideploy' | null;
 export type PricingInterval = 'month' | 'year' | 'one_time';
@@ -37,7 +21,6 @@ export interface PricedProduct {
    * montants d'`offer.model.ts`.
    */
   wallet?: boolean;
-  /** Rubrique dans le panel admin. */
   group?: string;
   isActive: boolean;
   sortOrder: number;
@@ -49,14 +32,6 @@ export interface CountryPricing {
   prefix: string;
   currency: string;
   decimals: 0 | 2;
-  /**
-   * La grille du pays, par code produit, en devise locale.
-   *
-   * **Absente en zone CFA** : XAF et XOF sont à parité, le prix catalogue
-   * s'applique tel quel dans les sept pays. Un pays sans grille ne s'édite pas
-   * seul — sinon une surcharge lui créerait une grille d'un seul produit et
-   * rendrait tous les autres introuvables.
-   */
   prices?: Record<string, number>;
   /** Prix « projet IDEM » par code produit (iSimulate). */
   idemPrices?: Record<string, number>;
@@ -85,7 +60,6 @@ export type PricingOverrideField = 'price' | 'idemPrice';
 
 export interface PricingOverride {
   id?: string;
-  /** `null` = prix catalogue (zone CFA) ; sinon le code pays ISO alpha-3. */
   country: string | null;
   productCode: string;
   field: PricingOverrideField;
@@ -95,7 +69,6 @@ export interface PricingOverride {
   updatedAt?: string | Date;
 }
 
-/** Vrai si le pays applique le prix catalogue (zone CFA). */
 export function usesCatalogPrice(country: CountryPricing): boolean {
   return !country.prices;
 }
@@ -172,13 +145,6 @@ export function readableAmount(amount: number): number {
   return Math.max(step, Math.round(amount / step) * step);
 }
 
-/**
- * Prix annuel à partir du prix mensuel local.
- *
- * La remise s'applique au prix **local** : un annuel calculé en F CFA puis
- * transposé tomberait hors de la grille du pays. Arrondi lisible hors zone CFA,
- * exact en zone CFA (où le F CFA entier est déjà la norme du catalogue).
- */
 export function annualPrice(monthly: number, config: PricingConfig, catalogZone: boolean): number {
   const annual = Math.round(monthly * 12 * (1 - config.annualDiscountRate));
   return catalogZone ? annual : readableAmount(annual);
@@ -237,7 +203,6 @@ export function pricingWarnings(
         continue;
       }
 
-      // Un produit plus cher au catalogue ne doit pas devenir moins cher ici.
       if (previous && product.priceXaf > previous.xaf && amount < previous.amount) {
         warnings.push({
           country: countryCode,

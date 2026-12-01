@@ -1,11 +1,3 @@
-/**
- * LE POINT D'EXTENSION DE LA MISE EN PAGE.
- *
- * Le moteur prépare le contenu (textes à clés, médias, primitives), rend une page et vérifie qu'elle s'affiche. La
- * DISPOSITION de chaque page — quel HTML porte ces clés — vient d'un « compositeur » : le module `./catalog`.
- * L'édition communautaire en fournit un, simple et lisible ; une édition hébergée peut en fournir un autre, avec la
- * même interface. Le moteur ne sait rien de la façon dont un compositeur décide.
- */
 import type { CreativityLevel, Issue } from './contracts/common';
 import type { SectionContent } from './contracts/content-model';
 import type { SectionSpec } from './contracts/design-spec';
@@ -71,7 +63,6 @@ export interface PagePlan {
   directions?: string[];
 }
 
-/** Ce que le moteur prête au compositeur : le document, ses agents, et ses outils de rendu et de mesure. */
 export interface ComposerHost {
   readonly options: DocumentOptions;
   readonly tokens: DesignTokens;
@@ -112,21 +103,17 @@ export interface ComposeRequest {
 
 export type ComposeOutcome = { page: Rendered; config: LayoutChoice; version: string; summary: string } | { plan: PagePlan } | null;
 
-/** Le compositeur d'UN document (ouvert par le moteur à la création du document). */
 export interface PageComposer {
   compose(request: ComposeRequest): Promise<ComposeOutcome>;
   /** Une empreinte stable de la disposition (provenance du rendu). */
   fingerprint(config: LayoutChoice): string;
   /** Les identifiants de ce qui compose la disposition (trace). */
   parts(config: LayoutChoice): string[];
-  /** Ce que le compositeur veut garder dans la mémoire du document, une fois celui-ci livré. */
   remember(): Promise<string[]>;
 }
 
-/** Ouvre le compositeur d'un document. `memory` : les marques relues dans chaque portée (la principale d'abord). */
 export type OpenComposer = (host: ComposerHost, memory: string[][]) => Promise<PageComposer>;
 
-/** L'état et l'entretien du compositeur, pour l'hôte (page d'état, rafraîchissement). */
 export interface ComposerAdmin {
   status(): Promise<Record<string, unknown>>;
   refresh(): Promise<Record<string, unknown>>;

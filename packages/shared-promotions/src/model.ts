@@ -22,7 +22,6 @@ export type PromoService =
   | 'ideploy'
   | 'ivision'
   | 'isimulate'
-  | 'idomain'
   | 'passes'
   | 'packs';
 

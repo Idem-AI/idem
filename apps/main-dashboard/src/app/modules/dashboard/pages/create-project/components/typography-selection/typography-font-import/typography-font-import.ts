@@ -19,18 +19,6 @@ import {
 } from '../../../../../../../shared/services/typography.service';
 import { FontSlot } from '../typography-pair-bar/typography-pair-bar';
 
-/**
- * Import des polices de l'utilisateur.
- *
- * Une marque arrive souvent avec SA typographie — sous licence, ou dessinée
- * pour elle — qui n'est dans aucun catalogue public. Sans ce panneau, la seule
- * issue était de choisir « la plus proche » chez Google, c'est-à-dire de
- * renoncer à la marque au moment même où on la définit.
- *
- * Les fichiers partent dans notre bucket ; l'API renvoie la feuille
- * `@font-face` qu'elle a fabriquée, et c'est son URL qui sera stockée sur le
- * projet à la place du lien Google.
- */
 
 const ACCEPTED_EXTENSIONS = ['.woff2', '.woff', '.ttf', '.otf'];
 

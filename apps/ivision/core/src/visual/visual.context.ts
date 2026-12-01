@@ -1,10 +1,3 @@
-/**
- * D'une charte (`BrandKit`) au contexte de marque d'un visuel (`VisualBrandContext`).
- *
- * La même traduction pour les deux hôtes : IDEM (la charte d'un projet) et iVision (une marque
- * scannée depuis un site, saisie, ou importée d'un projet IDEM). Couleurs, polices, logos dans
- * toutes leurs déclinaisons : le compositeur et le rendu ne voient jamais d'où vient la marque.
- */
 import type { ArtDirectionModel } from '../brand/art-direction.model';
 import { BrandKit, BrandVoice, logoSlotValue, LogoSlot, readFonts } from '../brand/brand-kit';
 import type { VisualBrandContext } from './visual.model';
@@ -35,7 +28,6 @@ export function mergeGoogleCss(...urls: (string | undefined)[]): string | undefi
 /** Palette par défaut d'une marque sans couleurs (identique au module Communication d'IDEM). */
 const DEFAULT_COLORS = { primary: '#144706', secondary: '#000066', accent: '#f59e0b', background: '#ffffff', text: '#0f172a' };
 
-/** Couleurs, polices et logos d'une charte, au format du compositeur de visuels. */
 export function visualBrandingFromKit(branding: BrandKit | null | undefined): VisualBrandContext['branding'] {
   const colors: Partial<Record<string, string>> = branding?.colors?.colors ?? DEFAULT_COLORS;
   const fonts = readFonts(branding);

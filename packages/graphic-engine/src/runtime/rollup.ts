@@ -1,25 +1,3 @@
-/**
- * LE ROLL-UP (kakémono 85 × 200 cm) — dessiné par le code, jamais par un gabarit de flyer.
- *
- * Un roll-up se lit debout, à deux mètres, sur une toile très haute et très étroite : les squelettes de flyers
- * (carré, story, A4) y posaient un titre démesuré, sans logo, qui sortait du cadre. Ici la toile est découpée
- * une fois pour toutes, à l'échelle 1 px = 1 mm, dans la zone sûre du format (`rollup-85x200`) :
- *
- *   ┌──────────────┐  90  haut (sert au passage de la cassette)
- *   │ logo         │
- *   │ ▬            │
- *   │ TITRE        │  corps ajusté PAR MESURE dans sa boîte
- *   │ accroche     │
- *   ├──────────────┤  panneau de la couleur de marque (motif discret)
- *   │ ① point      │
- *   │ ② point      │
- *   │ ③ point      │
- *   │ @adresse     │
- *   └──────────────┘  220 bas : le pied d'enrouleur, rien d'utile
- *
- * Le texte vient du kit de marque (promesse, bio, titres des idées) : rien n'est inventé ici. Les corps sont
- * ajustés dans le navigateur (aucune coupe, aucun débordement) puis le rendu vérifie que rien ne sort de sa boîte.
- */
 import { buildTokens, type BrandInput, type DirectionInput } from '../design-system/tokens';
 import { ensureContrast, isDeep } from '../foundation/color';
 import { patternHtml } from './primitives';

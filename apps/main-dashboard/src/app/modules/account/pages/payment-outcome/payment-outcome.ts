@@ -156,14 +156,6 @@ export class PaymentOutcomePage {
 
   private readonly stopPolling = new Subject<void>();
 
-  /**
-   * Ce que le paiement a produit sur le compte.
-   *
-   * Lu dans les droits rechargés plutôt que déduit du produit acheté : c'est le
-   * serveur qui a livré, et c'est son état qui fait foi. Annoncer « +155
-   * crédits » à partir du catalogue alors que la livraison a échoué serait un
-   * mensonge poli.
-   */
   protected readonly effects = computed<string[]>(() => {
     const paid = this.payment();
     if (!paid || paid.status !== 'COMPLETED' || !paid.fulfilled) return [];

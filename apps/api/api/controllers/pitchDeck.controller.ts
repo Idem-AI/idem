@@ -82,7 +82,6 @@ export const aiEditPitchDeckSectionController = async (
   }
 };
 
-/** Types de deck proposés à la création — le même catalogue pour tous. */
 export const getPitchDeckTypesController = async (
   _req: CustomRequest,
   res: Response

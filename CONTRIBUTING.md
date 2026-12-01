@@ -5,9 +5,6 @@ First off, thank you for considering contributing to Idem! It's people like you 
 ## Before you start
 
 - **Contributor License Agreement.** By opening a pull request you agree to the terms of the [CLA](CLA.md).
-- **Editions.** This repository is the community edition of IDEM. Some modules (page layout, film composition,
-  website sections, art directions) are extension points with a simple community implementation: see
-  [docs/EDITIONS.md](docs/EDITIONS.md).
 
 ## Code of Conduct
 

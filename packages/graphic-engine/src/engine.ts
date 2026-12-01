@@ -1,13 +1,3 @@
-/**
- * LE FLUX D'UNE GÉNÉRATION — l'orchestrateur du moteur.
- *
- *   contenu → médias → matière à plat (clés) → [langage visuel de la marque, plan du document] →
- *   disposition de la page par le compositeur (`composer-api.ts`) → assainie, remplie, compilée →
- *   « s'affiche-t-elle ? » → RenderResult + trace
- *
- * Aucune page n'est écrite librement par un modèle. Ce que le compositeur ne parvient pas à afficher lève
- * `GraphicRenderError` : l'hôte le dit, rien n'est remplacé en silence.
- */
 import type { CreativityLevel, DocumentType, FormatId, Issue } from './contracts/common';
 import type { Block, SectionContent } from './contracts/content-model';
 import type { DesignSpec, SectionSpec } from './contracts/design-spec';
@@ -218,7 +208,6 @@ export class GraphicDocument {
   private chosenTrack: IdeaTrack | undefined;
   /** Les empreintes CLIP des pages retenues (gardées pour que les prochains documents fassent autrement). */
   private readonly renderVectors: Float32Array[] = [];
-  /** Le compositeur du document (la disposition de chaque page). */
   private composer!: PageComposer;
 
   private constructor(
@@ -261,7 +250,6 @@ export class GraphicDocument {
     return doc;
   }
 
-  /** Ce que le document prête à son compositeur. */
   private composerHost(): ComposerHost {
     return {
       options: this.options,
@@ -420,12 +408,6 @@ export class GraphicDocument {
   /**
    * Compose une page. `replay` : la page déjà écrite, rejouée avec un contenu retouché (aucun modèle) ;
    * `revise` : une retouche ÉCRITE (« le titre plus grand ») — l'auteur réécrit la page avec la consigne.
-   */
-  /**
-   * PLANIFIER une page sans la rendre (24/11/2026) : le gabarit que le catalogue retient pour ce contenu, et ce qu'il
-   * demande à son image (cadre, sujet, orientation, taille). Le contenu peut porter une image provisoire (`figure` à
-   * l'adresse `PLAN_IMAGE_PLACEHOLDER`) : elle réserve la place d'une photo que l'hôte cherchera ensuite. Même choix (code ou
-   * modèle) qu'un rendu ; le rendu qui suit passe la configuration en `pin`.
    */
   async planSection(content: SectionContent, o: { index?: number; total?: number } = {}): Promise<PagePlan | null> {
     const checked = validateSectionContent(content);
@@ -781,7 +763,6 @@ export class GraphicDocument {
 
 export const createDocument = (options: DocumentOptions): Promise<GraphicDocument> => GraphicDocument.create(options);
 
-/** Planifier une toile d'une seule section (un visuel) : le gabarit retenu et les besoins de son image. */
 export async function planSingle(options: DocumentOptions & { content: SectionContent }): Promise<PagePlan | null> {
   const doc = await createDocument({ ...options, sections: [{ id: options.content.id, role: options.content.role }] });
   return doc.planSection(options.content, { index: 1, total: 1 });

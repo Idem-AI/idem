@@ -5,20 +5,6 @@ import { CustomFontModel } from '../models/custom-font.model';
 import { CustomFont } from '../schemas/customFont.schema';
 import { storageService } from './storage.service';
 
-/**
- * Import des polices de l'utilisateur.
- *
- * Le principe : une marque a souvent déjà SA typographie, sous licence ou
- * dessinée pour elle, et elle n'est dans aucun catalogue en ligne. Jusqu'ici la
- * seule issue était de choisir « la plus proche » chez Google — c'est-à-dire de
- * renoncer à la marque au moment précis où on la définit.
- *
- * On téléverse donc les fichiers dans notre bucket, on FABRIQUE la feuille
- * `@font-face` qui les déclare, et c'est l'URL de cette feuille qui part en
- * base à la place du lien Google. Tout le reste de la chaîne (aperçu du front,
- * PDF des livrables, carte de visite, visuels) charge une feuille de style par
- * `<link>` : elle ne voit aucune différence entre la nôtre et celle de Google.
- */
 
 /** Au-delà, ce n'est plus une police mais un jeu de caractères complet. */
 const MAX_FILE_BYTES = 8 * 1024 * 1024;

@@ -11,40 +11,10 @@ import {
 } from '../config/modelConfig.js';
 import { Messages, ToolInfo } from '../types/project.js';
 
-/**
- * Le catalogue COMPLET, repli compris. La liste publique (filtrée) servie à
- * l'interface : chercher dedans ferait échouer la résolution du modèle de repli,
- * qui n'y figure volontairement pas.
- */
 function findModelConfig(modelKey: string) {
   return allModelConfigs.find((item) => item.modelKey === modelKey);
 }
 
-/**
- * Le modèle de langage d'un identifiant du catalogue : tous passent par
- * OpenRouter (endpoint OpenAI-compatible, donc le même client).
- *
- * Le raisonnement est coupé : il se décompte du budget de sortie, et sur une
- * génération de code longue il le mangerait avant le code lui-même. Laissé actif,
- * l'hébergeur n'émet que des deltas de réflexion, un champ hors norme OpenAI que
- * le SDK ne mappe pas en texte : le flux reste ouvert sans jamais rien produire,
- * et l'interface tourne indéfiniment sans erreur.
- *
- * `reasoning` ne passe pas par `providerOptions` : le provider OpenAI du SDK ne
- * recopie qu'une liste fermée de champs (max_completion_tokens, store, metadata,
- * prediction, reasoning_effort) et jette tout le reste en silence. On l'injecte
- * donc dans le corps via un `fetch` intermédiaire — avec le routage
- * `data_collection: 'deny'` : seuls des hébergeurs qui ne conservent pas le code
- * des utilisateurs sont éligibles. Non réglable (même règle que le garde de l'API,
- * `apps/api/api/services/privacy/privacy-guard.ts`) ; `OPENROUTER_ZDR=on` exige en plus
- * la conservation nulle.
- *
- * Le SDK `ai` fixe aussi le timeout réseau à 10 000 ms (connect timeout). Sur des
- * prompts lourds (system > 20 kB), l'hébergeur peut mettre plus de 10 s avant
- * d'émettre le premier token : on passe le timeout à 60 s via un AbortSignal
- * injecté dans le fetch intercepteur (sans écraser un signal déjà fourni, ex.
- * abandon du client).
- */
 const CONNECT_TIMEOUT_MS = 60_000;
 
 /** Codes de la passerelle d'idem-ml qui justifient de repartir chez OpenRouter (panne, modèle non servi, surcharge). */
@@ -193,10 +163,6 @@ export function streamTextFn(messages: Messages, options?: StreamingOptions, mod
     throw new Error(`Model configuration not found for model: ${modelKey}`);
   }
 
-  // Les identifiants sont lus ici, pas à l'import du catalogue : `dotenv` ne
-  // s'exécute qu'après la phase d'import de server.ts. Un modèle sans clé
-  // échoue en nommant sa variable plutôt qu'en empruntant celle d'un autre
-  // fournisseur.
   const { apiKey, apiUrl } = resolveModelCredentials(modelConf.modelKey);
   const model = getOpenAIModel(apiUrl, apiKey, modelKey || '') as LanguageModel;
 
@@ -234,7 +200,6 @@ export function streamTextFn(messages: Messages, options?: StreamingOptions, mod
     console.log('----- LAST MESSAGE -----\n' + (lastMessage?.content ?? ''));
   }
 
-  // Ajouter les paramètres de génération depuis le catalogue
   const generationConfig: any = {};
   if (modelConf.temperature !== undefined) {
     generationConfig.temperature = modelConf.temperature;

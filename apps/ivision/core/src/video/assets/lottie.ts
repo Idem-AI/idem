@@ -1,17 +1,3 @@
-/**
- * LES ANIMATIONS LOTTIE — rendues IMAGE PAR IMAGE par dotLottie-web (MIT, moteur ThorVG, `setFrame`) en un clip WebM
- * TRANSPARENT (VP9 avec alpha), à la préparation des médias. Elles deviennent des clips comme les autres : ni l'aperçu
- * ni le rendu n'embarquent de moteur Lottie, la politique de sécurité de la page reste fermée.
- *
- *   uploads      un fichier .json / .lottie importé par le client devient un clip transparent ;
- *   bibliothèque une PETITE sélection interne (`motion/lottie-library/`, dessinée en code pour IDEM :
- *                `scripts/build-lottie-library.ts`), recolorée à la marque, proposée au planificateur comme
- *                n'importe quel média (« m7 — animation : une coche qui se trace »). Des fichiers LottieFiles ne
- *                pourraient y entrer que sous leur licence (Lottie Simple License : usage commercial libre, jamais
- *                revendus seuls ni compilés en catalogue concurrent) et après relecture.
- *
- * Le rendu se fait dans le Chromium du moteur, page servie depuis une origine fictive, tout autre réseau refusé.
- */
 import { spawn } from 'child_process';
 import crypto from 'crypto';
 import fs from 'fs';

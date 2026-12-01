@@ -1,15 +1,3 @@
-/**
- * LES RECETTES — pour chaque catégorie de logo, plusieurs façons de construire un Logo IR.
- *
- * Une recette n'est pas un gabarit figé : elle choisit un générateur d'après le brief, tire ses
- * paramètres dans leurs bornes (graine), règle la typographie d'après la personnalité de la
- * marque, et assemble des couches. Un même couple (recette, marque) donne toujours le même
- * document ; deux projets n'obtiennent presque jamais le même.
- *
- * Les 11 catégories : wordmark, lettermark, letterform, pictorial, abstract, mascot,
- * combination, emblem, dynamic, minimal, negative-space — et le logo « dynamique » est un système
- * de variantes liées au concept de base, le « minimalisme » une contrainte (budget de nœuds).
- */
 import type { ConceptType, LogoPalette } from '../ir/logo.schema';
 import { getGenerator, listGenerators, randomParams } from '../render/generators';
 import type { GeneratorFamily, GeneratorSpec, Params } from '../render/generators';
@@ -64,8 +52,6 @@ export function chooseGenerator(ctx: RecipeCtx, families: GeneratorFamily[], opt
   const pool = listGenerators().filter((g) => families.includes(g.family) && !g.stroked && !(opts.plain && g.style === 'modular') && !(opts.exclude ?? []).includes(g.id) && (!opts.tones || opts.tones.includes(g.tones)));
   if (!pool.length) return null;
   const temperature = 0.4 + ctx.explore * 1.8;
-  // Le sens de la marque rapporte, son secteur coûte, un cliché nommé est banni (`originality.ts`).
-  // Si tout est banni (catalogue étroit pour cette famille), on garde la règle sans bannissement.
   const o = ctx.originality;
   const base = (g: GeneratorSpec) => (o ? generatorScore(g, o) : affinity(g.tags, ctx.weights) * 2.2);
   const open = o ? pool.filter((g) => !o.cliches.has(g.id)) : pool;

@@ -1,25 +1,4 @@
 <!doctype html>
-<!--
-  Gabarit des images de partage d'IDEM (1200 × 630).
-
-  C'est un fichier HTML ordinaire : modifiez-le, puis ouvrez
-  http://localhost:3001/og/fr/home.html pour voir le résultat
-  (…/home.png pour l'image). En développement, chaque rechargement relit ce
-  fichier, les textes et les dessins.
-
-  Remplacements faits par l'API (apps/api/api/services/og/ogImage.service.ts) :
-    {{lang}} {{eyebrow}} {{title}} {{subtitle}}
-                    textes, échappés (i18n/<langue>.json) ; eyebrow vide = masqué ;
-                    **…** dans title/subtitle = surligné en couleur primaire
-    {{{tokens}}}    jetons du design system, lus dans packages/shared-styles/styles.css
-    {{{fonts}}}     Vilevile, embarquée
-    {{{illustration}}}  illustrations/<clé>.svg
-    {{motif}} {{logo}}  images embarquées (data URI)
-
-  Règles : TOUJOURS au thème clair (aucune règle sombre ici, aucun
-  @media (prefers-color-scheme: dark)), surface claire, un seul accent (--color-primary-500), le motif en
-  fond, l'illustration au trait posée directement dessus. Rien de décoratif en plus.
--->
 <html lang="{{lang}}" class="light" style="color-scheme: light">
   <head>
     <meta charset="utf-8" />

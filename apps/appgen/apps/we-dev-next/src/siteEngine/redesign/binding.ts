@@ -1,23 +1,3 @@
-/**
- * CHAQUE IMAGE AVEC SON ÉLÉMENT — par le code, après la rédaction, jamais par la position.
- *
- * Les sections du catalogue qui illustrent une liste (équipe, projets, services, cartes, articles) posent le visuel
- * n°i sur l'élément n°i. Or l'ordre des éléments vient du rédacteur, et celui des visuels du relevé, du tri ou de
- * l'agent média : deux ordres indépendants. Sur une page d'équipe, une seule photo écartée ou déplacée décalait toutes
- * les autres, et chaque nom recevait le visage d'un autre (relevé le 26/11/2026 sur une vraie refonte).
- *
- * Le relevé garde désormais, pour chaque image, le texte qui l'accompagnait sur l'ancien site (`caption` : nom et rôle
- * sous la photo, titre du projet). Ici, chaque image légendée est rattachée à l'élément rédigé qui reprend les mots
- * DISTINCTIFS de sa légende (un nom, un titre — pas « co-founder », que partagent deux légendes), une image par
- * élément au plus. Puis :
- *
- *   - les éléments qui ont trouvé leur image passent en tête, dans l'ordre du rédacteur, chacun avec la sienne ;
- *   - les autres suivent, sans image — ou avec une image SANS légende (une photo d'ambiance ne trompe personne) ;
- *   - une image légendée qui ne retrouve pas son élément n'est posée nulle part : mieux vaut un membre sans photo
- *     qu'un membre avec le visage d'un autre.
- *
- * Aucune image légendée, ou aucune correspondance : rien ne change (comportement d'avant).
- */
 import type { MediaAsset } from '../media/mediaPipeline.js';
 import type { SectionContent } from '../sectionCatalog/index.js';
 

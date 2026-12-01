@@ -18,7 +18,6 @@ export interface ProbeFile {
 export interface CompositionProbe {
   errors: { key: string; message: string }[];
   thumbnails: Record<string, Buffer>;
-  /** Scènes du catalogue dont un texte ne tient pas, même au plus petit corps permis (la composition est à changer). */
   fit?: string[];
 }
 
@@ -47,7 +46,6 @@ export async function probeComposition(html: string, files: ProbeFile[], scenes:
     await page.evaluate('document.fonts && document.fonts.ready').catch(() => undefined);
     const ready = await page.evaluate('Boolean(window.__timelines && window.__timelines.film)');
     if (!ready) return { errors: scenes.map((s) => ({ key: s.key, message: `the page did not register its timeline: ${pageErrors.join(' · ').slice(0, 240) || 'unknown error'}` })), thumbnails: {} };
-    // Les scènes du catalogue se construisent quand les polices sont prêtes : on laisse passer cette tâche.
     await page.evaluate('new Promise(function (r) { setTimeout(r, 0); })').catch(() => undefined);
     const thumbnails: Record<string, Buffer> = {};
     for (const s of scenes) {

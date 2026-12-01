@@ -16,22 +16,6 @@ import {
   usesCatalogPrice,
 } from '../../../../../packages/shared-models/src/pricing/pricing';
 
-/**
- * La tarification effective : le fichier, surchargé par le panel admin.
- *
- * **Une seule règle de calcul**, partagée avec le dashboard (voir
- * `packages/shared-models/src/pricing/pricing.ts`) : le prix affiché et le prix
- * encaissé ne peuvent pas diverger.
- *
- * **Les prix effectifs sont recopiés sur les produits** (`billing_products`).
- * Tout le code existant lit `product.priceXaf` — renouvellements, suggestions du
- * paywall, rentabilité. Recopier plutôt que réécrire ces lecteurs évite de
- * disperser la règle, et un produit en base reflète toujours le prix appliqué.
- *
- * Les abonnements en cours ne sont **pas** repricés : leur montant est figé sur
- * l'abonnement au moment de la souscription. Changer un prix ne surprend pas un
- * client déjà engagé.
- */
 
 const OVERRIDES_TTL_MS = 60_000;
 
@@ -41,12 +25,10 @@ export interface PricingCountry {
   prefix: string;
   currency: string;
   decimals: 0 | 2;
-  /** Vrai en zone CFA : le prix catalogue s'applique, sans grille propre. */
   catalogZone: boolean;
 }
 
 export interface PricingChangeInput {
-  /** `null` = prix catalogue (zone CFA). */
   country: string | null;
   productCode: string;
   field: PricingOverrideField;
@@ -130,13 +112,6 @@ class PricingService {
   }
 
   /**
-   * Recopie les prix catalogue effectifs sur les produits en base.
-   *
-   * N'écrit que ce qui diffère : lancée à chaque minute par le planificateur,
-   * elle reste gratuite quand rien n'a changé, et propage en moins d'une minute
-   * une modification du fichier.
-   */
-  /**
    * Applique la grille effective (fichier + surcharges du panel) aux offres du modèle au
    * portefeuille (`offer.model.ts`) : affichage et débit suivent le prix réglé.
    */
@@ -153,10 +128,6 @@ class PricingService {
 
   private offersTimer: ReturnType<typeof setInterval> | null = null;
 
-  /**
-   * Relit la grille chaque minute : le panel admin écrit ses surcharges directement en base, sans
-   * prévenir l'API. Une instance par processus (chaque instance tient ses propres montants).
-   */
   startOfferRefresh(intervalMs = 60_000): void {
     if (this.offersTimer) return;
     this.offersTimer = setInterval(() => {

@@ -23,8 +23,6 @@ export function usePromotions(apiUrl: string): { promotions: PublicPromotion[]; 
   return { promotions, client };
 }
 
-/** Le catalogue des offres servi par l'API (prix réglés dans le panel), relu chaque minute et
- * toutes les 10 s tant que l'API n'a pas répondu. */
 export function useOffers(apiUrl: string): OffersCatalog | null {
   const [offers, setOffers] = useState<OffersCatalog | null>(null);
   useEffect(() => {

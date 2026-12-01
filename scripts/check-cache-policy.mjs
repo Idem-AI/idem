@@ -26,7 +26,7 @@ const APPS = [
   'apps/ideploy-web',
   'apps/simulation',
   'apps/ivision/web',
-  'apps/idomain/web',
+  'apps/domainsvc/web',
 ];
 
 /** Chaque règle : ce qu'on exige, et pourquoi. */
@@ -130,9 +130,7 @@ for (const app of APPS) {
 
   for (const regle of REGLES) {
     controles++;
-    // idomain n'a pas encore d'image de production : sa configuration reste
-    // sur une image nginx sans le module Brotli.
-    if (app === 'apps/idomain/web' && /Brotli/.test(regle.nom)) continue;
+    if (app === 'apps/domainsvc/web' && /Brotli/.test(regle.nom)) continue;
     if (!regle.attendu.test(conf)) manques.push(regle);
   }
 

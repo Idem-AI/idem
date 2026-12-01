@@ -1,16 +1,3 @@
-/**
- * LES TÂCHES DE L'AGENT — étroites, courtes, validées, avec le repli du code.
- *
- *   selector    (Medium)  choisit les propositions parmi un menu de candidats DÉJÀ construits et mesurés
- *   directions  (High+)   trois directions réellement différentes : catégorie + générateur + idée
- *   author      (Max+)    écrit le Logo IR d'une direction (JSON compact), le code le valide et le répare
- *   jury        (Max+)    départage plusieurs brouillons d'une même direction, mesures à l'appui
- *   critic      (Ultra)   REGARDE le rendu et répond par un patch ciblé, jamais par un nouveau dessin
- *
- * Le modèle ne reçoit jamais le catalogue complet : un menu filtré par le brief, la signature d'UN
- * générateur, un mémento du format. Tout ce qu'il écrit est validé par le schéma ; ce qui est refusé
- * est remplacé par la décision du planificateur.
- */
 import type { AgentTask } from '../../creativity/orchestrator';
 import { agentLines, LETTERS, pickOption } from '../../creativity/agent-io';
 import { parseLlmJson } from '../../../utils/llm-json.util';
@@ -45,7 +32,6 @@ export interface Direction {
 export const IDEA_SOURCES = ['name', 'value', 'story', 'place', 'culture', 'audience'] as const;
 export type IdeaSource = (typeof IDEA_SOURCES)[number];
 
-/** Les clichés nommés par le directeur : identifiants du catalogue (bannis par le code) et images libres (consignes). */
 export interface Cliches {
   ids: string[];
   words: string[];
@@ -97,19 +83,12 @@ export interface DirectionMenu {
   types: ConceptType[];
   /** Familles de générateurs admises, par type. */
   families: Partial<Record<ConceptType, GeneratorFamily[]>>;
-  /** Le catalogue par famille, du plus original au plus littéral pour cette marque, clichés estimés retirés. */
   catalog: Partial<Record<GeneratorFamily, string[]>>;
-  /** Générateurs proposés, par type (dérivé du catalogue : sert au contrôle de la réponse). */
   generators: Partial<Record<ConceptType, string[]>>;
   /** Variantes typographiques proposées (wordmark : effets ; lettermark : conteneurs). */
   variants: Partial<Record<ConceptType, string[]>>;
 }
 
-/**
- * Le menu du directeur. Avec un contexte d'originalité, le catalogue ENTIER de chaque famille est
- * proposé, trié du plus original au plus littéral et privé des clichés estimés par le code (le
- * secteur ne choisit plus le symbole). Sans contexte (ancien appel), la liste courte par affinité.
- */
 export function directionMenu(kind: 'icon' | 'name' | 'initial', weights: Map<string, number>, originality?: OriginalityContext): DirectionMenu {
   const types: ConceptType[] = kind === 'name' ? ['wordmark'] : kind === 'initial' ? ['lettermark', 'letterform', 'negative-space', 'emblem'] : SYMBOL_TYPES;
   const families: DirectionMenu['families'] = {};
@@ -167,7 +146,6 @@ function parseDirection(line: string, menu: DirectionMenu): Direction | null {
   return direction;
 }
 
-/** Lit la ligne `cliches:` du directeur : identifiants du catalogue + images libres (courtes). */
 export function parseCliches(raw: string): Cliches {
   const line = (raw || '').match(/^\s*[*-]?\s*clich[eé]s?\s*[:=]\s*(.+)$/im)?.[1] ?? '';
   const ids = catalogIdsIn(line);

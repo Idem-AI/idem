@@ -1,13 +1,3 @@
-/**
- * La GALERIE du style des sites : pour N projets, la même « planche » (boutons, badge, cartes écrites à la main comme
- * dans le catalogue, carte du design system, tuile d'image, liens, traits) rendue par l'aperçu instantané dans Chrome,
- * avec le survol d'un bouton et d'une carte. Rien n'est appelé sur un modèle.
- *
- *   PREVIEW_RUNTIME_DIR=<node_modules> npm run gallery:site-style -- --out <dossier> [--count 12]
- *
- * Écrit `sheet-1.png`, `sheet-2.png`… (quatre projets par planche : le repos, puis le survol du bouton et de la carte)
- * et `styles.json` (le style de chaque projet).
- */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,7 +39,6 @@ const projects: ProjectModel[] = Array.from({ length: COUNT }, (_, n) => ({
   analysisResultModel: { branding: { artDirection: { styleId: DIRECTIONS[n % DIRECTIONS.length] }, colors: { primary: COLORS[n % COLORS.length] } } },
 } as unknown as ProjectModel));
 
-/** La planche : tout ce qui dépend des formes, des survols et des bordures, avec les classes du catalogue. */
 const kit = (name: string) => {
   const card = (title: string, text: string) => `<div className="${markSurface('flex flex-col gap-3 rounded-card border border-border bg-card p-6')}" data-gallery="card"><h3 className="font-heading text-h4 text-foreground">${title}</h3><p className="text-body text-muted-foreground">${text}</p><a href="#" className="text-small text-primary">En savoir plus</a></div>`;
   return `import { Button, Badge, Card, CardHeader, CardTitle, CardDescription, Input } from '@/components/ui';

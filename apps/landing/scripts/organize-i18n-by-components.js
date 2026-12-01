@@ -158,12 +158,6 @@ function mapKeysToComponents(translations) {
   return mapped;
 }
 
-/**
- * Supprime le fichier d'un composant ou d'une page dont l'extraction ne
- * rapporte plus aucune clé. Sans cela, un gabarit réécrit avec de nouveaux
- * identifiants laisse derrière lui un fichier mort, que `i18n:merge` fusionne
- * malgré tout dans `messages.fr.json`.
- */
 function pruneEmptyFiles(locale, mapped) {
   const baseDir = path.join(__dirname, `../src/locale/${locale}`);
   const groups = [

@@ -4,14 +4,6 @@ import { verifyApiKey } from '../middleware/verifyApiKey';
 import { BlogError, blogService } from '../services/blog.service';
 import { blogPublicPagesService } from '../services/blog-public-pages.service';
 
-/**
- * Le blog.
- *
- *  - `blogRoutes` (`/blog`) : public, sans compte — ce que lit le landing ;
- *  - `blogInternalRoutes` (`/internal/blog`) : écriture, par clé de service,
- *    appelée par le panel admin. Le panel envoie une intention ; le rendu
- *    Markdown, l'assainissement et les règles de publication restent ici.
- */
 
 const SITE_URL = (process.env.LANDING_URL || 'https://idem.africa').replace(/\/$/, '');
 
@@ -141,7 +133,6 @@ blogRoutes.get(
   })
 );
 
-// ── Panel admin ──────────────────────────────────────────────────────────
 
 export const blogInternalRoutes = Router();
 blogInternalRoutes.use(verifyApiKey);

@@ -1,14 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import type { DeliverableKey, IdemCodeKind, MeterOption, MeterPeriod, MeterTier } from '../models/offer.model';
 
-/**
- * Collections du modèle « Créer, Garder, Faire tourner, Grandir » :
- *  - `deliverable_unlocks` : les versions finales possédées, par projet ;
- *  - `idem_codes`          : les codes vendus par les agents ou offerts (packs à plusieurs) ;
- *  (les commandes de domaines `domain_orders` ont été reprises par iDomain : `npm run import:idem-orders`
- *  dans apps/idomain/api les copie une fois ; la collection n'est plus écrite.)
- *  - `deploy_meters`       : les compteurs prépayés des applications iDeploy.
- */
 
 // ============================================
 // VERSIONS FINALES POSSÉDÉES
@@ -129,7 +121,6 @@ export interface DeployMeterDocument extends Document {
   /** Rappels de renouvellement de l'annuel déjà envoyés (jours avant l'échéance). */
   renewalReminders?: number[];
   /** Pourquoi le site dort : solde, essai, trafic de Graine, inactivité. */
-  /** `report` : mis en veille par l'équipe après un signalement (admin-console) ; seule l'équipe le réveille. */
   asleepReason?: 'balance' | 'trial' | 'traffic' | 'inactive' | 'report';
   /** Site statique (Graine possible). */
   isStatic?: boolean;

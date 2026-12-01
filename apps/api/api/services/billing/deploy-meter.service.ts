@@ -217,7 +217,6 @@ export class DeployMeterService {
   async wake(userId: string, appUuid: string): Promise<{ ok: true; meter: MeterView } | { ok: false; error: string; message: string; missingXaf?: number }> {
     const meter = await DeployMeter.findOne({ userId, appUuid });
     if (!meter) return { ok: false, error: 'meter_not_found', message: 'Application introuvable.' };
-    // Mis en veille par l'équipe après un signalement (admin-console) : seule l'équipe le remet en ligne.
     if (meter.asleepReason === 'report') {
       return { ok: false, error: 'reported', message: 'Ce site a été mis en veille après un signalement. Écrivez à IDEM depuis la page de contact pour le faire réexaminer.' };
     }

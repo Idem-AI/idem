@@ -34,40 +34,10 @@ export interface GraphNode {
 
 export type DeliverableGraph = Record<string, GraphNode>;
 
-/**
- * Business plan — graphe CONSTRUIT à partir de la structure choisie.
- *
- * Les sections d'un plan ne sont plus fixes : une structure « banque » ne
- * contient pas « Opportunity », une structure « VC » ajoute « Traction » et
- * « Exit Strategy ». Un graphe figé y répondrait de la pire des façons — il
- * ferait échouer `validateGraph` sur une dépendance vers une section absente,
- * au démarrage de la génération.
- *
- * Les dépendances vivent donc dans le catalogue (`requires` de chaque section)
- * et sont FILTRÉES ici sur les sections réellement retenues. Une section dont
- * toutes les dépendances sont absentes part en première vague : c'est le bon
- * comportement, elle n'a rien à attendre.
- *
- * `Cover Page` reste sans dépendance À DESSEIN: c'est la première section
- * diffusée en streaming, la faire attendre retarderait le premier affichage
- * pour un gain de cohérence quasi nul (un titre et une identité de marque).
- */
 export function buildBusinessPlanGraph(sections: ReadonlyArray<CatalogNode>): DeliverableGraph {
   return buildCatalogGraph(sections);
 }
 
-/**
- * Pitch deck — graphe CONSTRUIT à partir du type de deck.
- *
- * Même raison que le business plan : un deck bancaire ne contient pas
- * « Traction », une présentation commerciale ne contient pas « Financials ».
- * Les dépendances vivent dans le catalogue des slides (`deck-types.ts`) et sont
- * filtrées sur les slides du type retenu.
- *
- * `Ask` dépend de `Financials` quand les deux sont présentes : un montant
- * demandé qui ne découle pas des projections est le défaut le plus visible
- * d'un deck généré.
- */
 export function buildPitchDeckGraph(slides: ReadonlyArray<CatalogNode>): DeliverableGraph {
   return buildCatalogGraph(slides);
 }
@@ -83,7 +53,6 @@ export const PITCH_DECK_GRAPH: DeliverableGraph = buildPitchDeckGraph(
   resolvePitchDeckSlides(DEFAULT_PITCH_DECK_TYPE_ID).slides
 );
 
-/** Étape d'un catalogue : son nom et ce dont elle dépend. */
 interface CatalogNode {
   name: string;
   requires?: string[];
@@ -102,11 +71,6 @@ function buildCatalogGraph(sections: ReadonlyArray<CatalogNode>): DeliverableGra
     };
   }
 
-  // Le catalogue déclare des dépendances entre ALTERNATIVES (« Financial Plan »
-  // attend « Opportunity » OU « Market Analysis » selon la structure). Filtrer
-  // ne peut donc pas créer de cycle, mais une faute de frappe dans le catalogue
-  // le pourrait : le contrôle reste, il coûte une passe sur un objet de vingt
-  // clés.
   validateGraph(graph, [...present]);
   return graph;
 }

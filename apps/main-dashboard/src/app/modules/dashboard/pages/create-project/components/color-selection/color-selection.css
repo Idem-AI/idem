@@ -1,6 +1,3 @@
-/* Carte de palette : les couleurs occupent toute la carte. L'état choisi est
-   porté par l'anneau aux couleurs d'IDEM et la coche ; le halo reprend la
-   couleur principale de la palette (`--palette-glow`, posée par le gabarit). */
 
 .palette-card {
   position: relative;

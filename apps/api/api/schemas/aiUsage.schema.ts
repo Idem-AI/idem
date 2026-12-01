@@ -45,12 +45,6 @@ const AiUsageEventSchema = new Schema<AiUsageEventDocument>(
   }
 );
 
-// ============================================
-// INDEX
-// ============================================
-// Chaque index correspond à une question posée par le panel admin. Les
-// agrégations de coût étant des scans par période, `day` (ou `createdAt`) est
-// systématiquement en tête ou en second champ.
 
 // Consommation globale sur une période (dashboard, séries journalières).
 AiUsageEventSchema.index({ day: 1 });

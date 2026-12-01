@@ -257,8 +257,6 @@
 
 /* ── Variante compacte : les applications sans page d'accueil ────────────── */
 
-/* Un atelier (iCode, la console, iDomain) n'a pas de place pour trois
-   colonnes, mais doit porter les mêmes textes juridiques. Une seule ligne. */
 .idem-ft--compact {
   background: transparent;
 }

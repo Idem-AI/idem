@@ -1,17 +1,3 @@
-/**
- * Crédits de programme — plan du 29/11/2026, fichier 03 § 3 et fichier 09 (brique générique du dépôt ouvert).
- *
- * Un programme (les lauréats d'une compétition, une cohorte d'incubateur, un partenaire) offre des
- * crédits IDEM à ses bénéficiaires. Ils vivent au grand livre, compte `programme:<id>` de chaque bénéficiaire,
- * jamais dans son portefeuille :
- *
- *   - non remboursables, non transférables : ils ne servent que chez IDEM, sur les services du programme ;
- *   - consommés AVANT le portefeuille, le programme qui expire le plus tôt d'abord ;
- *   - expirés à la fin de la convention (`endsAt`), par la tâche horaire qui expire les octrois datés ; rien
- *     n'est retiré avant, même si le programme est annulé (aucun retrait rétroactif).
- *
- * Le panel (admin-console) et l'offre institutionnelle privée y accèdent par `/internal/programs/*` (clé de service).
- */
 import logger from '../../config/logger';
 import { CREDIT_UNITS, isProgramAccount, programAccount, type ProgramAccount } from '../../models/offer.model';
 import { CreditLedgerEntry } from '../../schemas/billing.schema';

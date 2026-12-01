@@ -1,24 +1,3 @@
-/**
- * MUSIQUE LIBRE DE DROITS — plusieurs bibliothèques, interrogées ensemble.
- *
- * La diversité vient du nombre de sources : une seule banque fait entendre les
- * mêmes dix morceaux dans toutes les vidéos de la plateforme.
- *
- *   Source      Clé requise            Couverture
- *   ─────────   ────────────────────   ─────────────────────────────────────────
- *   local       non (catalogue IDEM)   pistes choisies à la main, les plus sûres
- *   openverse   non (OPENVERSE_TOKEN   agrège Jamendo, Freesound, Wikimedia
- *               en option : quota ↑)   Commons, ccMixter… (des milliers de titres)
- *   ccmixter    non                    remix et instrumentaux, tempo annoncé
- *   jamendo     JAMENDO_CLIENT_ID      plus de 500 000 titres, tri par popularité
- *   freesound   FREESOUND_API_KEY      boucles et ambiances
- *
- * Licences ACCEPTÉES : CC0, domaine public, CC BY (crédit affiché). Refusées :
- * NC (usage commercial interdit), ND (pas de montage), SA (contamine la vidéo).
- *
- * Toutes les requêtes passent par un cache de 24 h : une ambiance demandée cent
- * fois dans la journée coûte une requête par source.
- */
 import axios from 'axios';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -87,7 +66,6 @@ export interface MusicQuery {
 
 export interface MusicProvider {
   id: MusicTrack['provider'];
-  /** Poids de confiance : le catalogue maison passe avant une banque ouverte. */
   weight: number;
   enabled(): boolean;
   search(query: MusicQuery): Promise<MusicTrack[]>;
@@ -134,7 +112,6 @@ export function attributionLine(t: Pick<MusicTrack, 'title' | 'artist' | 'licens
 
 let localTracks: MusicTrack[] | null = null;
 
-/** Catalogue maison : `VIDEO_MUSIC_CATALOG` (chemin d'un JSON ou URL), ou pistes enregistrées. */
 export function registerLocalTracks(tracks: MusicTrack[]): void {
   localTracks = [...(localTracks || []), ...tracks];
 }
@@ -469,7 +446,6 @@ const MAX_TRACK_BYTES = 30 * 1024 * 1024;
 
 /** Copie locale de la piste (cache disque) : ffmpeg et l'analyse la lisent ici. */
 export async function fetchTrack(track: Pick<MusicTrack, 'url' | 'provider'>): Promise<string> {
-  // Fichier local : réservé au catalogue maison (jamais une URL venue d'ailleurs).
   if (track.provider === 'local') {
     const local = track.url.startsWith('file://') ? track.url.slice('file://'.length) : track.url;
     if (local.startsWith('/') && fs.existsSync(local)) return local;

@@ -122,10 +122,6 @@ export function withLanguageDirective<M extends { role: string; content: any }>(
 /** Taille maximale d'un fichier joint injecté comme contexte (diagnostic P6). */
 const FILE_CONTEXT_MAX_CHARS = Number(process.env.IDEM_FILE_CONTEXT_MAX_CHARS ?? 60_000);
 
-/**
- * LE DÉLAI D'UN APPEL, proportionné à ce qu'il doit produire (diagnostic T3) : une tâche courte (choix de gabarit,
- * classement, contrôle) n'attend pas 180 s ; une section longue garde le plafond global `LLM_TIMEOUT_MS`.
- */
 export function timeoutFor(llmOptions: { maxOutputTokens?: number } | undefined): number {
   const ceiling = Number(process.env.LLM_TIMEOUT_MS ?? 180_000);
   const out = llmOptions?.maxOutputTokens ?? 8000;
@@ -480,9 +476,6 @@ export class PromptService {
             ...(def.extraBody ?? {}),
             ...(llmOptions.extraBody ?? {}),
             ...(forceNoThinking ? { thinking: { type: 'disabled' } } : {}),
-            // Un modèle qui raisonne TOUJOURS refuse la coupure par un HTTP 400.
-            // Quelle qu'en soit la source — défaut du fournisseur, chemin par
-            // gabarit, filet de budget — elle ne part donc jamais vers lui.
             ...(canSuppressThinking(model) && !forceThinking ? {} : { thinking: { type: 'enabled' } }),
           })) as OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming,
           requestOptions

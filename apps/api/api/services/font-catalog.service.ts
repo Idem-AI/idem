@@ -5,19 +5,6 @@ import { fontshareService, fontshareCssUrl } from './fontshare.service';
 import { fontsourceService, fontsourceCssUrl } from './fontsource.service';
 import { GoogleFontsNotConfiguredError, googleFontsService } from './google-fonts.service';
 
-/**
- * Le catalogue unique servi au front, toutes sources confondues.
- *
- * Google Fonts reste la source la plus large, mais c'est aussi celle dont tout
- * le web se sert : une marque qui n'y pioche que là hérite de l'air de famille
- * du reste d'internet. On agrège donc trois catalogues libres et les polices
- * que l'utilisateur a lui-même importées, sous une seule forme — `family`,
- * `source`, `cssUrl` — pour que le front comme les moteurs de rendu n'aient
- * qu'un seul type à manipuler.
- *
- * Une source injoignable ne fait jamais échouer la recherche : elle disparaît
- * simplement des résultats. C'est déjà le contrat de Google Fonts sans clé API.
- */
 
 /** Rang de la source en cas de doublon de famille : la première gagne. */
 const SOURCE_PRIORITY: FontSourceId[] = ['custom', 'fontshare', 'fontsource', 'google'];
@@ -57,13 +44,6 @@ export interface CatalogSearchOptions {
   userId?: string;
 }
 
-/**
- * Feuille de style Google d'une famille, graisses réelles comprises.
- *
- * L'API `css2` répond 400 si on lui demande une graisse que la famille ne
- * publie pas — d'où l'énumération explicite, tirée du catalogue, plutôt qu'une
- * plage 100→900 posée au hasard.
- */
 export function googleCssUrl(family: string, weights: number[] = []): string {
   const param = encodeURIComponent(family).replace(/%20/g, '+');
   const usable = [...new Set(weights.filter((w) => w >= 100 && w <= 900))].sort((a, b) => a - b);
@@ -190,9 +170,6 @@ export class FontCatalogService {
 
   private async googleFonts(): Promise<CatalogFont[]> {
     try {
-      // Le catalogue complet, déjà classé par popularité et mis en cache 24 h
-      // par le service Google : le tri et le filtrage se font ici, sur
-      // l'ensemble agrégé.
       const catalog = await googleFontsService.getCatalogFonts();
       return catalog.map((font) => ({
         family: font.family,
@@ -262,11 +239,6 @@ export class FontCatalogService {
   }
 }
 
-/**
- * Une même famille peut exister dans deux catalogues (Fontsource republie du
- * libre que Google distribue aussi). On garde la première rencontrée, donc la
- * mieux classée par `SOURCE_PRIORITY`.
- */
 function dedupe(fonts: CatalogFont[]): CatalogFont[] {
   const seen = new Set<string>();
   const result: CatalogFont[] = [];
@@ -279,12 +251,6 @@ function dedupe(fonts: CatalogFont[]): CatalogFont[] {
   return result;
 }
 
-/**
- * Sans recherche, Google écraserait la liste par le nombre : ses ~1900 familles
- * rempliraient la page avant la première police d'une autre source. On sert
- * donc un tour de table — une famille par source, en boucle — pour que les
- * autres catalogues soient VISIBLES, ce qui est tout l'objet de leur ajout.
- */
 function interleave(fonts: CatalogFont[], limit: number): CatalogFont[] {
   const buckets = new Map<FontSourceId, CatalogFont[]>();
   for (const font of fonts) {

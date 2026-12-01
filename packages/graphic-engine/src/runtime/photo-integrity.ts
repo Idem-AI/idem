@@ -1,15 +1,3 @@
-/**
- * L'INTÉGRITÉ DES PHOTOS dans la page — une image de contenu s'affiche avec SES couleurs, quel que soit le code
- * qui l'a posée (gabarit du catalogue, auteur IA, retouche). Pendant HTML de `@idem/design-tools/photo-integrity`.
- *
- * Deux niveaux, tous deux déterministes :
- *   1. `stripImageFilters(html)` — sur le code GARDÉ : retire des `<img>` les utilitaires qui altèrent les couleurs
- *      (grayscale, sepia, invert, hue-rotate, saturate, contrast, brightness, blur, mix-blend, `[filter:…]`) et
- *      supprime les calques vides qui recolorent ce qu'il y a dessous (`mix-blend-color|hue|saturation|luminosity|…`).
- *   2. `PHOTO_GUARD` — dans le navigateur, juste avant toute capture (`withPage`) : ce que le texte n'a pas vu
- *      (filtre posé sur un parent, calque en mélange qui couvre la photo, filtre SVG) est neutralisé sur les
- *      styles CALCULÉS. Le logo et les petites images (icônes) ne sont pas concernés.
- */
 
 /** Un utilitaire Tailwind qui altère les couleurs ou la netteté d'une image. */
 const FILTER_TOKEN =

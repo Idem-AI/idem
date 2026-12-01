@@ -801,18 +801,6 @@ export const setAdditionalInfoController = async (
 };
 
 
-/**
- * Catalogue des structures de business plan.
- *
- * Une seule requête sert TOUT ce dont l'écran de choix a besoin : les modèles
- * prédéfinis (SBA, dossier bancaire, fonds d'amorçage, subvention…), le
- * catalogue des sections composables, et les bornes du composeur libre. Rien
- * n'est traduit ici — les libellés sont des clés i18n côté client, comme
- * partout ailleurs dans l'application.
- *
- * Endpoint public au sens « pas dépendant du projet » : le catalogue est le
- * même pour tout le monde, donc il est mis en cache par le client.
- */
 export const getBusinessPlanStructureCatalogController = async (
   req: CustomRequest,
   res: Response
@@ -884,15 +872,6 @@ export const getBusinessPlanStructureController = async (
   }
 };
 
-/**
- * Enregistre la structure choisie. Body: `{ templateId, sectionKeys? }`.
- *
- * `sectionKeys` omis avec un `templateId` connu = la structure du modèle. Les
- * deux fournis = composition libre, validée contre le catalogue : une clé
- * inconnue est écartée silencieusement, une liste trop courte est refusée en
- * 400. Valider ICI plutôt qu'à la génération évite de faire échouer un run déjà
- * facturé.
- */
 export const setBusinessPlanStructureController = async (
   req: CustomRequest,
   res: Response

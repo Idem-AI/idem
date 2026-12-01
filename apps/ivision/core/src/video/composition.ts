@@ -59,12 +59,6 @@ export function planFilm(input: { brand: FilmBrand; scenes: { role?: string; ene
   return { design, seams, cues: planTransitionCues(seams, energy), roles, direction: { id, ...(input.alternative ? { alternative: input.alternative } : {}), ...(repeatedAvoided ? { repeatedAvoided } : {}) } };
 }
 
-/**
- * Les sons planifiés, en instants absolus : ceux des transitions (le pic du son tombe sur la coupe) et, depuis le
- * 22/11/2026, ceux des TEMPS FORTS VISUELS des scènes du catalogue (`accents`) — un léger « pop » quand le chiffre ou
- * le titre d'une scène énergique se pose, un « tick » quand un trait se dessine. Le son suit la perception du mouvement
- * (là où il se pose), pas son départ ; `refineCues` borne ensuite la densité.
- */
 export function plannedCues(film: VideoFilm): PlannedCue[] {
   const transitions = (film.transitionCues || [])
     .map((c) => {

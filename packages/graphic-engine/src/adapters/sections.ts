@@ -143,10 +143,6 @@ export function coverContent(o: { id?: string; brandName: string; documentLabel:
   return { id: o.id ?? 'cover', role: 'cover', title: block.brandName, blocks: [block], ...(image ? { intent: { visualStrategy: 'illustration' as const, image } } : {}) };
 }
 
-/**
- * Les deux faces d'une carte de visite. En mode `markers`, la carte est un GABARIT partagé (chaque champ
- * sort en `{{champ}}` dans un élément `data-field`) ; en mode `values`, elle porte les valeurs.
- */
 export function cardFaces(o: { binding: 'markers' | 'values'; fields?: Partial<Record<CardField, string>> }): { front: SectionContent; back: SectionContent } {
   const fields = Object.fromEntries(CARD_FIELDS.map((f) => [f, o.fields?.[f]?.trim() ? o.fields[f]?.trim().slice(0, 160) : undefined]).filter(([, v]) => v !== undefined)) as Partial<Record<CardField, string>>;
   const face = (side: 'front' | 'back'): SectionContent => ({ id: side, role: 'card-face', title: side === 'front' ? 'Recto' : 'Verso', blocks: [{ id: 'contact', kind: 'contact', side, binding: o.binding, fields }] });

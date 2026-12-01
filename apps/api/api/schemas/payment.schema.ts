@@ -185,7 +185,6 @@ const PaymentEventSchema = new Schema<PaymentEventDocument>(
   { collection: 'payment_events' }
 );
 
-// La timeline d'une transaction — la requête du panel admin.
 PaymentEventSchema.index({ transactionId: 1, at: 1 });
 PaymentEventSchema.index({ depositId: 1, at: 1 });
 

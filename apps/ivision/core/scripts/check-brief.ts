@@ -1,15 +1,3 @@
-/**
- * `npm run check:brief` — GRATUIT (agent SIMULÉ) : le directeur de création et la narration à ton constant.
- *
- *   brief       une demande courte (« une annonce pour le lancement de ma marque ») devient un brief de production :
- *               déroulé, ce qu'on montre, ton de la narration, musique ; lu par `parseRequest` comme un BRIEF (jamais un
- *               scénario imposé mot pour mot), sans texte exigé que le client n'a pas écrit ;
- *   faits       un chiffre inventé par l'agent est retiré avec sa phrase ; un texte du client entre guillemets reste ;
- *   voix        le choix de l'utilisateur fait autorité (pas de voix off : ni ton, ni répliques dans le brief) ;
- *   repli       une réponse illisible donne l'amélioration par gabarit ; un scénario écrit reste tel quel ;
- *   narration   une seule balise de jeu dans tout le film, en tête ; les balises qui font crier disparaissent ;
- *               au plus un point d'exclamation ; les respirations restent.
- */
 import { enhanceRequest, formatCreativeBrief, parseCreativeBrief, safeBrief } from '../src/video/request/enhance';
 import { parseRequest } from '../src/video/request/request';
 import { plainSpoken, steadyNarration } from '../src/video/audio/voice';

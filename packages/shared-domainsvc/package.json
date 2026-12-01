@@ -1,7 +1,7 @@
 {
-  "name": "@idem/shared-idomain",
+  "name": "@idem/shared-domainsvc",
   "version": "1.0.0",
-  "description": "Acheter et brancher un nom de domaine sans quitter iDeploy ni iCode : client de l'API iDomain, parcours d'achat, textes, et un rendu par framework",
+  "description": "Acheter et brancher un nom de domaine sans quitter iDeploy ni iCode : client de l'API Domainsvc, parcours d'achat, textes, et un rendu par framework",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

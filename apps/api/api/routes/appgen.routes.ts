@@ -300,10 +300,6 @@ router.post('/site-import/project/:projectId/typography', authenticate, async (r
   }
 });
 
-/**
- * Une police demandée à la retouche d'un site iCode : retrouvée dans les catalogues (ou les polices importées), son
- * adresse renvoyée telle quelle — rien n'est téléchargé. Corps : `{ family }`. 404 : aucune police de ce nom.
- */
 router.post('/site-fonts/resolve', authenticate, async (req: CustomRequest, res) => {
   const userId = req.user?.uid;
   const family = String((req.body ?? {}).family ?? '').trim();

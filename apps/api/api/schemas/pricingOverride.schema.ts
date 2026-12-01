@@ -1,13 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-/**
- * Surcharges de prix posées dans le panel admin.
- *
- * Une surcharge remplace **une** valeur du fichier de tarification : le prix
- * catalogue d'un produit (`country: null`) ou son prix dans un pays. Tout ce qui
- * n'est pas surchargé suit le fichier — une modification du fichier s'applique
- * donc partout où l'admin n'a rien fixé.
- */
 export interface PricingOverrideDocument extends Document {
   country: string | null;
   productCode: string;

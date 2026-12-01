@@ -1,9 +1,3 @@
-/**
- * LES FICHES DES DIRECTIONS ARTISTIQUES — édition communautaire : deux fiches intégrées, lisibles et complètes.
- *
- * Une édition hébergée peut remplacer ce fichier par une source plus riche (même interface : `directionsSync`,
- * `directionCatalog`, `refreshDirections`, `resetDirections`). Ajoutez une fiche en suivant le format de `./schema`.
- */
 import { applyToStyleData, build, type DirectionNode, type LoadedDirections } from './schema';
 
 const v = <T extends object>(items: T[]) => items.map((item, i) => ({ id: `v${i + 1}`, ...item }));

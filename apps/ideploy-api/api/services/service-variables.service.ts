@@ -1,30 +1,3 @@
-/**
- * "Magic" variable resolution for one-click service templates.
- *
- * Every template in `service-templates.json` (Coolify's own catalogue) uses
- * placeholders like `$SERVICE_PASSWORD_64_APIKEY`, `SERVICE_FQDN_ACTIVEPIECES`
- * (declared bare, with no `=value`, in an env list) or
- * `${SERVICE_PASSWORD_POSTGRES}` — Coolify's own instruction to itself to
- * generate a real secret/domain, once, and substitute it everywhere the same
- * placeholder appears.
- *
- * Nothing in this port ever did that: `docker_compose_raw` — the template,
- * placeholders and all — was written to the server and deployed verbatim.
- * Docker Compose resolves an unset `$VAR` to an empty string (with a warning,
- * not a failure), so every generated secret was silently blank: an empty
- * Postgres password (which Postgres itself refuses to start with) and empty
- * encryption/JWT/API keys for services that require them. That is the actual
- * reason a freshly deployed one-click service's containers exit immediately
- * — confirmed against a live "activepieces" deploy, all three containers
- * exiting on boot with nothing in the logs pointing at *why*, because nothing
- * captured those logs either (see `service.service.ts`'s realtime wiring).
- *
- * Generated values are persisted as ordinary `environment_variables` rows
- * (`resourceable_type = 'App\Models\Service'`) — the same polymorphic table
- * applications use, and the same one Coolify itself stores resolved service
- * variables in — so a restart reuses the same password instead of rotating
- * it out from under a database that already has the old one.
- */
 import { randomBytes, randomUUID } from 'crypto';
 import YAML from 'yaml';
 import pool from '../config/db.config';

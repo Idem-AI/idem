@@ -88,7 +88,6 @@ const buildScene = (params: {
     const subject = imagery
       ? `a candid lifestyle photograph ${setting ? `in ${setting}` : `from the world of ${world}`}${subjects ? `, showing ${subjects}` : ''}`
       : (supportScene(selectedSupport.supportType) ?? 'a plain object with smooth, uniform surfaces');
-    // Style du catalogue.
     const render = keepImageWords(params.artDirectionModifier, brandName, 560);
     const avoid = [
       keepImageWords(params.artDirectionNegative, brandName, 200),

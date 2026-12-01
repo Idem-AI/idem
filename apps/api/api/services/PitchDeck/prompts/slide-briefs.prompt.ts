@@ -1,26 +1,3 @@
-/**
- * Briefs de CONTENU des slides — mode gabarit.
- *
- * Pourquoi de nouveaux prompts plutôt qu'un découpage des anciens : les prompts
- * historiques mêlent, dans la même phrase, ce que le slide doit DIRE et
- * comment il doit être DESSINÉ — « Brand name: displayed as the dominant hero
- * element using text-5xl font-bold in PRIMARY COLOR ». Le premier reste
- * indispensable, le second est devenu inerte (le rendu s'en charge) et nuisible :
- * un modèle à qui l'on décrit une mise en page qu'il ne produira pas dépense son
- * attention à côté de la question. C'est la même contradiction que la consigne
- * « soyez concis » retirée du point de passage unique.
- *
- * Ces briefs ne disent donc QUE le contenu, dans le vocabulaire de blocs que le
- * gabarit sait rendre. Ils sont volontairement courts : un slide porte une idée.
- *
- * Un brief se compose de deux parties. Le CADRE DE LECTURE dépend du type de
- * deck (`deck-types.ts`) : un analyste crédit et un associé de fonds ouvrent la
- * même slide « Financials » en cherchant deux choses différentes. L'OBJECTIF et
- * le CONTENU attendu, eux, appartiennent à la slide.
- *
- * Les prompts d'origine restent en place pour les slides laissés en génération
- * libre (la couverture) et comme repli si le mode gabarit est coupé.
- */
 
 import { TEXT_BUDGETS, type TextBudgetKind, type VisualStrategy } from '@idem/graphic-engine';
 import type { PitchDeckAudience } from '../deck-types';
@@ -65,7 +42,6 @@ export interface SlideBriefParts {
   mustCover: string;
 }
 
-/** Objectif et contenu attendu de chaque slide sous gabarit. */
 export const SLIDE_BRIEF_PARTS: Record<string, SlideBriefParts> = {
   Problem: {
     objective: 'Make the reader feel a problem they had not measured.',
@@ -317,7 +293,6 @@ function wordBudget(name: string): string {
   return `<word_budget>Title: ${b.headlineWords} words at most. Everything else on the slide together: ${b.bodyWords} words at most${b.maxBullets ? `, in ${b.maxBullets} points or fewer` : ''}. Over budget, change how the idea is shown or drop the weakest point — never squeeze more text in.</word_budget>`;
 }
 
-/** Brief complet d'une slide pour un destinataire ; `undefined` hors catalogue. */
 export function composeSlideBrief(
   name: string,
   audience: PitchDeckAudience = 'investor'

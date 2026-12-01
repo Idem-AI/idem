@@ -1,16 +1,3 @@
-/**
- * DU CODE DE L'AUTEUR À LA PAGE — trois opérations déterministes, sans aucun jugement :
- *
- *   extraire   la réponse du modèle → le fragment HTML (balises de code, document complet tolérés) ;
- *   assainir   rien qui s'exécute ni ne sort de la page : scripts, gestionnaires `on*`, cadres, adresses
- *              étrangères retirés ; le CSS natif (`<style>`, `style=""`) retiré et COMPTÉ — la page est en
- *              Tailwind ;
- *   remplir    `{{clé}}` → le texte exact (échappé), les primitives → le dessin du code, et la racine
- *              `.ge-page` aux cotes du format.
- *
- * Le gabarit assaini (clés et primitives encore en place) est ce qui est gardé : le rejouer avec un contenu
- * retouché refait la page sans modèle.
- */
 import { withSize } from '../design-system/formats';
 import type { DesignTokens } from '../design-system/tokens';
 import type { FormatDef } from '../design-system/formats';
@@ -77,12 +64,6 @@ export function sanitizeHtml(input: string): Sanitized {
   return { html: photos.html.trim(), nativeCss, removed };
 }
 
-/**
- * Les MOTS de la page viennent du contenu, jamais de l'auteur : un texte écrit en dur dans le code (« SYS-1 »,
- * « SIGNATURE AGRILINK », « Exemple de citation », une initiale dans un faux avatar) est retiré par le code. Seuls
- * restent, hors des clés, les signes sans lettre (numéros d'étapes, guillemets, ponctuation). Une boucle de gabarit
- * (`{{#each}}`) n'existe pas ici : elle est signalée pour que l'auteur écrive chaque clé.
- */
 /** Les formes des valeurs calculées par le code : valeurs d'une couleur, ou une initiale. */
 const COMPUTED_TEXT = /^(?:(?:RGB|HSL) \d{1,3} \d{1,3} \d{1,3}|CMYK \d{1,3} \d{1,3} \d{1,3} \d{1,3}|[\p{L}\p{N}]|Aa|ABCDEFGHIJKLMNOPQRSTUVWXYZ|abcdefghijklmnopqrstuvwxyz|0123456789)$/u;
 

@@ -127,8 +127,6 @@ console.log('1. Les briefs de gabarit ne décrivent aucune composition');
     ['charte', CHARTER_PAGE_BRIEFS],
   ];
 
-  // Une slide sous gabarit sans brief retomberait sur son prompt HTML sans que
-  // rien ne le signale : chaque slide du catalogue, hors couverture, a le sien.
   const slidesWithoutBrief = PITCH_DECK_SLIDE_CATALOG.filter(
     (slide) => !slide.freeform && !SLIDE_BRIEFS[slide.name]
   ).map((slide) => slide.name);
@@ -364,18 +362,6 @@ console.log('\n  Consignes contradictoires');
   }
 }
 
-// ── L'ÉQUIPE DE RECHERCHE REÇOIT LE MÊME BRIEF QUE LE GABARIT ───────────────
-//
-// Quatrième occurrence du défaut décrit juste au-dessus, et la plus coûteuse :
-// `buildBusinessPlanSpec` passait au rédacteur les prompts `agent-*` d'origine,
-// dont les `<technical_rules>` exigent « raw HTML + Tailwind on a single
-// minified line ». Le contrat de contenu structuré était ajouté APRÈS, dans le
-// même message. Le modèle rendait du HTML, `parseLlmJson` échouait, et la
-// section était abandonnée : sur un plan livré, « Opportunity » et « Target
-// Audience » manquaient — les deux plus longues, donc les plus chères.
-//
-// La règle : une section ne reçoit AUCUN marqueur de composition. La couverture
-// (`freeform`) n'en reçoit pas davantage : elle est composée par le moteur, sans modèle.
 {
   // LA CHARTE : la direction artistique et les motifs d'abord ; les autres pages les attendent, sans les relire.
   const steps = ['Brand Header', 'Logo Principal', 'Color Palette', 'Direction Artistique', 'Art Direction Grammar', 'Art Direction Imagery', 'Art Direction Principles', 'Graphic Patterns', 'Logo Bonnes Pratiques'].map((stepName) => ({ stepName, hasDependencies: false }));
@@ -395,9 +381,6 @@ console.log('\n  Consignes contradictoires');
 console.log('\n  Équipe de recherche : consignes de section');
 
 {
-  // Le catalogue ENTIER, pas seulement les neuf sections historiques : une
-  // section n'existe que si une structure peut la choisir, et une structure qui
-  // la choisit doit pouvoir la produire.
   const spec = buildBusinessPlanSpec(BUSINESS_PLAN_SECTION_CATALOG, {
     audience: 'general',
     projectDescription: 'Une plateforme de X pour Y.',
@@ -453,10 +436,6 @@ console.log('\n  Équipe de recherche : consignes de section');
     imaged.map((s) => s.name).join(', ')
   );
 
-  // Le REGISTRE doit couvrir le catalogue exactement. Une section catalogable
-  // sans prompt partirait avec une consigne vide — elle serait générée, mal, et
-  // rien ne le signalerait : c'est très précisément le défaut que le registre
-  // supprime. La couverture est l'exception, elle a son prompt écrit à la main.
   const promptKeys = new Set(SECTION_PROMPT_SPECS.map((s) => s.key));
   const withoutPrompt = BUSINESS_PLAN_SECTION_CATALOG.filter(
     (section) => !section.freeform && !promptKeys.has(section.key)
@@ -468,8 +447,6 @@ console.log('\n  Équipe de recherche : consignes de section');
   const orphanPrompts = SECTION_PROMPT_SPECS.filter((s) => !catalogKeys.has(s.key)).map((s) => s.key);
   check('aucun prompt orphelin', orphanPrompts.length === 0, orphanPrompts.join(', '));
 
-  // Les noms doivent correspondre EXACTEMENT : c'est le nom canonique qui relie
-  // le catalogue, le prompt, la section persistée et l'ordre du PDF.
   const mismatched = SECTION_PROMPT_SPECS.filter((spec) => {
     const section = BUSINESS_PLAN_SECTION_CATALOG.find((s) => s.key === spec.key);
     return section && section.name !== spec.name;

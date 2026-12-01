@@ -67,7 +67,6 @@ export interface BrandInput {
 }
 
 export interface DirectionInput {
-  /** Style du catalogue (`swiss`, `editorial`…) : rayon, ratio typographique, espace de choix. */
   styleId?: string;
   /** Densité imposée (sinon celle du style). */
   density?: Density;
@@ -148,7 +147,6 @@ const FALLBACK = { primary: '#1f4e5f', secondary: '#4a5a60', accent: '#c6553d' }
 export const DEFAULT_STYLE_ID = 'editorial';
 
 export function resolveStyle(styleId?: string | null): StyleData {
-  // Les fiches du catalogue des DA remplissent STYLE_DATA (premier accès : lecture disque, puis mise à jour en fond).
   directionsSync();
   return STYLE_DATA[String(styleId ?? '').trim()] ?? STYLE_DATA[DEFAULT_STYLE_ID];
 }

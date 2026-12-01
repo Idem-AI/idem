@@ -225,7 +225,6 @@ export function applyPatches(code: string, patches: Patch[]): { code: string; ap
 
 // ── Les garde-fous ──────────────────────────────────────────────────────────
 
-/** Les classes et valeurs de style d'un fichier (chaînes, gabarits). */
 function styleTokens(code: string): string[] {
   const strings = Array.from(code.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)).map((m) => m[2]);
   return strings.flatMap((s) => s.split(/\s+/)).filter(Boolean);

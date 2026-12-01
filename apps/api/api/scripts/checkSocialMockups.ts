@@ -1,23 +1,3 @@
-/**
- * Contrôle de la bibliothèque de mockups de réseaux sociaux.
- *
- * Un gabarit HTML se retouche à la main : c'est son intérêt, et c'est aussi ce
- * qui le fait dériver. Un emplacement renommé, une largeur de couverture
- * modifiée dans le CSS mais pas dans le manifeste, et la bannière sort
- * recadrée — sans erreur nulle part. Ce contrôle rend chaque gabarit dans un
- * vrai Chrome et vérifie :
- *
- *   1. que ses marqueurs sont connus et que ses emplacements déclarés existent ;
- *   2. que la taille du `body` est celle du manifeste ;
- *   3. qu'il ne déborde pas en largeur une fois rempli ;
- *   4. que la couverture et le visuel ont EXACTEMENT la taille à laquelle la
- *      bannière et le visuel sont composés ;
- *   5. que le service rend deux profils et deux publications de bout en bout.
- *
- * Les images du point 5 sont écrites dans le dossier temporaire, pour relecture.
- *
- *   npm run check:mockups
- */
 
 import fs from 'fs';
 import os from 'os';
@@ -87,7 +67,6 @@ async function main() {
         body ? `${body[1]} × ${body[2]}` : 'body sans taille'
       );
 
-      // Rempli avec des textes LONGS : c'est là qu'un gabarit déborde.
       const values: MockupValues = {
         brandName: LONG_NAME,
         handle: 'maisonkoratorrefactionartisanale',

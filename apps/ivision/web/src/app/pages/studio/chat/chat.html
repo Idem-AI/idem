@@ -1,5 +1,4 @@
 <div class="flex h-full flex-col">
-  <!-- En-tête : le titre de la conversation (la marque est proposée près du compositeur). -->
   <header class="flex items-center gap-3 border-b border-[var(--glass-border-subtle)] px-4 py-3">
     <button type="button" class="button-icon !p-2 lg:!hidden" (click)="openDrawer()" [attr.aria-label]="'studio.history' | translate">
       <i class="pi pi-bars" aria-hidden="true"></i>
@@ -229,7 +228,6 @@
     </div>
   </div>
 
-  <!-- Le compositeur. -->
   <div class="border-t border-[var(--glass-border-subtle)] px-4 py-3">
     <div class="mx-auto max-w-3xl">
       @if (videos().length || (uploading() && mode() === 'video' && videoPercent() > 0)) {

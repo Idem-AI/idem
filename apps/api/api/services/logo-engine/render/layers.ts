@@ -1,15 +1,3 @@
-/**
- * Résolution des couches : du Logo IR aux formes de la scène.
- *
- *   shape       une géométrie (rectangle, polygone, anneau, arc, tracé…)
- *   text        des contours de lettres, avec leur effet typographique (module A)
- *   generator   un symbole du catalogue (modules B et D)
- *   boolean     union, soustraction, intersection, exclusion : découpes, masques, espace négatif
- *   repeat      rosace, miroirs, rangées, grilles
- *   group       un ensemble de couches qui se déplace ensemble
- *
- * Tout passe par le noyau géométrique : la scène ne contient que des formes déjà construites.
- */
 import type { BooleanLayer, GeneratorLayer, LogoLayer, LogoTransform, RepeatLayer, ShapeLayer, TextLayer } from '../ir/logo.schema';
 import { around, centerOf, multiply, rotateBy, scaleBy, skewXBy, translate } from '../kernel/geometry';
 import type { Matrix, Shape } from '../kernel/geometry';

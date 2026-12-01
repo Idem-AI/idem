@@ -9,15 +9,6 @@ import { BuildersError, buildersService } from '../services/builders/builders.se
 import { storeBuilderCover } from '../services/builders/builder-cover';
 import { BUILDERS_PROGRAM } from '../../../../packages/shared-models/src/builders/program';
 
-/**
- * Idem Builders.
- *
- *  - `buildersRoutes` (`/builders`) : la vitrine et les règles, publiques (la
- *    landing) ; la candidature, pour un compte connecté (la console) ;
- *  - `buildersInternalRoutes` (`/internal/builders`) : la décision, par clé de
- *    service, appelée par le panel admin. Le panel lit la liste en base ; il ne
- *    passe ici que pour ce qui accorde un avantage ou change la vitrine.
- */
 
 function handle(fn: (req: Request, res: Response) => Promise<void>) {
   return (req: Request, res: Response, next: NextFunction): void => {
@@ -132,7 +123,6 @@ buildersRoutes.post(
   })
 );
 
-// ── Panel admin ──────────────────────────────────────────────────────────
 
 export const buildersInternalRoutes = Router();
 buildersInternalRoutes.use(verifyApiKey);

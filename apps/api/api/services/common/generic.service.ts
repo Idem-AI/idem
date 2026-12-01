@@ -150,18 +150,6 @@ export interface IPromptStep {
    * la grille déterministe et, si besoin, UNE passe de réparation bornée.
    */
   quality?: QualityExpectation;
-  /**
-   * Produit le contenu de l'étape SANS appeler le LLM.
-   *
-   * Certaines sections ne sont pas rédigées : elles sont fabriquées (une image
-   * générée, un gabarit rempli, un calcul). Les faire passer par le modèle
-   * revenait à payer un prompt complet pour une sortie systématiquement jetée
-   * — c'était le cas des pages de mise en situation de la charte.
-   *
-   * Rendre `null` signifie « pas de section » : l'étape est tenue pour faite,
-   * mais rien n'est persisté ni diffusé. C'est ce qui permet à un livrable
-   * d'omettre une page plutôt que d'en afficher une dégradée.
-   */
   execute?: () => Promise<string | null>;
 }
 
@@ -242,9 +230,6 @@ export function withGraph(
  * réparations en chaîne) vient buter dessus et s'arrête au lieu de creuser.
  */
 export function estimateRunBudget(steps: IPromptStep[]): number {
-  // Diagnostic S4/T10 : le plafond se calcule sur ce que l'étape PEUT réellement produire. Une section sous gabarit
-  // voit son budget déclaré (jusqu'à 44 000 jetons) ramené par `templatedLlmOptions` (≈ 6 000) : sommer le déclaré
-  // donnait un coupe-circuit de ~4 M de jetons pour 30 sections, jamais atteint, donc inopérant.
   const perStep = steps.reduce((total, step) => {
     const declared = step.aiConfig?.llmOptions;
     const effective = step.template ? { ...declared, ...templatedLlmOptions(declared) } : declared;
@@ -603,9 +588,6 @@ export class GenericService {
       });
     }
 
-    // MODE GABARIT : on remplace les consignes de composition par le contrat de
-    // sortie. Le modèle ne compose plus, il écrit — et ce qu'il écrit est
-    // structuré, donc vérifiable et infalsifiable dans sa forme.
     messages.push({
       role: 'user',
       content: step.template
@@ -633,18 +615,6 @@ export class GenericService {
     const result = await runAgent(
       {
         role: 'section-writer',
-        /**
-         * Étage de DÉPART déclaré par la feature ou la section (`tier` dans
-         * `ai.config.ts`).
-         *
-         * Sans lui, l'étage déclaré n'avait d'effet nulle part sous gabarit : une
-         * section templatée est dépinglée d'office plus bas (`pinModel: false`),
-         * et un `baseConfig` non épinglé ne dicte pas l'étage — la section
-         * repartait donc systématiquement à l'étage de sa TÂCHE (`draft` → M),
-         * quoi qu'ait déclaré la feature. C'est le bon défaut pour le volume
-         * courant, et le mauvais pour les livrables qui déclarent explicitement
-         * partir plus haut (plan, charte, deck).
-         */
         tier: step.aiConfig?.tier,
         // La tâche ne sert que de défaut : `baseConfig` impose le modèle réel
         // choisi par la feature/section, l'étage n'entre en jeu qu'en escalade.
@@ -655,26 +625,8 @@ export class GenericService {
           fallbackModels: effectiveConfig.fallbackModels,
           llmOptions: {
             ...effectiveConfig.llmOptions,
-            // Le gabarit change la NATURE de la sortie : ~2 500 tokens de
-            // contenu structuré au lieu de ~10 000 de balisage. Conserver un
-            // budget de 28 000 n'apporterait rien et laisserait le raisonnement
-            // s'étendre sans objet — or c'est la sortie qui fait la latence.
             ...(step.template ? templatedLlmOptions(effectiveConfig.llmOptions) : {}),
           },
-          // Sans épinglage explicite, la section part à l'étage de sa TÂCHE
-          // (`draft` → M) et n'escalade que si la grille qualité échoue. C'est
-          // ce qui fait enfin travailler le routeur sur le volume principal.
-          //
-          // Une section rendue par GABARIT est dépinglée d'office : l'épinglage
-          // transitoire existait parce que l'escalade ne détecte pas « la page
-          // est plate » tant que la composition est demandée au modèle. Sous
-          // gabarit, la composition ne lui est plus demandée — la condition de
-          // retrait écrite dans ai.config.ts est donc remplie, section par
-          // section, au fur et à mesure de la bascule.
-          //
-          // Exception : un modèle déclaré SUR LA SECTION (`modelLocked`) est une
-          // décision explicite de l'auteur, et le dépinglage l'effaçait en
-          // silence — la section repartait à l'étage de sa tâche.
           pinModel: step.template
             ? step.aiConfig?.modelLocked === true
             : (step.aiConfig?.pinModel ?? effectiveConfig.pinModel),
@@ -683,9 +635,6 @@ export class GenericService {
         tools: useTools ? CONTEXT_TOOL_DECLARATIONS : undefined,
         toolExecutor: useTools ? createContextToolExecutor(userId!, project.id!) : undefined,
         maxToolTurns: 4,
-        // En mode gabarit, la sortie attendue est un CONTENU structuré : le
-        // contrôle porte donc sur sa lisibilité, pas sur du balisage qui
-        // n'existe plus. Le balisage, lui, est garanti par le rendu.
         validate: step.template
           ? (text: string) =>
               sectionFromModel(parseLlmJson(text) ?? text, { id: step.template!.sectionId, fallbackTitle: step.stepName, intent: step.template!.intent }).section

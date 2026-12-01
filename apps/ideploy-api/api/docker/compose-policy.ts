@@ -1,14 +1,3 @@
-/**
- * Politique de sécurité des fichiers compose fournis par un utilisateur.
- *
- * Un compose s'exécute avec les droits du démon Docker de l'hôte : un seul
- * `privileged: true`, un montage de `/` ou du socket Docker, et le conteneur
- * devient root sur le serveur — et sur un serveur géré par IDEM, cela veut dire
- * accès aux applications de tous les autres clients hébergés dessus.
- *
- * Cette politique refuse tout ce qui franchit la frontière du conteneur. Elle
- * ne s'applique pas aux modèles du catalogue, écrits et relus par IDEM.
- */
 import YAML from 'yaml';
 
 export class ComposePolicyError extends Error {

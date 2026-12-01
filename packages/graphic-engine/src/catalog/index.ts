@@ -1,13 +1,3 @@
-/**
- * LE COMPOSITEUR COMMUNAUTAIRE — la disposition des pages dans l'édition communautaire (interface : `composer-api.ts`).
- *
- * Une page = un en-tête (titre, chapô) puis ses blocs, empilés dans l'ordre du contenu, à la charte de la marque. Le
- * moteur remplit les clés, dessine les graphiques, tableaux et galeries, puis vérifie que la page s'affiche (et la
- * réduit si elle déborde d'une toile fixe). Aucun appel de modèle : la disposition est déterministe.
- *
- * Pour brancher un autre compositeur, remplacez ce module par un module qui exporte `openComposer` et `composerAdmin`
- * avec la même interface.
- */
 import type { Block, SectionContent } from '../contracts/content-model';
 import type { ComposeOutcome, ComposeRequest, ComposerAdmin, ComposerHost, ImageNeeds, LayoutChoice, OpenComposer, PageComposer } from '../composer-api';
 import type { DesignTokens } from '../design-system/tokens';

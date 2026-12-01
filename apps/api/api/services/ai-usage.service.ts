@@ -57,12 +57,6 @@ function dayKey(date = new Date()): string {
   return date.toISOString().slice(0, 10);
 }
 
-/**
- * Estime un nombre de tokens à partir d'un texte, quand le fournisseur n'a pas
- * renvoyé de métadonnées d'usage. ~4 caractères par token : grossier, mais très
- * préférable à un zéro qui rendrait la consommation invisible. Les événements
- * concernés portent `tokensEstimated: true` et le panel admin le signale.
- */
 export function estimateTokensFromText(text: string | undefined): number {
   if (!text) return 0;
   return Math.ceil(text.length / 4);

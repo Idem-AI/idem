@@ -22,11 +22,6 @@ export interface ModelPricing {
   cachedInput?: number;
 }
 
-/**
- * Dérivé de la liste blanche (`openrouter.config.ts`) : le coût d'un modèle et son
- * autorisation vivent au même endroit, jamais recopiés. Relevé sur le catalogue
- * OpenRouter (`npm run openrouter:matrix` signale tout écart de plus de 25 %).
- */
 const PRICING: Record<string, ModelPricing> = Object.fromEntries(
   OPENROUTER_MODELS.filter(
     (model) => model.pricing?.input !== undefined && model.pricing?.output !== undefined

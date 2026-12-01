@@ -19,7 +19,6 @@
     "crawl": "ts-node --transpile-only scripts/crawl-site.ts",
     "check:lottie": "ts-node --transpile-only scripts/check-lottie.ts",
     "check:demo": "ts-node --transpile-only scripts/check-demo.ts",
-    "check:demo-film": "ts-node --transpile-only scripts/check-demo-film.ts",
     "check:brief": "ts-node --transpile-only scripts/check-brief.ts",
     "check:spoken": "ts-node --transpile-only scripts/check-spoken.ts",
     "check:sfx-bank": "ts-node --transpile-only scripts/check-sfx-bank.ts",

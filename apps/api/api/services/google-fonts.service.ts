@@ -2,18 +2,9 @@ import axios from 'axios';
 import logger from '../config/logger';
 import { cacheService } from './cache.service';
 
-/**
- * Catalogue Google Fonts servi au front.
- *
- * Le front ne parle jamais directement à Google : la clé API vit uniquement
- * ici (Infisical), et le catalogue complet (~1900 familles, ~1,5 Mo brut)
- * est récupéré une fois puis mis en cache. Les fichiers de police, eux, restent
- * chargés depuis fonts.googleapis.com par le navigateur.
- */
 
 const GOOGLE_FONTS_API = 'https://www.googleapis.com/webfonts/v1/webfonts';
 
-/** Le catalogue bouge de quelques familles par semaine : 24 h suffit. */
 const CACHE_TTL_SECONDS = 24 * 60 * 60;
 const CACHE_KEY = 'catalog:v1';
 const CACHE_PREFIX = 'google-fonts';
@@ -63,10 +54,6 @@ export class GoogleFontsService {
     return Boolean(process.env.GOOGLE_FONTS_API_KEY);
   }
 
-  /**
-   * Recherche dans le catalogue. Une requête vide renvoie les familles les plus
-   * populaires, ce qui donne une liste à parcourir avant même de taper.
-   */
   async search(
     query = '',
     category?: string,
@@ -96,20 +83,10 @@ export class GoogleFontsService {
     };
   }
 
-  /**
-   * Le catalogue complet, pour le service qui agrège plusieurs sources.
-   *
-   * `search` suffit au front, mais l'agrégateur a besoin de TOUTES les familles
-   * avant de dédupliquer et de classer l'ensemble : tronquer ici reviendrait à
-   * décider du résultat à sa place.
-   */
   async getCatalogFonts(): Promise<FontSummary[]> {
     return this.getCatalog();
   }
 
-  /**
-   * Catalogue trié par popularité. Trois niveaux : mémoire → Redis → Google.
-   */
   private async getCatalog(): Promise<FontSummary[]> {
     const now = Date.now();
     if (this.memoryCache && this.memoryCache.expiresAt > now) {

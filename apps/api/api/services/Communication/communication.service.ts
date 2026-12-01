@@ -1980,12 +1980,6 @@ export class CommunicationService extends GenericService {
     return flyer;
   }
 
-  /**
-   * Compose un visuel : le compositeur du moteur partagé (apps/ivision/core/src/visual), avec
-   * les modèles d'IDEM (service de prompts, runtime d'agents). Aucune écriture ici : l'appelant
-   * décide de ce qu'il persiste. Sert aussi la charte graphique, dont les publications doivent
-   * être celles que le module Communication produira ensuite.
-   */
   private async composeFlyer(
     userId: string,
     projectId: string,
@@ -2026,9 +2020,6 @@ export class CommunicationService extends GenericService {
     sourcing?: ImageSourcingPreferences
   ): Promise<{ png: Buffer; headline: string }> {
     const context = await this.extractContext(userId, projectId);
-    // Le compositeur rend déjà le visuel pour le CONTRÔLER : le photographier
-    // une seconde fois ici coûterait un lancement de page pour un résultat
-    // identique — et ce serait le rendu non contrôlé qui partirait dans la charte.
     const { png, parsed } = await this.composeFlyer(
       userId,
       projectId,

@@ -55,9 +55,6 @@ const ALL = (n: number): Record<CreativityLevel, number> => ({ low: n, medium: n
 
 /** Le registre : les rôles logiques du plan directeur, et les noms historiques qui y mènent. */
 export const CREATIVE_ROLES: Record<string, CreativeRole> = {
-  // 18/11/2026 : un seul modèle, et le cran ne règle plus ni le modèle, ni le raisonnement, ni les plafonds — il
-  // choisit la gamme des gabarits (champ `tier` du catalogue). Plafonds uniques, ramenés à ~2 × la sortie attendue
-  // (diagnostic R2/G2) ; aucun raisonnement : chaque rôle produit une sortie courte et structurée.
   'graphic.content': { profile: 'agents', needs: ['json'], maxOutputTokens: ALL(3500), mission: 'rédiger le contenu structuré des livrables' },
   // Le directeur écrit la bible du document (langage visuel tronqué à 1 400 caractères) et l'idée de chaque page.
   'graphic.director': { profile: 'agents', needs: ['long-context'], maxOutputTokens: ALL(4000), mission: 'concevoir la direction d’un document : la bible visuelle et l’idée de chaque page', temperature: 0.5 },
@@ -65,10 +62,8 @@ export const CREATIVE_ROLES: Record<string, CreativeRole> = {
   'graphic.explore': { profile: 'agents', needs: ['long-context'], maxOutputTokens: ALL(800), mission: 'proposer quatre pistes d’idée distinctes pour un document', temperature: 0.65 },
   // Le juge visuel : cinq questions fermées sur la capture d'une page (départage des variantes, défauts dits à l'auteur).
   'graphic.judge': { profile: 'agents', needs: ['vision'], maxOutputTokens: ALL(120), mission: 'répondre par oui ou non à cinq questions sur la capture d’une page', temperature: 0 },
-  // Le catalogue de gabarits : choisir dans une liste courte documentée et mettre à jour une petite configuration JSON.
-  'graphic.template': { profile: 'agents', needs: ['json'], maxOutputTokens: ALL(700), mission: 'choisir un gabarit du catalogue et mettre à jour sa configuration', temperature: 0.4 },
-  // Le catalogue VIDÉO : pour tout le film, en un appel, le thème, le gabarit de chaque scène, ses animations.
-  'video.template': { profile: 'agents', needs: ['json'], maxOutputTokens: ALL(2200), mission: 'choisir dans le catalogue vidéo le thème, le gabarit de chaque scène, ses animations et transitions', temperature: 0.4 },
+  'graphic.template': { profile: 'agents', needs: ['json'], maxOutputTokens: ALL(700), mission: 'choisir une mise en page', temperature: 0.4 },
+  'video.template': { profile: 'agents', needs: ['json'], maxOutputTokens: ALL(2200), mission: 'choisir la présentation de chaque scène', temperature: 0.4 },
   'graphic.pattern-designer': { profile: 'coder', needs: ['code'], maxOutputTokens: ALL(3000), mission: 'dessiner la tuile de motif propre à la marque (SVG)' },
   'graphic.asset-planner': { profile: 'agents', needs: ['json'], maxOutputTokens: ALL(1000), mission: 'déterminer les ressources visuelles nécessaires' },
   'video.intent-classifier': { profile: 'agents', needs: ['json'], maxOutputTokens: ALL(300), mission: 'comprendre le besoin vidéo et les médias disponibles' },

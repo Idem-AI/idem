@@ -60,7 +60,6 @@ export async function dueLots(now = new Date(), limit = 500) {
   return CreditLot.find({ account: 'wallet', remaining: { $gt: 0 }, expiresAt: { $lte: now }, expiredAt: { $exists: false } }).limit(limit);
 }
 
-/** Ce que les comptes peuvent encore dépenser, par origine (passif suivi dans admin-console). */
 export async function liabilityByOrigin(): Promise<Record<string, number>> {
   const rows = await CreditLot.aggregate<{ _id: string; total: number }>([{ $match: { remaining: { $gt: 0 } } }, { $group: { _id: '$origin', total: { $sum: '$remaining' } } }]);
   return Object.fromEntries(rows.map((r) => [r._id, r.total]));

@@ -34,7 +34,7 @@ export const RESERVED_LABELS = new Set([
   'realtime', 'ws', 'cdn', 'static', 'assets', 'media', 'files', 'storage', 's3', 'minio',
   'mail', 'smtp', 'imap', 'pop', 'webmail', 'mx', 'ns', 'ns1', 'ns2', 'ftp', 'vpn', 'git',
   'staging', 'dev', 'test', 'demo', 'beta', 'preview', 'idem', 'billing', 'pay', 'checkout',
-  'ivision', 'idomain', 'communication', 'business', 'finance', 'builders', 'admin-console', 'panel',
+  'ivision', 'domainsvc', 'communication', 'business', 'finance', 'builders', 'admin-console', 'panel',
 ]);
 
 const LOCK_KEY = 'ideploy:platform-domain:lock';

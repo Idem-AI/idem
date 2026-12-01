@@ -209,7 +209,6 @@ export class PawapayClient {
     return process.env.PAWAPAY_ENV === 'production';
   }
 
-  /** Vrai si le jeton est présent. Lu par la sonde de santé du panel admin. */
   isConfigured(): boolean {
     return Boolean(process.env.PAWAPAY_API_TOKEN);
   }
@@ -337,8 +336,6 @@ export class PawapayClient {
     if (country) params.set('country', country);
 
     return this.call<ActiveConfResponse>('active_conf', (client) =>
-      // Lecture pure, appelée pour afficher le catalogue : on n'attend pas
-      // 15 s une réponse dont l'écran peut se passer (repli connu).
       client.get<ActiveConfResponse>(`/active-conf?${params.toString()}`, { timeout: 4_000 })
     );
   }

@@ -1,11 +1,3 @@
-/**
- * Relecture d'un site gratuit avant sa mise en ligne : un agent (une classification) dit si le site se fait passer
- * pour une autre organisation ou demande des codes secrets ou des données de carte. Le verdict `block` refuse la mise
- * en ligne avec sa raison ; `ok` la laisse passer. Le même contenu n'est pas relu deux fois (cache 30 jours).
- *
- * Édition communautaire : une consigne générale. Une édition hébergée peut fournir ses propres critères (même
- * interface : `siteReviewRequestSchema`, `SiteReviewVerdict`, `siteReviewService.review`).
- */
 import crypto from 'crypto';
 import { z } from 'zod';
 import logger from '../../config/logger';

@@ -31,7 +31,7 @@ import {
   topupBonusXaf,
 } from '../models/offer.model';
 import { deployMeterService } from '../services/billing/deploy-meter.service';
-import { idomainClient } from '../services/idomain/idomain.client';
+import { domainsvcClient } from '../services/domainsvc/domainsvc.client';
 import { entitlementsService } from '../services/billing/entitlements.service';
 import { idemCodesService } from '../services/billing/idem-codes.service';
 import { OfferOutcome, offerService } from '../services/billing/offer.service';
@@ -78,9 +78,6 @@ const METER_TIER_SET = new Set(Object.keys(METERS));
 const METER_OPTION_SET = new Set(Object.keys(METER_OPTIONS));
 
 export class OfferController {
-  // ============================================
-  // CATALOGUE
-  // ============================================
 
   /**
    * Tous les prix du modèle, en francs, et — si un pays est donné — le prix local de 1 000 F.
@@ -122,8 +119,7 @@ export class OfferController {
         creditUnits: CREDIT_UNITS,
         simulations: SIMULATION_PRICES,
         packs: Object.values(PACKS),
-        // Prix publics d'iDomain (seule source des domaines), au format historique.
-        domains: await idomainClient.catalog(),
+        domains: await domainsvcClient.catalog(),
       });
     } catch (error) {
       fail(res, error, 'Impossible de charger les offres.');
@@ -213,17 +209,13 @@ export class OfferController {
   // DOMAINES
   // ============================================
 
-  /**
-   * La commande directe d'un domaine est passée chez iDomain (recherche, prix garanti, titulaire,
-   * branchement à l'application) : cette ancienne route y renvoie.
-   */
   orderDomain = async (_req: CustomRequest, res: Response): Promise<void> => {
-    res.status(410).json({ error: 'moved_to_idomain', message: 'Les noms de domaine se commandent désormais sur iDomain.', url: idomainClient.webUrl() });
+    res.status(410).json({ error: 'moved_to_domainsvc', message: 'Les noms de domaine se commandent désormais sur Domainsvc.', url: domainsvcClient.webUrl() });
   };
 
   listDomains = async (req: CustomRequest, res: Response): Promise<void> => {
     try {
-      res.json(await idomainClient.userDomains(req.user!.uid));
+      res.json(await domainsvcClient.userDomains(req.user!.uid));
     } catch (error) {
       fail(res, error, 'Impossible de charger vos domaines.');
     }

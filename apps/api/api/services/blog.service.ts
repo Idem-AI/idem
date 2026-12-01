@@ -13,17 +13,6 @@ import {
   BlogTocEntry,
 } from '../schemas/blogPost.schema';
 
-/**
- * Le blog : rendu du Markdown, écriture (panel admin) et lecture (landing).
- *
- * **Le Markdown est rendu ici, une fois, à l'enregistrement.** Le panel admin,
- * qui prévisualise, appelle `render()` par l'API : l'aperçu est donc le rendu
- * exact que le lecteur verra, et il n'existe aucun second moteur à tenir
- * aligné côté landing. Le HTML publié est assaini avec une liste blanche — un
- * billet est écrit par un administrateur, mais le jour où l'un d'eux colle un
- * extrait copié d'ailleurs, ce qui part chez le lecteur ne doit pas dépendre de
- * la vigilance de la personne qui colle.
- */
 
 export class BlogError extends Error {
   constructor(
@@ -468,7 +457,6 @@ export const blogService = {
     ].join('\n');
   },
 
-  // — Panel admin —
 
   /**
    * La liste du panel : UNE ligne par article, avec ses deux versions (même adresse, une par

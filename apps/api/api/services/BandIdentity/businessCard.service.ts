@@ -100,10 +100,6 @@ export class BusinessCardService extends GenericService {
     }
 
     const level = normalizeCreativity(options.creativity);
-    // LE GABARIT, écrit par l'auteur du moteur graphique (@idem/graphic-engine) en HTML Tailwind : recto et
-    // verso d'une même bible, aux cotes d'impression (85 × 55 mm, zone de sécurité donnée à l'auteur). Il est
-    // PARTAGÉ entre les porteurs : chaque champ sort en `{{champ}}` dans un élément `data-field` (l'aperçu et
-    // l'impression interpolent, puis retirent les lignes vides).
     const keywords = (options.styleBrief ?? '')
       .split(/[,\n;]+/)
       .map((k) => k.trim().slice(0, 48))
@@ -180,7 +176,6 @@ export class BusinessCardService extends GenericService {
     }));
   }
 
-  /** Champs réellement exploitables : les marqueurs présents dans le gabarit (le HTML fait foi). */
   private normalizeFields(html: string): BusinessCardField[] {
     const inHtml = new Set<string>();
     const matcher = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;

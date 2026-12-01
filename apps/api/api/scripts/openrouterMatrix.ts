@@ -1,21 +1,3 @@
-/**
- * Matrice de comparaison OpenRouter — vérifie la liste blanche contre le
- * catalogue EN DIRECT et écrit `docs/OPENROUTER_MODEL_MATRIX.md`.
- *
- *   npm run openrouter:matrix            → vérifie + écrit la matrice
- *   npm run openrouter:matrix -- --probe → ajoute un test de français (clé requise)
- *
- * Trois preuves par modèle, relues à chaque exécution :
- *   1. l'identifiant existe encore au catalogue OpenRouter ;
- *   2. `hugging_face_id` (poids publics) correspond à la liste blanche ;
- *   3. la licence de la fiche Hugging Face est celle déclarée.
- * Le script signale aussi les modèles OUVERTS du catalogue (Qwen, DeepSeek, FLUX)
- * qui ne sont pas encore en liste blanche — les candidats à examiner.
- *
- * Le test de français est INDICATIF (langue détectée, accents, caractères
- * parasites, latence, coût) : il écarte les modèles qui dérapent, il ne remplace
- * pas une relecture humaine des livrables.
- */
 
 import axios from 'axios';
 import { promises as fs } from 'fs';
@@ -134,7 +116,6 @@ async function main(): Promise<void> {
       continue;
     }
 
-    // Le catalogue « speech » ne publie pas hugging_face_id : on lit alors le dépôt déclaré.
     const liveHf = entry.hugging_face_id || (model.kind === 'speech' ? model.hfId : undefined);
     if (model.openWeights && !liveHf) problems.push(`✗ ${model.id} : plus de hugging_face_id (poids retirés ?)`);
     if (model.openWeights && entry.hugging_face_id && liveHf !== model.hfId) {
@@ -173,7 +154,6 @@ async function main(): Promise<void> {
     );
   }
 
-  // Modèles ouverts du catalogue pas encore examinés.
   const listed = new Set(OPENROUTER_MODELS.map((m) => m.id));
   const unexamined = [...live.values()]
     .filter((e) => e.hugging_face_id && !e.id.includes(':') && /^(qwen|deepseek|black-forest-labs)\//.test(e.id) && !listed.has(e.id))

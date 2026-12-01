@@ -101,11 +101,6 @@ export class FinancePdfService {
     const jurisdiction = resolveJurisdiction(project.additionalInfos?.country);
     const designSystem = this.designSystemOf(project);
 
-    // La couverture et la synthèse passent par le MOTEUR GRAPHIQUE, la même
-    // logique que le business plan : le catalogue choisit le squelette, l'habillage
-    // et le gabarit selon la charte réelle du projet (cran bas : 0 appel, le code
-    // choisit). Les chapitres chiffrés qui suivent restent sur la grammaire fixe
-    // ci-dessous — un barème fiscal ou un bilan SYSCOHADA ne gagne rien à varier.
     const graphic = await openGraphicDocument({
       project,
       documentType: 'report',
@@ -277,16 +272,6 @@ export class FinancePdfService {
     return '';
   }
 
-  // -----------------------------------------------------------------
-  // Section builders (chaque section retourne un SectionModel)
-  // -----------------------------------------------------------------
-  //
-  // La couverture et la synthèse sont désormais composées par le moteur
-  // graphique (`finance-report-catalog.ts`), la même logique que le business
-  // plan : voir leur construction au début de `generateFinancePdf`. Elles ont
-  // remplacé ici une couverture dessinée à la main (quatre compositions fixes
-  // tirées d'une graine, hors du catalogue, qui portait encore un sur-titre en
-  // bandeau — le motif retiré partout ailleurs).
 
   // -----------------------------------------------------------------
   // AI interpretation

@@ -1,16 +1,3 @@
-/**
- * Réglages de facturation modifiables sans redéploiement.
- *
- * La frontière avec la configuration d'environnement est nette :
- *  - une **variable d'environnement** porte ce qui relève de l'infrastructure
- *    et des secrets (jeton pawaPay, environnement bac à sable ou production) ;
- *  - ces **réglages en base** portent ce qui relève d'une décision commerciale
- *    prise en cours de route : la date de fin de la bêta, le moment où le
- *    barème devient bloquant, le montant du crédit de bienvenue.
- *
- * Le second groupe se règle depuis le panel admin, parce qu'il change à des
- * moments qui n'ont rien à voir avec un déploiement.
- */
 
 /**
  * Degré d'application du barème en crédits.

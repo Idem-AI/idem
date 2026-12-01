@@ -1,16 +1,3 @@
-/**
- * Récupération d'une section rendue en HTML — `npm run check:salvage`.
- *
- * Le rédacteur doit renvoyer du contenu structuré ; il lui arrive de renvoyer
- * la page HTML d'avant le gabarit. Ce contrôle fige la propriété qui rend ce
- * manquement sans conséquence : le texte est retrouvé, la forme est jetée, et
- * AUCUN fait n'est inventé au passage. La récupération vit dans le moteur
- * graphique (`salvageHtmlSection` de @idem/graphic-engine) ; les services y
- * passent par `sectionFromModel`, contrôlé ici aussi.
- *
- * Les fragments ci-dessous sont ceux réellement produits par un modèle de raisonnement sur le
- * plan SPEED MOBILITY — c'est ce HTML-là qui faisait disparaître trois pages.
- */
 
 import { looksLikeHtmlPage, salvageHtmlSection, sectionFromModel, validateSectionContent } from '@idem/graphic-engine';
 

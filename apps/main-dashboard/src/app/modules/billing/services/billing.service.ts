@@ -25,16 +25,8 @@ import {
 import { BILLING_ENGINES, EnginePlanView, buildEnginePlanView } from '../models/plan.model';
 import { BillingInvoice } from '../models/invoice.model';
 
-/** Dernier catalogue reçu de l'API, relu quand elle ne répond plus. */
 const CATALOG_SNAPSHOT_KEY = 'idem.billing.catalog';
 
-/**
- * Facturation : catalogue, droits et paiement Mobile Money.
- *
- * Les droits (`me`) sont maintenus dans un signal partagé : le compteur de
- * crédits de la barre latérale, la page « Mon offre » et le paywall lisent la
- * même source, et un paiement qui aboutit les met tous à jour d'un coup.
- */
 @Injectable({ providedIn: 'root' })
 export class BillingService {
   private readonly http = inject(HttpClient);
@@ -89,18 +81,6 @@ export class BillingService {
     (this.me()?.subscriptions ?? []).some((subscription) => subscription.complimentary),
   );
 
-  /**
-   * L'offre de chaque moteur, prête à afficher.
-   *
-   * Dérivée du catalogue et des droits plutôt que recalculée dans chaque page :
-   * « quelle est mon offre » et « qu'y a-t-il au-dessus » sont les deux
-   * questions posées par la barre latérale, l'aperçu du compte et la page des
-   * offres, et elles doivent y recevoir exactement la même réponse.
-   *
-   * Vide tant que le catalogue n'est pas là : afficher « Découverte » par
-   * défaut ferait passer un abonné payant pour un compte gratuit le temps d'un
-   * chargement.
-   */
   readonly plans = computed<EnginePlanView[]>(() => {
     const products = this.catalog()?.products ?? [];
     if (products.length === 0) return [];
@@ -140,9 +120,6 @@ export class BillingService {
     return null;
   });
 
-  // ============================================
-  // DROITS ET CATALOGUE
-  // ============================================
 
   /**
    * Recharge les droits.
@@ -158,16 +135,6 @@ export class BillingService {
     );
   }
 
-  /**
-   * Charge le catalogue, avec deux filets sous l'API.
-   *
-   * Une page d'offres vide est pire qu'une page d'offres datée : le client
-   * conclut que le produit ne se vend pas. En cas d'échec, on reprend donc le
-   * dernier catalogue reçu, et à défaut les prix embarqués au build
-   * (`pricing.config.json`, le même fichier qui sert de valeurs par défaut à
-   * l'API). Dans les deux cas `pricesIndicative()` passe à vrai et l'écran le
-   * dit : c'est l'API qui facture, ces montants-là ne sont qu'affichés.
-   */
   loadCatalog(engine?: BillingEngine): Observable<BillingCatalog | null> {
     const url = engine ? `${this.base}/catalog?engine=${engine}` : `${this.base}/catalog`;
 
@@ -188,7 +155,6 @@ export class BillingService {
     );
   }
 
-  /** Dernier catalogue reçu, conservé pour survivre à une API indisponible. */
   private rememberCatalog(catalog: BillingCatalog): void {
     try {
       localStorage.setItem(CATALOG_SNAPSHOT_KEY, JSON.stringify(catalog));
@@ -210,13 +176,6 @@ export class BillingService {
     }
   }
 
-  /**
-   * Catalogue reconstruit depuis le fichier de tarification embarqué.
-   *
-   * Les pays listés sont ceux qui ont une grille ; ils ne disent pas où le
-   * paiement est ouvert aujourd'hui — cette réponse-là n'appartient qu'à
-   * l'API, qui interroge l'opérateur.
-   */
   private catalogFromDefaults(): BillingCatalog {
     const products = Object.entries(PRICING_DEFAULTS.products)
       .filter(([, product]) => product.isActive && !product.wallet)

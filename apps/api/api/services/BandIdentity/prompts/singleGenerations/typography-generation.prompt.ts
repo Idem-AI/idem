@@ -1,28 +1,3 @@
-/**
- * Génération des systèmes typographiques de la marque.
- *
- * Deux défauts corrigés ici, et ils expliquaient à eux seuls une bonne part de
- * l'impression « généré par une machine » :
- *
- *  1. Le premier jeu était CODÉ EN DUR sur « Exo 2 / Roboto ». Chaque projet
- *     partait donc de la même typographie, et Roboto est précisément l'une des
- *     polices qui signalent une sortie automatique.
- *  2. Les listes de personnalités proposaient les familles les plus employées du
- *     web (Inter, Open Sans, Space Grotesk). Une police est le levier le plus
- *     rapide pour qu'une marque cesse de ressembler à toutes les autres : la
- *     laisser converger vers la moyenne annule le reste du travail.
- *
- * Le catalogue ci-dessous ne contient donc que des familles caractérisées,
- * groupées par registre, et impose un CONTRASTE DE GRAISSE exploitable — c'est
- * lui qui crée la hiérarchie, pas l'ajout d'ornements.
- *
- * Troisième correction, plus récente : le prompt n'autorisait QUE Google Fonts.
- * C'est le catalogue dont tout le web se sert, donc celui qui porte l'air de
- * famille qu'on cherche justement à éviter. Deux autres fonderies libres sont
- * désormais proposées — Fontshare et Fontsource —, et le modèle doit dire de
- * laquelle vient chaque famille : c'est ce qui permet de construire la bonne
- * feuille de style au moment du rendu.
- */
 
 export const TYPOGRAPHY_GENERATION_PROMPT = `<role>Senior brand typographer</role>
 <objective>Propose 3 typography systems for this brand: one display family for headings, one text family for running copy. Output: strict JSON.</objective>

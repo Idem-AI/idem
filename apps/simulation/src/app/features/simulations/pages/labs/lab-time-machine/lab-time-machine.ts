@@ -5,12 +5,6 @@ import { LabPanel } from '../../../components/lab-panel/lab-panel';
 import { SimulationStore } from '../../../data-access';
 import { Timeline } from '../../../models';
 
-/**
- * Le projet projeté sur cinq ans, une trajectoire par scénario.
- *
- * Une seule trajectoire est lisible à la fois : les afficher toutes
- * ensemble donnerait un faisceau que personne ne sait lire.
- */
 @Component({
   selector: 'sim-lab-time-machine',
   imports: [TranslatePipe, LabPanel],

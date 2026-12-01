@@ -37,7 +37,6 @@ export class SimulationsOverview implements OnInit {
     () => this.simulations().find((item) => item.status === 'completed') ?? null,
   );
 
-  /** Les quatre chiffres du bandeau, calculés ici plutôt que dans le gabarit. */
   protected readonly statTiles = computed(() => {
     const items = this.simulations();
     return [

@@ -2,21 +2,6 @@ import logger from '../../config/logger';
 import { PricingCountry, pricingService } from '../billing/pricing.service';
 import { pawapayClient } from './pawapay.client';
 
-/**
- * Les pays réellement proposables à l'écran.
- *
- * Deux conditions, et il faut les deux :
- *
- *  1. **Le pays est tarifé** — il figure dans la tarification effective (le
- *     fichier `pricing.config.json`, surchargé par le panel admin) ;
- *  2. **Le compte pawaPay y est provisionné** — il figure dans `/active-conf`,
- *     qui décrit la configuration de *notre* compte, pas la couverture
- *     commerciale de pawaPay.
- *
- * L'intersection n'est pas un raffinement : sans elle, un pays apparaît dans la
- * liste, l'utilisateur saisit son numéro, et l'échec ne survient qu'au moment
- * de payer. C'est le pire endroit pour apprendre qu'un marché n'est pas ouvert.
- */
 
 /** Dix minutes : la configuration d'un compte ne change pas dans la journée. */
 const TTL_MS = 10 * 60_000;
@@ -113,7 +98,6 @@ class PaymentCountriesService {
       return provisionedCache?.codes ?? null;
     }
 
-    // Plusieurs écrans demandent le catalogue en même temps : un seul appel.
     inFlight ??= this.fetchProvisioned().finally(() => {
       inFlight = null;
     });

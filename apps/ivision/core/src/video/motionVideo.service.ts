@@ -1,19 +1,3 @@
-/**
- * VIDÉOS MOTION DESIGN — l'orchestrateur (moteur HyperFrames, compositeur de films `./catalog`).
- *
- *   1. compréhension   la demande lue en entier (scénario, textes mot pour mot, langue), l'intention ;
- *   2. direction       le directeur invente le film (concept, bible, idée par scène) — dès Medium ;
- *   3. storyboard      le planificateur précise chaque scène (durée, intention, idées, textes, médias, voix) ;
- *   4. médias          imports et captures de la marque d'abord, puis génération, puis banque d'images ;
- *      musique, sons   banques libres, tempo analysé ; sonothèque CC0 ;
- *      voix off        dite, puis les scènes calées sur elle (sans changer la durée achetée) ;
- *   5. auteur          chaque scène ASSEMBLÉE par le code depuis le catalogue (HTML Tailwind, animation GSAP) ;
- *   6. contrôle        chaque scène jouée dans Chrome : erreurs TECHNIQUES attribuées à leur scène,
- *                      vignettes, effets sonores posés. Aucune critique esthétique, aucune réécriture.
- *
- * L'aperçu joue le même paquet que le rendu, en temps réel dans le navigateur ; retoucher un texte ou
- * une photo change des DONNÉES, jamais le code. Le MP4 est rendu à l'export, sur nos serveurs.
- */
 import axios from 'axios';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -732,22 +716,16 @@ export class MotionVideoService {
 
   // ── Le rendu HyperFrames (plan qualité créative) ─────────────────────────────
 
-  // ── La COMPOSITION des scènes : le compositeur de films (`./catalog`) ──
 
-  /** Ce que le compositeur lit d'un film : scènes (rôle, énergie, textes, médias, temps fort), marque, formats, cran. */
   private catalogInput(userId: string, projectId: string, video: MotionVideo, brand: FilmBrand, level: CreativityLevel): ComposeInput {
     const film = video.film!;
     const byId = new Map((video.media || []).map((m) => [m.id, m]));
     const beat = video.music?.beat?.bpm ? video.music.beat : undefined;
     const period = beat ? 60 / beat.bpm : 0;
-    // La grille de la musique vue depuis chaque scène (s, depuis son début) : temps, temps forts, phrases — le catalogue
-    // y pose l'instant où le rôle principal se pose (calage hiérarchique, `catalog/rhythm.ts`).
     const localGrid = (start: number, duration: number) => {
       const near = (list?: number[]) => (list || []).map((b) => round3(b - start)).filter((t) => t >= -0.5 && t <= duration + 0.5);
       return beat?.beats?.length ? { beats: near(beat.beats), downbeats: near(beat.downbeats), phrases: near(beat.phrases) } : {};
     };
-    // Les mots de la voix off, datés depuis le début de leur scène : le catalogue y cale les entrées (titre, chiffre,
-    // éléments d'une liste entrent quand la voix les dit).
     const spokenOf = (key: string) => {
       const line = video.voice?.enabled ? video.voice.lines.find((l) => l.sceneKey === key) : undefined;
       return line?.words?.length ? line.words.map((w) => ({ text: w.text, t: round3(line.offset + w.start) })) : undefined;
@@ -760,7 +738,6 @@ export class MotionVideoService {
         media: sc.media.map((id) => byId.get(id)).filter((m): m is VideoMediaAsset => !!m && (m.kind === 'image' || m.kind === 'video')).map((m) => ({
             id: m.id,
             kind: m.kind as 'image' | 'video',
-            // Ce que la préparation a lu (point d'intérêt, zone calme) : le catalogue cadre le sujet hors des textes.
             ...(m.prep?.focus ? { focus: m.prep.focus as SceneMediaPrep['focus'] } : {}),
             ...(m.prep?.calm ? { calm: m.prep.calm as SceneMediaPrep['calm'] } : {}),
             ...(m.width && m.height ? { aspect: Math.round((m.width / m.height) * 1000) / 1000 } : {}),
@@ -804,10 +781,6 @@ export class MotionVideoService {
     return MotionVideoService.applyCatalog(film, scenes, { version: film.catalog?.version ?? '', theme: film.catalog?.theme ?? 'builtin.plain' }, new Map(film.scenes.map((sc) => [sc.key, sc.catalog?.tried ?? []])));
   }
 
-  /**
-   * Les scènes HTML du film, ASSEMBLÉES depuis le catalogue vidéo : un choix (le code au cran Low, sinon un appel
-   * `video.template` pour tout le film), puis l'assemblage par le code. Aucun modèle n'écrit de HTML.
-   */
   private async authorHtmlFilm(userId: string, projectId: string, video: MotionVideo, ctx: Awaited<ReturnType<MotionVideoService['brandContext']>>, level: CreativityLevel, onDone?: (key: string, done: number, ok: boolean) => void): Promise<{ film: VideoFilm | null; traces: FilmAgentTrace[]; failed: string[] }> {
     const film = video.film!;
     const composed = await composeFilmFromCatalog(this.catalogInput(userId, projectId, video, ctx.film, level));
@@ -816,10 +789,6 @@ export class MotionVideoService {
     return { film: MotionVideoService.applyCatalog(film, composed.scenes, composed), traces: [trace], failed: [] };
   }
 
-  /**
-   * Un film HTML écrit AVANT le catalogue (11/11/2026, sans configuration) passe au catalogue la première fois qu'il
-   * est retouché ou corrigé : ses scènes sont assemblées (mêmes textes, mêmes médias), en un appel pour tout le film.
-   */
   private async catalogFilmOf(userId: string, projectId: string, video: MotionVideo, ctx: Awaited<ReturnType<MotionVideoService['brandContext']>>, level: CreativityLevel): Promise<VideoFilm> {
     const film = video.film!;
     if (film.catalog) return film;
@@ -897,7 +866,6 @@ export class MotionVideoService {
       const project = await this.hyperframesProject(video, brand, format, 'render', 'standard');
       const probed = await probeComposition(project.html, project.files, film.scenes, project.out);
       const errors = new Map(probed.errors.map((e) => [e.key, e.message]));
-      // Une scène du catalogue dont un texte ne tient pas, même au plus petit corps : à recomposer (candidat suivant).
       for (const key of probed.fit ?? []) if (!errors.has(key) && film.scenes.find((s) => s.key === key)?.catalog) errors.set(key, 'a text does not fit its zone, even at the smallest size allowed');
       const storage = this.mediaStorage();
       const folder = `users/${userId}/projects/${projectId}/videos/${video.id}/thumbs`;
@@ -924,13 +892,10 @@ export class MotionVideoService {
     let film = video.film!;
     const broken = film.scenes.filter((sc) => sc.status === 'error' && sc.error);
     if (!broken.length) return film;
-    // Un film d'avant le catalogue y passe d'abord (puis est recontrôlé).
     if (!film.catalog) {
       film = await this.catalogFilmOf(userId, projectId, video, ctx, level);
       film = await this.checkHtmlFilm(userId, projectId, { ...video, film }, ctx.film);
     }
-    // Un film du CATALOGUE se corrige SANS modèle : chaque scène en défaut prend le candidat suivant de sa liste, deux
-    // fois au plus, puis le film est réassemblé et recontrôlé.
     {
       for (let round = 0; round < 2; round++) {
         const bad = film.scenes.filter((sc) => sc.status === 'error' && sc.catalog);
@@ -1379,7 +1344,6 @@ export class MotionVideoService {
       sc.media = firstImage >= 0 ? sc.media.map((mid, i) => (i === firstImage ? id : mid)) : [...sc.media, id];
     }
 
-    // Code : retouches visuelles, corrections, nouvelles versions — toutes dans le CATALOGUE (seul moteur).
     /** Le code qui marchait avant une retouche visuelle : rendu si la retouche ne s'exécute pas, même après correction. */
     const before = new Map<string, FilmScene>();
     const visual = { ...(patch.visual || {}) };
@@ -1394,7 +1358,6 @@ export class MotionVideoService {
         ...(patch.fix || []).filter((key) => sceneOf(key)?.status === 'error').map((key) => ({ key, instruction: undefined as string | undefined, fix: true })),
       ];
       let catalogChanged = false;
-      // Un film d'avant le catalogue y passe d'abord : ses scènes ont alors chacune leur configuration.
       if (htmlJobs.length && !film.catalog) {
         film = await this.catalogFilmOf(userId, projectId, { ...video, film }, ctx, level);
         catalogChanged = true;
@@ -1402,8 +1365,6 @@ export class MotionVideoService {
       for (const job of htmlJobs) {
         const i = film.scenes.findIndex((sc) => sc.key === job.key);
         const sc = film.scenes[i];
-        // Une scène du CATALOGUE : la consigne modifie sa configuration (un petit appel) ; « nouvelle version » et
-        // « corriger » prennent le candidat suivant (aucun modèle). Le film est réassemblé une fois, à la fin.
         if (sc.catalog && film.catalog) {
           const input = this.catalogInput(userId, projectId, { ...video, film }, ctx.film, level);
           const tried = [...(sc.catalog.tried ?? []), JSON.stringify({ ...sc.catalog, tried: undefined })];

@@ -1,17 +1,8 @@
-/**
- * Le relevé sur de VRAIS sites, une technologie par site (réseau requis, aucun modèle) :
- *
- *   npm run check:real-sites [-- --only nextjs,wordpress] [--pages 6]
- *
- * Pour chaque site : la technologie attendue (nom dans le catalogue) contre celles détectées, le nombre de pages et
- * de sections relevées, les images, les adaptations appliquées, le temps. Une ligne « ÉCART » dit ce qui ne va pas.
- */
 import { crawlWebsite, SiteInventory } from '../src/site/site-crawler';
 
 interface Case {
   id: string;
   url: string;
-  /** La technologie qu'on s'attend à voir reconnue (nom du catalogue, sans casse). */
   expect: string;
   /** Pages au moins attendues (le site en a plus que cela). */
   minPages: number;

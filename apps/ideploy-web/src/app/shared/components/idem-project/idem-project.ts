@@ -62,17 +62,6 @@ const STEP_OF: Record<string, (typeof STEPS)[number]> = {
 const LATER_MS = 14 * 24 * 3_600_000;
 const laterKey = (uuid: string) => `idem-project-later:${uuid}`;
 
-/**
- * LE PROJET IDEM D'UNE APPLICATION EN LIGNE.
- *
- * Une application publiée sur iDeploy sans iCode n'a pas de projet IDEM : personne pour l'aider à se faire
- * connaître, à structurer son activité. Dès qu'elle est en ligne, on le propose. L'utilisateur accepte les
- * politiques d'IDEM (case jamais cochée d'avance) ; l'API lit le site EN LIGNE (fiche, cible, chiffres affichés,
- * logo, couleurs, polices, direction artistique la plus proche du catalogue) et relie l'application au projet.
- *
- * Relié, le composant rappelle à quel projet l'application appartient — la carte « prochaine étape » de la boucle
- * IDEM (`app-journey-next`) fait le reste.
- */
 @Component({
   selector: 'app-idem-project',
   imports: [TranslateModule, IdemLoaderComponent, IllustrationComponent],

@@ -137,11 +137,6 @@ export class CardPreviewComponent {
     );
   }
 
-  /**
-   * Enveloppe le template avec le runtime d'interpolation exécuté DANS l'iframe :
-   * il mémorise le gabarit d'origine et le ré-interpole à chaque message, ce qui
-   * permet de faire réapparaître un bloc optionnel précédemment masqué.
-   */
   private wrapWithRuntime(templateHtml: string): string {
     return `${templateHtml}
 <script>

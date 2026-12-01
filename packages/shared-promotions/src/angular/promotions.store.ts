@@ -29,7 +29,6 @@ export class PromotionsStore {
   private readonly client: PromotionsClient | null = this.config ? createPromotionsClient({ apiUrl: this.config.apiUrl }) : null;
 
   readonly promotions = signal<PublicPromotion[]>([]);
-  /** Le catalogue des offres servi par l'API (prix réglés dans le panel) ; `null` tant qu'il n'est pas lu. */
   readonly offers = signal<OffersCatalog | null>(null);
 
   constructor() {

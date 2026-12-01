@@ -1,15 +1,5 @@
-/**
- * Le nom d'une application générée, lu dans ses propres fichiers — pour le proposer partout où il
- * sert ensuite (nom de l'application en ligne, nom de domaine), quand elle n'est rattachée à aucun
- * projet IDEM (iCode ouvert directement).
- *
- * Dans l'ordre de confiance : le titre de la page (`<title>`, que le modèle écrit avec le nom de
- * l'activité), le nom du manifeste (application installable), puis `package.json` s'il n'est pas un
- * nom de gabarit (« vite-react-app »…). Rien de convaincant : chaîne vide, jamais un nom inventé.
- */
 const GENERIC = /^(vite|react|app|my|web|frontend|backend|client|server|project|template|starter|demo|test|untitled|site|website|mon|nouvelle|new)([-_ ]?(react|vite|app|ts|typescript|project|template|starter|site|web|application))*$/i;
 
-/** Les mots des gabarits (« Vite + React + TS », « React App ») : un titre fait seulement d'eux n'est pas un nom. */
 const TEMPLATE_WORDS = new Set(['vite', 'react', 'ts', 'typescript', 'js', 'app', 'application', 'tailwind', 'starter', 'template', 'my', 'new', 'project', 'next', 'capacitor', 'pwa']);
 const isTemplate = (value: string): boolean => {
   const words = value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);

@@ -1,11 +1,3 @@
-/**
- * Vidéos motion design — le modèle persistant.
- *
- * Une vidéo est un FILM : un concept, une bible visuelle et des scènes. Chaque scène porte ses
- * textes exacts, ses médias et son fragment HTML + chorégraphie GSAP, ASSEMBLÉS par le code
- * depuis le catalogue vidéo. Les textes et les médias sont des données : les retoucher ne
- * demande pas de réassembler. Le MP4 est rendu sur nos serveurs (HyperFrames dans Chromium, puis ffmpeg).
- */
 import type { RequestSpec } from '../request/request';
 import type { FilmDesign, SeamSpec, TransitionCue } from '../../../../../../packages/motion-compiler/src';
 
@@ -176,7 +168,6 @@ export interface VideoVoice {
   enabled: boolean;
   /** Langue de la voix : celle de la vidéo (langue de l'utilisateur à la création). */
   language: string;
-  /** Personnage de voix (catalogue `audio/voice.ts`), traduit en voix du fournisseur. */
   persona: string;
   provider: 'openrouter';
   model: string;
@@ -374,7 +365,6 @@ export interface FilmScene {
   duration: number;
   /** L'intention narrative de la scène (planificateur). */
   purpose: string;
-  /** L'idée visuelle et l'idée de mouvement (directeur, planificateur) : du texte libre, jamais un gabarit. */
   visual: string;
   motion: string;
   /** Comment la scène entre (texte libre). */
@@ -387,7 +377,6 @@ export interface FilmScene {
   needs?: FilmMediaNeed[];
   /** La ligne de voix off de la scène (écrite même sans voix : l'activer plus tard ne coûte pas d'agent). */
   voiceText?: string;
-  /** Historique (moteur retiré) : le code Motion Canvas (TSX) d'une scène d'avant le catalogue. */
   code?: string;
   /** Rendu HyperFrames : le fragment HTML Tailwind de la scène, son script d'animation et sa bibliothèque. */
   html?: string;
@@ -418,15 +407,11 @@ export interface FilmScene {
   /** Le rôle de la scène dans le récit (les huit temps d'une vidéo produit) et son énergie (1 → 5). */
   role?: string;
   energy?: number;
-  /** Historique (moteur retiré) : l'intention et la variante d'une scène d'avant le catalogue, jamais plus lues. */
   intent?: unknown;
   variant?: unknown;
   /** Le jugement de la variante gardée : score, mesures sous leur seuil, variantes essayées. */
   judge?: { score: number; features?: Record<string, number>; candidates: number; authored: number; report?: string[]; failed?: string[]; tieBreak?: boolean; rescued?: string };
-  /** Historique (moteur retiré) : la seconde meilleure variante d'une scène d'avant le catalogue. */
   runnerUp?: { intent: unknown; variant: unknown; score: number };
-  /** Rendu par le CATALOGUE vidéo : la configuration de la scène (mise en page, animations, transition) — le HTML et
-   *  le script s'en recalculent sans modèle ; les configurations déjà essayées (correction sans modèle). */
   catalog?: import('../catalog').SceneConfig & { tried?: string[] };
   /** Scène d'écran d'un film « démo de l'app » : la capture et les gestes datés que le runtime `__demo` joue. */
   demo?: import('../demo/types').DemoSceneSpec;
@@ -445,7 +430,6 @@ export interface VideoFilm {
   version: 2;
   /** Le moteur de rendu : HyperFrames (HTML Tailwind animé par GSAP), seul moteur depuis le 20/11/2026. */
   engine: 'hyperframes';
-  /** Film assemblé depuis le catalogue vidéo : la version du catalogue et le thème du film. */
   catalog?: import('../catalog').FilmCatalogInfo;
   title: string;
   /** Le concept du film, en une ou deux phrases. */

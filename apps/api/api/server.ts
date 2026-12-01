@@ -112,7 +112,6 @@ import logoImportRoutes from './routes/logo-import.routes';
 import ideployRoutes from './routes/ideploy.routes';
 import appgenRoutes from './routes/appgen.routes';
 import ivisionRoutes from './routes/ivision.routes';
-import idomainRoutes from './routes/idomain.routes';
 import ogRoutes from './routes/og.routes';
 import brandLogoRoutes from './routes/brandLogo.routes';
 import { communicationRoutes } from './routes/communication.routes';
@@ -120,9 +119,6 @@ import { financeRoutes } from './routes/finance.routes';
 import { simulationRoutes } from './routes/simulation.routes';
 import { blogRoutes, blogInternalRoutes } from './routes/blog.routes';
 import { buildersRoutes, buildersInternalRoutes } from './routes/builders.routes';
-import { programsInternalRoutes } from './routes/programs.routes';
-import { transcribeRoutes } from './routes/transcribe.routes';
-import walletInternalRoutes from './routes/wallet-internal.routes';
 import { compressionMiddleware } from './middleware/compression.middleware';
 
 // Tout ce qui s'écrit désormais — y compris les `console.*` restants et les
@@ -192,9 +188,6 @@ app.use(express.urlencoded({ extended: true, limit: process.env.URLENCODED_BODY_
 // arrivent de la même adresse, celle du serveur iVision (les quotas par utilisateur restent).
 app.use('/internal/ivision', ivisionRoutes);
 
-// Passerelle d'iDomain (noms de domaine) : le portefeuille IDEM, débit idempotent par commande.
-// Clé de service dédiée (`x-idomain-key`) ; avant la limite par IP pour la même raison qu'iVision.
-app.use('/internal/idomain', idomainRoutes);
 
 // Réparation des déploiements iDeploy en échec : le runtime d'agents de la plateforme,
 // derrière la clé interne (`x-api-key`). Avant la limite par IP pour la même raison
@@ -254,7 +247,6 @@ app.use('/project', simulationRoutes);
 app.use('/auth', authRoutes);
 app.use('/auth', userRoutes);
 app.use('/prompt', promptRoutes);
-// Facturation : catalogue, droits, paiement Mobile Money, callbacks pawaPay.
 app.use('/billing', billingRoutes);
 app.use('/whatsapp', whatsappRoutes);
 app.use('/social', socialRoutes);
@@ -267,7 +259,6 @@ app.use('/journey', journeyRoutes);
 app.use('/archetypes', archetypeRoutes);
 app.use('/github', githubRoutes);
 app.use('/cache', cacheRoutes);
-// Les routes propres à l'édition (`extensions/`) : aucune dans l'édition communautaire.
 mountExtensions(app);
 app.use('/fonts', fontRoutes);
 app.use('/project', policyRoutes);
@@ -290,18 +281,10 @@ app.use('/appgen', appgenRoutes);
 app.use('/og', ogRoutes);
 // Logo des sites générés, à adresse fixe : changer le logo de la charte le change sur le site en ligne.
 app.use('/brand', brandLogoRoutes);
-// Blog : lecture publique pour le landing, écriture par clé de service pour le panel admin.
 app.use('/blog', blogRoutes);
 app.use('/internal/blog', blogInternalRoutes);
-// Idem Builders : vitrine publique et candidature (console) ; décision par le panel admin.
 app.use('/builders', buildersRoutes);
 app.use('/internal/builders', buildersInternalRoutes);
-// Crédits de programme (lauréats, cohortes, partenaires) : panel admin-console et services internes, par clé de service.
-app.use('/internal/programs', programsInternalRoutes);
-// Transcription locale (Whisper) pour les services qui lisent des vidéos, par clé de service.
-app.use('/internal/transcribe', transcribeRoutes);
-// Débit du portefeuille pour un service interne sans portefeuille (offre aux organisations), par clé de service.
-app.use('/internal/wallet', walletInternalRoutes);
 
 // L'API n'a rien à indexer, sauf les images de partage : les robots des
 // réseaux sociaux respectent robots.txt avant de les télécharger.
@@ -455,9 +438,6 @@ function startServer() {
         UsageQuotaCounter.init(),
       ]);
 
-      // Catalogue aligné sur la page de tarification publique. N'écrase jamais
-      // un produit existant (un prix ajusté en production doit survivre au
-      // redémarrage).
       await billingService.seedProducts();
 
       // Les prix effectifs — fichier de tarification surchargé par le panel —

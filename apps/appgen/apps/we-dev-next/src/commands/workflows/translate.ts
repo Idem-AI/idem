@@ -1,16 +1,3 @@
-/**
- * /translate — une langue de plus pour un site du moteur de sites, sans réécrire une seule section.
- *
- * Chaque site sort déjà prêt (`siteEngine/i18n.ts`) : ses textes passent par `t()`, ses liens par `localePath()`.
- * Ajouter l'anglais, c'est donc seulement :
- *
- *   1. envelopper ce qui ne l'est pas encore (un site d'avant les langues, une section retouchée à la main) ;
- *   2. traduire le catalogue dans la nouvelle langue (l'agent traducteur, les traductions existantes gardées) ;
- *   3. ajouter la langue à la liste des pages (`src/site/pages.json` ; un site d’avant reçoit ses documents `en/…/index.html`) et le choix de la langue s’il manque.
- *
- * Sans langue nommée, la question est posée (la plus utile en tête, marquée « Recommandé »). Facturé comme une
- * retouche, au moment où la traduction part.
- */
 import type { Response } from 'express';
 import { consumeGeneration } from '../../services/billingService.js';
 import { ModelCaller } from '../../siteEngine/modelCaller.js';
@@ -121,7 +108,6 @@ function translateSite(ctx: TranslateContext, siteFiles: Record<string, string>,
       }
       stream.note(fr ? 'Les textes de chaque section sont relevés' : 'Every section’s copy is collected');
 
-      // 2. Le catalogue, traduit (les titres des pages compris).
       const languages = [...new Set([...(siteLanguagesOf(files)?.languages ?? [main]), ...add])];
       const titles = shellsFromFiles(files, languages, (_lang, text) => text).texts;
       const projectContext = [ctx.projectData?.description, ctx.projectData?.name].filter(Boolean).join(' · ').slice(0, 600);

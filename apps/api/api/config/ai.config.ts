@@ -207,15 +207,6 @@ export interface FeatureAIConfig {
    * de construction paramétrique l'évite.
    */
   pinModel?: boolean;
-  /**
-   * `true` : le modèle a été choisi SUR LA SECTION (`modelName` de la section).
-   *
-   * Distinct de `pinModel`, que les documents composés posent sur TOUTES leurs
-   * sections (`COMPOSED_DOCUMENT`) et que le chemin par gabarit retire d'office
-   * (cf. `generic.service.ts`). Sans ce drapeau, un modèle déclaré sur une
-   * section templatée était ignoré en silence : la section repartait à l'étage
-   * de sa tâche. Posé par `resolveSectionConfig`, jamais à la main.
-   */
   modelLocked?: boolean;
   /**
    * Réglages par section, indexés par le `stepName` EXACT de la section.
@@ -359,25 +350,6 @@ export const MIN_TOKENS_FOR_THINKING = 8000;
 /** Exporté pour la vérification de configuration (`npm run check:agents`). */
 export const MAX_TEMPERATURE_FOR_THINKING = 0.65;
 
-/**
- * ⚠️ PLAFOND DE TEMPÉRATURE SUR UN MODÈLE QUI RAISONNE.
- *
- * Erreur commise puis mesurée en production : avec le raisonnement actif, la
- * température ne s'applique pas qu'à la réponse, elle s'applique AUSSI aux
- * tokens de réflexion. À 0.85, la réflexion part en digression, n'atteint jamais
- * sa conclusion, et consomme l'enveloppe entière — 24 000 tokens brûlés en 97
- * secondes pour une réponse VIDE (finish_reason=length). Augmenter le budget
- * n'y change rien : une réflexion qui ne converge pas remplira n'importe quelle
- * enveloppe.
- *
- * La divergence vient donc du RAISONNEMENT et des contraintes du prompt (le
- * catalogue de styles, la graine de composition, les interdits), pas d'un
- * échantillonnage chaud. Au-delà de ~0.65 sur un modèle « thinking », on
- * n'achète plus de créativité, on achète de l'incohérence — puis du vide.
- *
- * Ce plafond est APPLIQUÉ, et pas seulement écrit : cf. l'étape ② de
- * `reconcileThinkingBudget`, exécutée au point de passage unique.
- */
 const MAX_TEMPERATURE_WITH_THINKING = MAX_TEMPERATURE_FOR_THINKING;
 
 const SAMPLING: Record<SamplingProfile, Pick<LLMOptions, 'temperature' | 'topP' | 'topK'>> = {
@@ -631,37 +603,6 @@ export function feature(
   };
 }
 
-/**
- * ÉTAGE DE DÉPART DES SECTIONS + ÉPINGLAGE TRANSITOIRE.
- *
- * Ces deux réglages vont ensemble et valent pour les trois livrables composés
- * page à page (plan, deck, charte). Ils étaient recopiés mot pour mot, avec
- * leurs vingt-cinq lignes de justification, dans les trois configurations.
- *
- * ── L'ÉTAGE ─────────────────────────────────────────────────────────────────
- *
- * `modelName` d'une feature ne sert qu'aux sections ÉPINGLÉES (les pages en
- * composition libre). Une section sous gabarit est dépinglée d'office par
- * `generic.service.ts`, et partait donc à l'étage de sa TÂCHE — `draft` → M,
- * l'étage de rédaction. C'est le bon défaut pour le volume courant ; ce ne l'est
- * pas pour les trois livrables qu'un investisseur lit. Déclarer l'étage le rend
- * explicite et PORTABLE : il se traduit par le rôle `reasoning`,
- * donc par `IDEM_OPENROUTER_REASONING_MODEL`.
- *
- * ── L'ÉPINGLAGE, ⚠️ TRANSITOIRE — à retirer section par section ─────────────
- *
- * Le routeur sait partir à l'étage bas et escalader sur échec du contrôle
- * (cf. `pinModel`). Mais l'escalade ne rattrape que ce que la grille DÉTECTE :
- * troncature, balises déséquilibrées, gabarit non rempli. Elle ne détecte pas
- * « la page est plate ». Tant que la composition est demandée au modèle en HTML
- * libre, descendre d'étage échangerait donc du coût contre de la qualité sans
- * filet.
- *
- * Le retrait se fait quand le rendu par gabarit couvre la section : à ce moment
- * la grille, la palette, la typographie et le balisage sont garantis par le
- * code, et le modèle ne fournit plus que le contenu — une tâche que l'étage bas
- * remplit. Retirer AVANT est une régression.
- */
 const COMPOSED_DOCUMENT = { role: 'reasoning', tier: 'S', pin: true } as const;
 
 export const AI_CONFIG = {
@@ -1181,8 +1122,6 @@ export const AI_CONFIG = {
       temperature: 0.6,
       tokens: 6000,
     }),
-    // Contenu d'un moment : la légende est publiée telle quelle par
-    // l'utilisateur — c'est de l'écriture, pas du remplissage de gabarit.
     moment: feature({
       role: 'reasoning',
       promptType: 'communication_moment',
@@ -1236,24 +1175,6 @@ export const AI_CONFIG = {
       sampling: 'composition',
       thinking: true,
       tokens: 28000,
-      // Sections de la charte (clés = `stepName` de branding.service.ts). Celles
-      // qui portent du SVG demandent bien plus de budget que celles qui ne
-      // produisent que de la mise en page : un SVG tronqué est inutilisable.
-      //
-      // ── UN MODÈLE PROPRE À UNE SECTION ──────────────────────────────────
-      //
-      // Toute section peut déclarer son modèle, qui l'emporte sur celui de la
-      // feature, sur l'étage du routeur et sur le dépinglage des sections
-      // rendues par gabarit :
-      //
-      //   'Color Palette': { modelName: 'qwen/qwen3.5-27b' },        // un modèle précis
-      //   'Color Palette': { role: 'mechanical' },                    // un rôle, traduit en modèle
-      //                                                               // OpenRouter en service
-      //
-      // Préférer `role` quand c'est possible : un nom de modèle ne survit pas à
-      // un changement de modèle à chaud, un rôle si. Sans
-      // redéploiement, `AI_OVERRIDES` fait la même chose par variable d'env
-      // (cf. ai-overrides.config.ts).
       sections: {
         // La couverture ('Brand Header') n'a plus de réglage ici : elle est
         // dessinée par le code, ses mots viennent de `AI_CONFIG.coverBrief`.
@@ -1369,21 +1290,6 @@ export const AI_CONFIG = {
       tokens: 6000,
     }),
 
-    /**
-     * Direction artistique : l'arbitrage visuel dont dépendent tous les autres
-     * livrables.
-     *
-     * La température était basse pour éviter des directions « poétiques et
-     * inapplicables ». Le remède s'est révélé être ailleurs : c'est le CATALOGUE
-     * qui garantit l'applicabilité (le styleId est validé, la fiche de style
-     * fournit les règles opérables), pas la température. À 0.3, le modèle
-     * retenait simplement le style le plus attendu pour le secteur — et c'est
-     * exactement ce qu'on cherche à éviter, puisque cette décision se propage
-     * ensuite à la charte, aux visuels, au plan, au deck et au site.
-     *
-     * Divergence haute + raisonnement : un choix osé mais argumenté, et des
-     * consignes qui restent exécutables parce que le catalogue les borne.
-     */
     artDirection: feature({
       role: 'reasoning',
       sampling: 'divergent',
@@ -1417,14 +1323,6 @@ export const AI_CONFIG = {
      * centre géométrique de l'image, souvent à côté du support.
      */
     brandMockup: {
-      // Le LOGO part en image de référence avec le prompt : le modèle photographie le
-      // support déjà marqué, la vision vérifie la fidélité. Dernier recours seulement :
-      // support nu photographié, logo composé par le code.
-      //
-      // Seules les mises en situation produit passent ici : les mockups de
-      // réseaux sociaux et les bannières sont des gabarits HTML, sans IA.
-      // Levier 2 du plan du 29/11/2026 : FLUX.2 (poids ouverts, 0,0034 $) au lieu de Gemini Image (0,077 $). La vision
-      // vérifie toujours la fidélité du logo ; à défaut, le support nu et le logo composé par le code.
       imageModel: MEDIA_MODELS.image,
       imageFallbackModel: 'black-forest-labs/flux.2-pro',
       visionModel: MEDIA_MODELS.vision,
@@ -1449,48 +1347,10 @@ export const AI_CONFIG = {
   },
 };
 
-/**
- * Budget de sortie d'une section rendue par gabarit.
- *
- * Une page A4 pleine porte 550 à 700 mots utiles, soit ~900 tokens ; le contenu
- * structuré qui les transporte tient largement sous 6 000, blocs et libellés
- * compris. Le reste de l'ancien budget servait à écrire du balisage — la partie
- * que le rendu produit désormais gratuitement, et instantanément.
- */
 export const TEMPLATE_OUTPUT_TOKENS = Number(process.env.IDEM_TEMPLATE_OUTPUT_TOKENS ?? 6000);
 
-/**
- * Réglages imposés à toute étape rendue par GABARIT.
- *
- * ── POURQUOI LE RAISONNEMENT EST COUPÉ ICI ──────────────────────────────────
- *
- * Le raisonnement se justifiait par ce qu'on demandait au modèle : arbitrer une
- * mise en page, tenir une charte, décider d'un angle. Le code a repris les
- * trois — le gabarit compose, le linter tient la charte, l'étape de plan décide
- * l'angle. Il ne reste à ce prompt qu'à ÉCRIRE ce qui a déjà été décidé, et
- * réfléchir pour écrire ne rapporte rien : cela se décompte du budget de sortie
- * et se paie en latence, deux fois.
- *
- * ── POURQUOI ICI, ET PAS DANS LES CONFIGURATIONS ────────────────────────────
- *
- * Trois features sont MIXTES : leurs sections passent par le gabarit, mais leur
- * couverture reste en composition libre — et là, le modèle compose vraiment.
- * Couper au niveau de la feature dégraderait donc exactement les pages qui
- * n'ont aucun filet. Couper sur le CHEMIN sépare les deux sans arbitrage
- * manuel, vaut pour toute section templatée à venir, et ne peut pas être
- * oublié en ajoutant une feature.
- *
- * ── POURQUOI LES DEUX ÉCRITURES ─────────────────────────────────────────────
- *
- * `thinkingBudget` et `extraBody.thinking`. Une coupure qui ne parle qu'une des
- * deux se perd dès qu'un chemin lit l'autre.
- * C'est la même règle que `feature({ thinking: false })` applique aux
- * configurations ; ici elle s'applique au CHEMIN, après leur résolution.
- */
 export function templatedLlmOptions(base?: LLMOptions): Partial<LLMOptions> {
   return {
-    // Le gabarit change la NATURE de la sortie : ~2 500 tokens de contenu
-    // structuré au lieu de ~10 000 de balisage.
     maxOutputTokens: TEMPLATE_OUTPUT_TOKENS,
     jsonMode: true,
     thinkingBudget: 0,

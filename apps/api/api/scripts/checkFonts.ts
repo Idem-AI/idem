@@ -185,15 +185,6 @@ check('l\'italique est déclarée', css.includes('font-style: italic'));
 // rendu par Puppeteer, cela peut simplement produire une page vide.
 check('font-display: swap partout', (css.match(/font-display: swap/g) ?? []).length === 3);
 
-/**
- * 7. Les familles CITÉES dans les prompts existent-elles vraiment ?
- *
- * Réseau requis, donc hors du `check:all` : `CHECK_FONTS_NETWORK=1`.
- * Une famille inventée ne lève aucune erreur — l'agent la propose, la
- * résolution ne la trouve pas, et la marque hérite d'un repli Google silencieux.
- * Les catalogues bougent (Fontshare a retiré des familles) : ce contrôle dit
- * quand la liste du prompt a pris du retard.
- */
 async function checkPromptFamilies(): Promise<void> {
   console.log('\n[7] Familles citées dans les prompts (réseau)');
 

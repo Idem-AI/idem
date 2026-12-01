@@ -525,7 +525,7 @@
       "backupAddress": "Technical backup address",
       "buy": "Buy a name",
       "buyAnother": "Buy another name",
-      "buyHint": "Bought on iDomain and paid from your wallet: the address and HTTPS are set up for you.",
+      "buyHint": "Bought on Domainsvc and paid from your wallet: the address and HTTPS are set up for you.",
       "customize": {
         "open": "Customize",
         "title": "Choose the name of the free address",

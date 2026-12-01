@@ -27,7 +27,8 @@ import {
 } from './legal';
 
 /** Les applications qui ont un pied de page. */
-export type FooterApp = 'idem' | 'icode' | 'ideploy' | 'ivision' | 'idomain' | 'isimulator';
+export type FooterApp =
+  | 'idem' | 'icode' | 'ideploy' | 'ivision' | 'isimulator';
 
 /** Les adresses des services IDEM, telles que les `environment` les portent. */
 export interface FooterServices {
@@ -36,7 +37,6 @@ export interface FooterServices {
   icode?: string;
   ideploy?: string;
   ivision?: string;
-  idomain?: string;
   simulator?: string;
 }
 
@@ -47,7 +47,6 @@ export const DEFAULT_SERVICES: Required<FooterServices> = {
   icode: 'https://code.idem.africa',
   ideploy: 'https://deploy.idem.africa',
   ivision: 'https://ivision.idem.africa',
-  idomain: 'https://domain.idem.africa',
   simulator: 'https://simulator.idem.africa',
 };
 
@@ -120,7 +119,6 @@ const LABELS: Record<string, Bilingual> = {
   icode: { fr: 'iCode', en: 'iCode' },
   ideploy: { fr: 'iDeploy', en: 'iDeploy' },
   ivision: { fr: 'iVision', en: 'iVision' },
-  idomain: { fr: 'iDomain', en: 'iDomain' },
   simulator: { fr: 'iSimulator', en: 'iSimulator' },
   pricing: { fr: 'Tarifs', en: 'Pricing' },
   console: { fr: 'Tableau de bord', en: 'Dashboard' },
@@ -154,10 +152,6 @@ const SERVICE_LINE: Record<Exclude<FooterApp, 'idem'>, Bilingual> = {
   ivision: {
     fr: 'iVision transforme une phrase en vidéo, en visuel et en site.',
     en: 'iVision turns a sentence into a video, a visual and a site.',
-  },
-  idomain: {
-    fr: 'iDomain achète et renouvelle vos noms de domaine, payables en mobile money.',
-    en: 'iDomain buys and renews your domain names, payable by mobile money.',
   },
   isimulator: {
     fr: 'iSimulator éprouve un business plan avant que le marché ne s’en charge.',
@@ -228,7 +222,6 @@ const IDEM_COLUMNS: readonly ColumnSpec[] = [
       { label: 'simulator', service: 'landing', path: '/simulator', self: true },
       { label: 'icode', service: 'landing', path: '/idev', self: true },
       { label: 'ideploy', service: 'landing', path: '/ideploy', self: true },
-      { label: 'idomain', service: 'landing', path: '/idomain', self: true },
       { label: 'ivision', service: 'landing', path: '/ivision', self: true },
       { label: 'pricing', service: 'landing', path: '/pricing', self: true },
     ],
@@ -260,22 +253,14 @@ function serviceColumns(app: Exclude<FooterApp, 'idem'>, pricingPath: string): C
       icode: [
         { label: 'ideploy', service: 'ideploy' },
         { label: 'ivision', service: 'ivision' },
-        { label: 'idomain', service: 'idomain' },
       ],
       ideploy: [
         { label: 'icode', service: 'icode' },
-        { label: 'idomain', service: 'idomain' },
         { label: 'ivision', service: 'ivision' },
       ],
       ivision: [
         { label: 'icode', service: 'icode' },
         { label: 'ideploy', service: 'ideploy' },
-        { label: 'idomain', service: 'idomain' },
-      ],
-      idomain: [
-        { label: 'ideploy', service: 'ideploy' },
-        { label: 'icode', service: 'icode' },
-        { label: 'ivision', service: 'ivision' },
       ],
       isimulator: [
         { label: 'icode', service: 'icode' },
@@ -319,7 +304,6 @@ const COLUMNS: Record<FooterApp, readonly ColumnSpec[]> = {
   icode: serviceColumns('icode', '/pricing'),
   ideploy: serviceColumns('ideploy', '/pricing'),
   ivision: serviceColumns('ivision', '/pricing'),
-  idomain: serviceColumns('idomain', '/pricing'),
   isimulator: serviceColumns('isimulator', '/pricing'),
 };
 
@@ -329,7 +313,6 @@ const SCOPE: Record<FooterApp, LegalScope> = {
   icode: 'icode',
   ideploy: 'ideploy',
   ivision: 'ivision',
-  idomain: 'idomain',
   isimulator: 'isimulator',
 };
 

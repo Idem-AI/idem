@@ -1,20 +1,3 @@
-/**
- * LA COMPOSITION D'UN VISUEL — flyer, publication, story, bannière, page A4.
- *
- * Le même compositeur pour IDEM (module Communication, charte graphique) et pour iVision, en trois temps :
- *
- *  1. les MOTS — le rédacteur (tous crans) remplit des cases bornées et contrôlées : un fait absent de la
- *     demande (date, lieu, prix, format) n'apparaît jamais (`visual.copy.ts`) ;
- *  2. la PHOTO — celle de l'utilisateur, celles de la marque classées par la vision, sinon une photo de
- *     banque ou une image générée VÉRIFIÉES : une photo hors sujet est pire que pas de photo
- *     (`visual.images.ts`, `image.sourcing.ts`) ;
- *  3. la PAGE — le moteur de génération graphique (@idem/graphic-engine) la compose, la mesure et la
- *     répare : ses motifs de visuels, la charte de la marque (couleurs, polices, logo, motifs), sa jauge
- *     de créativité (le code choisit aux crans Low et Medium, un directeur artistique à partir de High,
- *     un arbre d'auteur au cran Ultra). L'IA n'écrit jamais de HTML.
- *
- * Aucune écriture ici : l'appelant décide de ce qu'il persiste.
- */
 import {
   brandFromIdem,
   engineHost,
@@ -255,9 +238,6 @@ export async function composeVisual(
   const subject = `${concept?.imageSubject ? `${concept.imageSubject}. ` : copy.photo ? `${copy.photo.idea}. ` : ''}${copy.headline}. ${message}`.slice(0, 300);
   const highUp = level === 'high' || level === 'ultra';
   const noImage = (skipImage || concept?.image === 'none') && !creative.image?.url;
-  // LE GABARIT D'ABORD (24/11/2026) : la page est planifiée avec une image provisoire, et le gabarit retenu dit ce
-  // qu'il demande à sa photo (cadre, sujet, orientation, taille). La photo est ensuite cherchée ou générée POUR lui,
-  // préparée à son cadre, et la page est rendue épinglée sur ce gabarit.
   const dirImage = directionImage(context.artDirection?.styleId);
   const planBase = { level, seed: creative.feedback || creative.avoid?.length ? `${seedKey}:retake:${Date.now().toString(36)}` : seedKey, userId, projectId, allowDark: creative.allowDark, ...scopes };
   const plan = noImage ? null : await planVisual(context, format, copy, planBase).catch((error) => (logger.warn('visual.plan_failed', { event: 'visual.plan_failed', error: (error as Error)?.message }), null));
@@ -294,7 +274,6 @@ export async function composeVisual(
     userId,
     projectId,
     allowDark,
-    // Le gabarit planifié pour cette photo : rendu en premier, sans second choix du modèle.
     ...(plan?.config ? { pin: plan.config } : {}),
     imageColors: sourced?.analysis?.dominantColors,
     ...(reformulated.styleKeywords.length ? { keywords: reformulated.styleKeywords } : {}),
@@ -449,10 +428,6 @@ export async function renderVisual(
   });
 }
 
-/**
- * PLANIFIER un visuel (24/11/2026) : le gabarit que le catalogue retient pour ces mots et une image à venir (image
- * provisoire), avec ce qu'il demande à cette image. Mêmes options que le rendu : le choix est le même.
- */
 export async function planVisual(
   context: VisualBrandContext,
   format: FlyerFormat,
@@ -570,7 +545,6 @@ function engineCopy(copy: WrittenCopy): VisualCopy {
  */
 function imageBriefFor(copy: WrittenCopy, context: VisualBrandContext, format: FlyerFormat, subject: string, needs?: ImageNeeds | null, dir?: DirectionImage) {
   const orientation = needs?.orientation ?? (format === 'story' || format === 'post' || format === 'a4' ? ('portrait' as const) : format === 'banner' ? ('landscape' as const) : ('square' as const));
-  // Ce que le CADRE du gabarit planifié impose (sujet centré, fond calme, détourage…) et le traitement de la DA en mots.
   const frame = dir ? compositionClause(needs ?? null, dir) : '';
   // La scène décrite par le rédacteur (concrète, en anglais) ; à défaut, les mots du message.
   const theme = copy.photo?.idea || subject.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 8).join(' ') || context.businessType;
@@ -601,7 +575,6 @@ async function choosePhoto(req: {
   preferGenerated?: boolean;
   /** La scène voulue, en anglais (l'idée retenue, sinon celle du rédacteur) : une des recherches de la banque. */
   scene?: string;
-  /** Ce que le gabarit planifié demande à l'image. */
   needs?: ImageNeeds | null;
   direction?: DirectionImage;
 }): Promise<{ photo?: VisualPhotoRef; sourced: SourcedImage | null; unavailable?: 'payment' | 'rejected' }> {
@@ -707,8 +680,6 @@ export async function stockPhoto(o: { queries: string[]; orientation?: 'portrait
     const photos = await imageSourcingService.stockPhotos(query, o.orientation, 4);
     if (!photos.length) continue;
     const relevance = await rankByRelevance(photos.map((p) => p.mediumUrl), o.subject, o.brand);
-    // L'ADÉQUATION AU CADRE du gabarit planifié, mesurée sans modèle (recadrage, définition, place du sujet, fond) :
-    // une photo pertinente mais qu'il faudrait amputer pour entrer dans un cercle perd sa place.
     const ranked = o.needs
       ? (
           await Promise.all(

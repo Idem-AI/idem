@@ -15,13 +15,6 @@ export type FontCategory = 'sans-serif' | 'serif' | 'display' | 'handwriting' | 
 
 export type { FontSourceId, BrandFont } from '../../modules/dashboard/models/brand-identity.model';
 
-/**
- * Une famille du catalogue, quelle que soit sa provenance.
- *
- * `cssUrl` est ce qui la rend affichable : le service injecte cette feuille et
- * n'a plus besoin de savoir si la police vient de Google, de Fontshare, de
- * Fontsource ou du bucket de l'utilisateur.
- */
 export interface CatalogFont {
   family: string;
   source: FontSourceId;
@@ -82,11 +75,6 @@ interface FontSourcesResponse {
   data: { sources: FontSourceOption[] };
 }
 
-/**
- * Notre API agrège les catalogues : la clé Google reste côté serveur, les
- * catalogues sont mis en cache une fois pour tous les utilisateurs, et les
- * polices importées ne sortent jamais du compte qui les a envoyées.
- */
 const FONTS_ENDPOINT = `${environment.services.api.url}/fonts`;
 
 /** Generic family appended to every font stack so text stays readable while loading. */
@@ -296,13 +284,6 @@ export class TypographyService {
     return this.loadFonts([primary, secondary]);
   }
 
-  /**
-   * Charge une police connue seulement par son NOM.
-   *
-   * Le registre est consulté d'abord : une famille déjà rencontrée dans la
-   * recherche est chargée depuis sa vraie source. À défaut, on retombe sur
-   * Google — le seul catalogue adressable par nom de famille.
-   */
   loadGoogleFont(fontFamily: string): Promise<void> {
     return this.loadGoogleFonts([fontFamily]);
   }
@@ -341,12 +322,6 @@ export class TypographyService {
     return Promise.all(pending).then(() => undefined);
   }
 
-  /**
-   * Recherche dans le catalogue agrégé — Google Fonts, Fontshare, Fontsource et
-   * les polices importées par l'utilisateur. Une requête vide renvoie les
-   * familles les plus en vue de chaque source, en alternance, pour qu'aucune
-   * source ne soit noyée par le nombre.
-   */
   searchFonts(
     query: string,
     category?: FontCategory | null,
@@ -369,7 +344,6 @@ export class TypographyService {
     );
   }
 
-  /** Les catalogues proposés dans le filtre de source. */
   getFontSources(): Observable<FontSourceOption[]> {
     return this.http.get<FontSourcesResponse>(`${FONTS_ENDPOINT}/sources`).pipe(
       map((response) => response.data?.sources ?? []),

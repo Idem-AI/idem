@@ -3,7 +3,6 @@
 @import '@idem/shared-styles/styles.css';
 
 @import 'tailwindcss';
-/* L'éditeur partagé (IDEM, iVision) : ses gabarits utilisent Tailwind. */
 @source '../../../packages/shared-document-editor/src';
 
 @theme {

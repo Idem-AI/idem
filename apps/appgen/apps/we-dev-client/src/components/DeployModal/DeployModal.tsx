@@ -28,7 +28,7 @@ import {
   type PublishMode,
 } from '@/utils/ideployPublish';
 import { IdemLoader } from '@idem/shared-loader/react';
-import { idomainText, useDomainConnections } from '@idem/shared-idomain/react';
+import { domainsvcText, useDomainConnections } from '@idem/shared-domainsvc/react';
 import { ChoiceList } from '@/components/ui/ChoiceList';
 import { OwnDomainSetup } from './OwnDomainSetup';
 import { AddressCustomize, platformLabel } from './AddressCustomize';
@@ -46,8 +46,7 @@ interface DeployModalProps {
 }
 
 const IDEPLOY_URL = process.env.REACT_APP_IDEPLOY_URL || 'http://localhost:4202';
-/** iDomain : un nom à soi, acheté et branché sans quitter iCode. */
-const IDOMAIN_API_URL = process.env.REACT_APP_IDOMAIN_API_URL || 'http://localhost:3007';
+const DOMAINSVC_API_URL = process.env.REACT_APP_DOMAINSVC_API_URL || 'http://localhost:3007';
 
 type StepId = 'prepare' | 'send' | 'live' | 'database' | 'server' | 'interface' | 'secure';
 type StepState = 'pending' | 'active' | 'done' | 'failed';
@@ -112,7 +111,7 @@ export function DeployModal({ open, onClose, deployment, defaultName, onPublishe
   useEffect(() => {
     if (open && openDomain && publicAppUuid) setDomainChoice('ask');
   }, [open, openDomain, publicAppUuid]);
-  const ownDomains = useDomainConnections(IDOMAIN_API_URL, publicAppUuid, domainsVersion);
+  const ownDomains = useDomainConnections(DOMAINSVC_API_URL, publicAppUuid, domainsVersion);
 
   // L'adresse publique : elle peut répondre en HTTPS quelques instants après la fin du déploiement
   // (le nom vient d'être publié dans le DNS). Tant qu'elle ne répond pas, l'adresse automatique,
@@ -455,7 +454,7 @@ export function DeployModal({ open, onClose, deployment, defaultName, onPublishe
                         <span className={`status-dot ${c.status === 'active' ? 'bg-success' : 'bg-[var(--color-text-tertiary)]'}`} aria-hidden />
                         <a href={`https://${c.host}`} target="_blank" rel="noreferrer" className="font-medium text-text-primary hover:underline">{c.host}</a>
                         <span className="text-xs text-text-tertiary">
-                          {idomainText(lang, `manage.status.${c.status === 'active' ? 'active' : c.status === 'failed' ? 'failed' : 'pending'}`)}
+                          {domainsvcText(lang, `manage.status.${c.status === 'active' ? 'active' : c.status === 'failed' ? 'failed' : 'pending'}`)}
                         </span>
                       </li>
                     ))}
@@ -470,7 +469,7 @@ export function DeployModal({ open, onClose, deployment, defaultName, onPublishe
                 key={(resumeHosts ?? []).join(',') || 'new'}
                 resumeHosts={resumeHosts}
                 appUuid={publicAppUuid}
-                idomainApiUrl={IDOMAIN_API_URL}
+                domainsvcApiUrl={DOMAINSVC_API_URL}
                 lang={lang}
                 onCancel={() => {
                   setResumeHosts(undefined);

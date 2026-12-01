@@ -46,7 +46,6 @@ export interface TourLabels {
   back: string;
   skip: string;
   finish: string;
-  /** Gabarit du compteur, ex. « Étape {current} sur {total} » */
   stepOf: string;
   /** Texte lu par les lecteurs d'écran pour la fenêtre de visite */
   dialogLabel: string;

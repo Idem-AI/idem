@@ -139,10 +139,6 @@ for (const template of BUSINESS_PLAN_TEMPLATES) {
   checkPlanGraph(`modèle « ${template.id} »`, sections, 3);
 }
 
-// Une composition libre peut piocher N'IMPORTE QUELLE section du catalogue : le
-// graphe le plus profond atteignable est celui du catalogue entier. Il ne doit
-// rester ni cyclique ni dispendieux — une dépendance ajoutée à la légère au
-// catalogue allonge une vague pour tous les plans personnalisés.
 checkPlanGraph('catalogue complet', BUSINESS_PLAN_SECTION_CATALOG, 4);
 
 let cycleDetected = false;
@@ -340,42 +336,10 @@ const featuresToAudit: Named[] = [
 const thinkingEnabled = (config: FeatureAIConfig): boolean =>
   (config.llmOptions?.extraBody as any)?.thinking?.type === 'enabled';
 
-/**
- * OÙ LE RAISONNEMENT SE JUSTIFIE ENCORE.
- *
- * La règle n'est pas « raisonner est bien ». Elle est : **le raisonnement se
- * justifie là où le CODE n'a pas repris la décision.** Partout où il l'a
- * reprise, réfléchir ne change plus la sortie — mais se décompte du budget et
- * se paie en latence.
- *
- * Ce que le code a repris, et qui n'a donc plus à être délibéré :
- *   · la mise en page          → le gabarit compose (`sectionRenderer`)
- *   · la conformité de charte  → le linter la tient (`slopLint`)
- *   · la structure d'une page  → l'étape de plan la décide (M5 ①)
- *   · l'unicité chromatique    → 648 régions tirées (`buildPaletteConstraint`)
- *   · l'unicité typographique  → les registres tirés
- *
- * Ce qui reste, et pourquoi :
- *   · `branding.logo`          → géométrie SVG paramétrique : sans réflexion,
- *                                le modèle n'énumère pas ses contraintes, il
- *                                les approxime — et le tracé s'en voit
- *   · `finance.autofill`       → 36 mois de séries qui doivent s'additionner ;
- *                                aucun code ne peut inventer les hypothèses
- *   · `branding.artDirection`  → un arbitrage par projet, qui se propage à
- *                                tout le reste : coût négligeable, portée
- *                                maximale
- *   · `branding.businessCard`  → composition libre, hors gabarit
- *   · `finance.pdfCover`       → idem
- *   · `finance.pdfInterpretation` → lecture commentée de chiffres réels
- *
- * Cette liste est le point de vérité. La modifier est une décision, pas un
- * réglage : y ajouter une entrée, c'est affirmer que le code ne saurait pas
- * faire ; en retirer une, c'est affirmer qu'il le fait déjà.
- */
 const TEMPLATED_MIXED = new Set([
-  'businessPlan',        // 8 sections sous gabarit + 1 couverture libre
-  'pitchDeck',           // 10 slides sous gabarit + 1 couverture libre
-  'branding.brandIdentity', // 3 pages sous gabarit + 9 pages libres
+  'businessPlan',
+  'pitchDeck',
+  'branding.brandIdentity',
 ]);
 
 const THINKING_JUSTIFIED = new Set([
@@ -390,10 +354,6 @@ for (const { path, config } of featuresToAudit) {
   const budget = config.llmOptions?.maxOutputTokens ?? 0;
 
   if (TEMPLATED_MIXED.has(path)) {
-    // Feature MIXTE : ses sections passent par le gabarit, sa couverture non.
-    // Couper au niveau de la feature dégraderait la couverture — la seule page
-    // qui compose encore vraiment. La coupure est donc posée sur le CHEMIN
-    // templaté, et c'est elle qu'on vérifie ici, par son comportement.
     const templated = templatedLlmOptions(config.llmOptions);
     check(
       `${path}: raisonnement coupé sur le chemin gabarit`,

@@ -28,9 +28,6 @@
  *   npx ts-node --transpile-only api/scripts/checkBusinessPlanQuality.ts --pdf a.pdf b.pdf
  */
 
-// Ce contrôle vise le PAGINATEUR du PDF, qui imprime toujours les business plans écrits avant le catalogue (pages en
-// flux, pied de section). Les pages de ce contrôle ont donc cette forme, rejouées par le moteur sans modèle. Les pages
-// du catalogue, composées en A4 par le moteur, ont leur contrôle : `npm run check:bpcatalog`.
 import { copyFileSync, mkdirSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 
@@ -215,10 +212,6 @@ interface Planned {
  * Rend les sections dans l'ordre, par le moteur graphique, exactement comme le service du business plan :
  * un document A4 portrait semé par sa clé, chaque page composée puis MESURÉE dans Chromium, et stockée en
  * fragment autonome (polices puis racine) — la forme que le PDF imprime.
- */
-/**
- * Une page de business plan de la forme écrite avant le catalogue : un en-tête, les textes du contenu dans l'ordre, les
- * graphiques et tableaux, puis un PIED DE SECTION (logo, titre courant) — celui qui, seul sur sa page, faisait le défaut 1.
  */
 function legacyPage(content: SectionContent): string {
   const map = buildContentMap(content);

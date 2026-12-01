@@ -11,19 +11,6 @@ import type {
   PromotionStats,
 } from '../../../../packages/shared-promotions/src/model';
 
-/**
- * Les promotions (campagnes et coupons), réglées depuis le panel admin.
- *
- * Quatre collections :
- *  - `promotions`            : la règle, ses compteurs globaux (`stats`), modifiés par `$inc` conditionnel
- *                              pour qu'une limite totale ou un budget ne soit jamais dépassé à plusieurs ;
- *  - `promotion_usages`      : un compteur par compte et par promotion (limite « par compte ») ;
- *  - `promotion_claims`      : les coupons saisis par un compte (un coupon ne s'applique qu'après saisie) ;
- *  - `promotion_redemptions` : le journal de chaque remise accordée (achat, montant, écriture du relevé),
- *                              append-only, pour l'audit et le coût réel d'une campagne.
- *
- * Une promotion n'est jamais supprimée une fois lancée : on y met fin. Seul un brouillon s'efface.
- */
 
 export interface PromotionDocument extends Document {
   slug: string;

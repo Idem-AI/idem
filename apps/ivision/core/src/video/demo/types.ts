@@ -1,14 +1,3 @@
-/**
- * LES FILMS « DÉMO DE L'APP » — les contrats.
- *
- * Un film qui présente le logiciel ou l'application mobile d'un utilisateur à partir de VRAIES captures : la caméra
- * se promène sur l'écran, un curseur clique, le texte se tape, des cartes d'étape séparent les fonctions, une carte
- * de fin pose le logo. Les cartes sont des scènes ordinaires du compositeur ; les scènes d'écran portent une `DemoSceneSpec`
- * que le compositeur pose sur une scène (cadre) et que le runtime `__demo` joue.
- *
- * Les identifiants d'un compte de démo ne figurent dans AUCUN de ces types persistés : ils restent en mémoire le temps
- * de la connexion (`DemoLogin`), résolus par l'hôte depuis une référence à usage unique.
- */
 
 export type DemoDevice = 'desktop' | 'mobile';
 

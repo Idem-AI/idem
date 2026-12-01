@@ -297,7 +297,6 @@ export class TopbarComponent {
   private readonly billing = inject(BillingService);
   private readonly router = inject(Router);
 
-  // Lu par le gabarit : protégé plutôt que privé.
   protected readonly projects = inject(CurrentProjectService);
 
   /** Vrai quand une barre latérale accompagne cette barre du haut. */
@@ -344,8 +343,6 @@ export class TopbarComponent {
   });
 
   constructor() {
-    // Montée sur toutes les pages : c'est le bon endroit pour charger une fois
-    // les droits, le catalogue et la liste des projets.
     if (!this.billing.me()) this.billing.loadMe().subscribe();
     if (!this.billing.catalog()) this.billing.loadCatalog().subscribe();
     this.projects.load().subscribe({ error: () => undefined });

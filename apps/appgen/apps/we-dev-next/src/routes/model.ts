@@ -9,7 +9,6 @@ import {
 
 const router = Router();
 
-// Le catalogue est relu à chaque requête : il suit le modèle choisi à chaud.
 router.get('/', (req: Request, res: Response) => {
   return res.json(getPublicModelConfig());
 });

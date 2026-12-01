@@ -1,11 +1,3 @@
-/**
- * Les polices d'un site, devenues une typographie de marque — et trois propositions.
- *
- * Une police relevée sur un site n'est pas toujours disponible pour nos rendus : une police
- * commerciale ou auto-hébergée ne se charge pas depuis Google Fonts. On la garde si elle y est ;
- * sinon on propose la plus proche de sa catégorie (serif, sans, géométrique, affichage, mono),
- * et on le dit. Les accords viennent d'un catalogue écrit à la main, pas d'un modèle.
- */
 import { buildGoogleFontsHref } from '../design/google-fonts';
 
 export type FontCategory = 'serif' | 'sans' | 'geometric' | 'display' | 'mono' | 'handwriting';

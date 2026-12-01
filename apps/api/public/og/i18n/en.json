@@ -26,11 +26,6 @@
       "title": "Put your business online in one click",
       "subtitle": "Domain, security certificate and hosting on African servers, no DevOps required."
     },
-    "idomain": {
-      "eyebrow": "iDomain",
-      "title": "Your name, online",
-      "subtitle": "**Paid by mobile money**, registered in your name, connected to your site and secured with HTTPS — with no technical setup at all."
-    },
     "ivision": {
       "eyebrow": "iVision",
       "title": "Your visuals and videos, on brand",
@@ -85,11 +80,6 @@
       "eyebrow": "Idem Builders",
       "title": "Built with IDEM, carried by Africa",
       "subtitle": "The programme that showcases African projects run with IDEM: visibility, discounts and bonuses."
-    },
-    "competitions": {
-      "eyebrow": "IDEM Competitions",
-      "title": "Competitions judged fairly",
-      "subtitle": "Applicant portal, applications read in full with quoted evidence, a report per application. Your jury decides."
     }
   }
 }

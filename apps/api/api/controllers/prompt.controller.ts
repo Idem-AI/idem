@@ -87,8 +87,6 @@ Strict rules:
 
       const improvedPrompt = await promptService.runPrompt(
         {
-          // Étage mécanique : reformuler et proposer une idée sont des tâches
-          // de forme. Le modèle vient du catalogue, pas d'une chaîne en dur.
           provider: LLMProvider.OPENROUTER,
           modelName: ROLE_MODELS.mechanical,
           fallbackModels: TEXT_FALLBACK_MODELS,
@@ -127,8 +125,6 @@ Strict rules:
 
       const idea = await promptService.runPrompt(
         {
-          // Étage mécanique : reformuler et proposer une idée sont des tâches
-          // de forme. Le modèle vient du catalogue, pas d'une chaîne en dur.
           provider: LLMProvider.OPENROUTER,
           modelName: ROLE_MODELS.mechanical,
           fallbackModels: TEXT_FALLBACK_MODELS,

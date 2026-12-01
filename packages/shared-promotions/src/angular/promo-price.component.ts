@@ -64,7 +64,6 @@ export class PromoPriceComponent {
   /** Libellés pour les lecteurs d'écran, dans la langue de la page. */
   protected readonly labels = computed(() => srLabels());
 
-  /** Article du catalogue des promotions (`pack.lancement`, `deliverable.business_plan`…). */
   readonly item = input<string | null>(null);
   /** Prix de référence en F CFA. */
   readonly xaf = input.required<number>();

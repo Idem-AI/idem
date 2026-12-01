@@ -20,7 +20,6 @@ export interface FilmBrand {
   art?: string;
   /** Balises `<link>`/`<style>` des polices (à embarquer avec `embeddedFontCss`). */
   fontLinks: string;
-  /** L'identifiant de la DA de la charte (catalogue des DA) : le catalogue vidéo ne sert que ses nœuds. */
   styleId?: string;
   /** Les motifs déposés avec la charte (adresse, tuile, encre, fond) : le film en pose quand une scène le gagne. */
   patterns?: { url: string; tile: number; ink: string; ground: string; kind?: string }[];

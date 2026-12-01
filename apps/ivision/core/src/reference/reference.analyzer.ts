@@ -562,7 +562,6 @@ export interface ReferenceImage {
   structure: 'photo' | 'type' | 'fact' | 'quote';
   hasPhoto: boolean;
   texts: ReferenceText[];
-  /** La composition décrite pour le compositeur. */
   description: string;
   /** Les zones du modèle en % de la toile (photo, titre, prix, logo, bandeau, forme…) : l'auteur les reproduit. */
   zones?: Array<{ role: string; x: number; y: number; w: number; h: number }>;

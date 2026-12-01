@@ -2,13 +2,6 @@ import { randomUUID } from 'crypto';
 import mongoose, { Schema, Document } from 'mongoose';
 import { CustomFontModel } from '../models/custom-font.model';
 
-/**
- * Bibliothèque de polices importées, par utilisateur.
- *
- * Les fichiers vivent dans le bucket ; ce document n'en garde que le catalogue,
- * pour que la police reste proposée dans « Personnaliser » d'un projet à
- * l'autre sans être re-téléversée à chaque fois.
- */
 
 export interface CustomFontDocument extends Omit<CustomFontModel, 'id'>, Document<string> {
   _id: string;

@@ -1,21 +1,11 @@
 import type { SeoLocale } from './ecosystem';
 
-/**
- * Les images de partage (Open Graph / X), une par page et par langue.
- *
- * Elles sont dessinées par l'API à partir d'un gabarit HTML
- * (`apps/api/public/og/template.html`), de textes par langue
- * (`apps/api/public/og/i18n/<langue>.json`) et d'une illustration africaine
- * par clé (`apps/api/public/og/illustrations/<clé>.svg`). Ajouter une clé ici
- * oblige à écrire ses textes et son dessin : `npm run seo:check` le vérifie.
- */
 export const OG_KEYS = [
   'home',
   'business',
   'simulator',
   'icode',
   'ideploy',
-  'idomain',
   'ivision',
   'pricing',
   'about',
@@ -25,7 +15,6 @@ export const OG_KEYS = [
   'contact',
   'beta',
   'builders',
-  'competitions',
   'legal',
   'not-found',
 ] as const;

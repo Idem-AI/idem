@@ -1,9 +1,3 @@
-/**
- * Les VISUELS d'iVision : le compositeur du moteur partagé (`core/src/visual`), le même
- * qu'IDEM — les mots et la photo, puis la page composée, mesurée et réparée par le moteur de
- * génération graphique (@idem/graphic-engine) — sur la marque de l'utilisateur. Une image modèle en impose la structure et la
- * composition ; une photo de l'utilisateur remplace la photo de banque.
- */
 import crypto from 'crypto';
 import type { CreativityLevel } from '../../../core/src/creativity/levels';
 import { coreHost } from '../../../core/src/runtime/host';

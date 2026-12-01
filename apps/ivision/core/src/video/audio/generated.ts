@@ -62,10 +62,6 @@ function cacheFile(kind: string, parts: unknown[]): string {
   return path.join(CACHE, `${kind}-${crypto.createHash('sha1').update(JSON.stringify(parts)).digest('hex')}.audio`);
 }
 
-/**
- * Une piste de musique générée pour le film, ou `null` (adaptateur éteint, serveur absent ou réponse inutilisable).
- * La piste est un fichier local : elle suit le chemin des pistes du catalogue maison.
- */
 export async function generatedMusic(o: { mood: ConcreteMood; durationSec: number; seed: number; bpm?: number }): Promise<MusicTrack | null> {
   const url = musicGenUrl();
   if (!url) return null;

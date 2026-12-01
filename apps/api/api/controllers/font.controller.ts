@@ -5,14 +5,6 @@ import { FontSourceId } from '../models/brand-identity.model';
 import { fontCatalogService } from '../services/font-catalog.service';
 import { InvalidFontFileError, customFontService } from '../services/customFont.service';
 
-/**
- * Catalogue de polices et import de polices propres.
- *
- * Le front ne parle à aucun fournisseur directement : la clé Google reste
- * côté serveur, et les catalogues (Google, Fontshare, Fontsource) sont mis en
- * cache une fois pour tous les utilisateurs. Les polices importées, elles, ne
- * sortent jamais du compte qui les a envoyées.
- */
 
 const KNOWN_SOURCES: FontSourceId[] = ['google', 'fontshare', 'fontsource', 'custom'];
 
@@ -44,8 +36,6 @@ export class FontController {
         message: 'Fonts retrieved successfully',
       });
     } catch (error: any) {
-      // Une source injoignable est déjà absorbée par le catalogue agrégé : si
-      // on arrive ici, c'est notre code qui a cassé, pas un fournisseur.
       logger.error('Error searching the font catalog:', { error: error.message });
       res.status(500).json({
         success: false,
@@ -55,7 +45,6 @@ export class FontController {
     }
   }
 
-  /** GET /fonts/sources — les catalogues proposés dans le filtre du front. */
   static async listSources(_req: CustomRequest, res: Response): Promise<void> {
     res.status(200).json({
       success: true,

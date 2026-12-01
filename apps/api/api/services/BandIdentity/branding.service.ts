@@ -301,11 +301,6 @@ export interface ILogoVariationStreamEvent {
   message?: string;
 }
 
-/**
- * Ce que l'agent de typographie renvoie : des NOMS de familles, et la fonderie
- * dont il pense qu'elles viennent. Ni l'un ni l'autre n'est garanti exact —
- * `resolveTypographySources` confronte les deux au catalogue réel.
- */
 interface RawTypographySet extends Omit<TypographyModel, 'primary' | 'secondary'> {
   primarySource?: string;
   secondarySource?: string;
@@ -1133,9 +1128,6 @@ export class BrandingService extends GenericService {
         steps.push({ ...page(named.stepName), execute: () => mockupPages.page(index) });
       });
 
-      // LES PAGES SOCIALES : la marque DANS l'interface de ses réseaux. Les interfaces sont des gabarits
-      // HTML versionnés (cf. `socialMockups/`), remplis par le code ; les bannières et les visuels de
-      // secours sont composés par le moteur graphique.
       steps.push(page('Social Media Creatives'));
       steps.push(page('Social Media Page Banners'));
 
@@ -1671,8 +1663,6 @@ export class BrandingService extends GenericService {
   ): Promise<ColorModel[]> {
     logger.info(`Generating colors`);
 
-    // Affine l'élément dans le lot ouvert par generateColorsAndTypography, pour
-    // que le panel admin distingue le coût des palettes de celui des typos.
     setAiUsageContext({ feature: 'branding', element: 'colors' });
 
     const steps: IPromptStep[] = [
@@ -1718,12 +1708,6 @@ export class BrandingService extends GenericService {
     return colorsResult.parsedData as ColorModel[];
   }
 
-  /**
-   * REFONTE d'un site aux polices par défaut (Inter, Roboto, Poppins…), quand l'utilisateur a répondu « oui » à
-   * « Changer de police ? » : l'IA choisit la typographie qui correspond le mieux AU PROJET (activité, cible, ton,
-   * direction artistique), avec le même rédacteur et le même catalogue que la charte. Rend la première proposition
-   * qui n'est ni une police par défaut ni une police interdite ; `null` si aucune ne convient.
-   */
   async chooseRedesignTypography(
     project: ProjectModel,
     context: { siteFonts: { display: string; body: string }; siteEvidence?: string }
@@ -1790,16 +1774,6 @@ ${context.siteEvidence ? `What the current site looks like: ${context.siteEviden
     return this.resolveTypographySources(sets, project.userId);
   }
 
-  /**
-   * Transforme les NOMS de familles proposés par l'agent en polices réellement
-   * chargeables.
-   *
-   * L'agent ne connaît que des noms ; le rendu, lui, a besoin d'une feuille de
-   * style. Tant qu'il n'y avait que Google, l'URL se devinait à partir du nom.
-   * Maintenant qu'une famille peut venir de Fontshare ou de Fontsource, il faut
-   * la retrouver dans son catalogue — et corriger la source quand l'agent s'est
-   * trompé, plutôt que d'émettre un lien qui ne chargerait rien.
-   */
   private async resolveTypographySources(
     sets: RawTypographySet[],
     userId?: string
@@ -1825,9 +1799,6 @@ ${context.siteEvidence ? `What the current site looks like: ${context.siteEviden
           secondaryFont: secondary.family,
           primary,
           secondary,
-          // Deux familles peuvent venir de deux catalogues : aucun href unique
-          // ne les couvre alors. `url` porte la feuille de la police de titre,
-          // et `brandFontLinks` émet de toute façon un lien par famille.
           url: primary.cssUrl || set.url,
         } as TypographyModel;
       })
@@ -2302,15 +2273,6 @@ ${context.siteEvidence ? `What the current site looks like: ${context.siteEviden
   // d'absence d'arbitrage partagé — c'est ce que cette section apporte.
   // --------------------------------------------------------------------------
 
-  /**
-   * Produit la direction artistique du projet (sans la persister) — CHOISIE dans le catalogue des DA, jamais rédigée.
-   *
-   * Deux appels courts : la DA (identifiant + raison du choix), puis une déclinaison par champ dans sa fiche (+ les
-   * sujets des images de la marque). Le code compose la direction mot pour mot depuis la fiche. Un identifiant hors
-   * catalogue ne passe jamais : la DA retombe sur une DA proposable, une déclinaison inconnue sur la première.
-   *
-   * `excludeStyleIds` sert la régénération : sans elle, « proposer une autre direction » rendrait la même.
-   */
   async generateArtDirection(
     userId: string,
     project: ProjectModel,
@@ -2349,15 +2311,12 @@ ${context.siteEvidence ? `What the current site looks like: ${context.siteEviden
     };
     setAiUsageContext({ feature: 'branding', element: 'art-direction' });
 
-    // 1. La DA : un identifiant du catalogue (les proposables, hors des écartées) ; 2. une déclinaison par champ dans sa
-    //    fiche, la mémoire des combinaisons déjà données évitant les doublons. Le code compose (directionFromReplies).
     const first = await ask(buildArtDirectionChoicePrompt(input)).catch(() => null);
     const chosen = getDirection(directionFromReplies(first, null, { excluded: excludeStyleIds }).styleId)!;
     const recent = (await cacheService.get<string[]>(RECENT_GRAMMARS_KEY, { prefix: 'branding' }).catch(() => null)) ?? [];
     const second = await ask(buildArtDirectionVariantsPrompt({ ...input, direction: chosen, recentCombos: recent })).catch(() => null);
     const { direction: composed, requested, styleId } = directionFromReplies(first, second, { excluded: excludeStyleIds, catalogVersion: catalog.version });
     if (requested && requested !== styleId) logger.warn('[ArtDirection] DA hors catalogue ou écartée, repli', { requested, styleId });
-    // Marque née d'un site : à quel point la DA du catalogue correspond au site, et le style du site en une phrase.
     if (input.siteEvidence && first && styleId === requested) {
       const level = String(first.siteMatch ?? '').trim().toLowerCase();
       const siteStyle = typeof first.siteStyle === 'string' ? first.siteStyle.trim().slice(0, 400) : '';
@@ -2386,8 +2345,6 @@ ${context.siteEvidence ? `What the current site looks like: ${context.siteEviden
     const branding = project.analysisResultModel?.branding;
     if (!branding) return null;
     if (!opts.force && branding.artDirection?.styleId) {
-      // Une direction choisie dans le catalogue se recompose depuis sa fiche : une fiche corrigée dans le dépôt corrige
-      // toutes les marques. Une direction d'avant le catalogue (sans déclinaisons) est rendue telle quelle.
       return branding.artDirection.variants ? recomposeArtDirection(branding.artDirection) : branding.artDirection;
     }
 

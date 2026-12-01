@@ -419,7 +419,6 @@ export function renderPageShells(options: {
   icons?: { favicon?: string; appleIcon?: string; ogImage?: string };
   /** Les langues du site, la principale en tête (par défaut : la seule `language`). */
   languages?: string[];
-  /** Un texte dans une langue (le catalogue) ; l'original quand il manque. */
   translate?: (lang: string, text: string) => string;
 }): Record<string, string> {
   const main = options.language;

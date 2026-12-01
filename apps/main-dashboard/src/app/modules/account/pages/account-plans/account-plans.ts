@@ -373,7 +373,6 @@ export class AccountPlansPage {
       .map(([code, until]) => ({ code, label: labels.get(code) ?? code, until }));
   });
 
-  /** L'offre de `?buy=` résolue contre le catalogue : nom, prix, ce qu'elle contient. */
   protected readonly intent = computed(() => {
     const wanted = this.wanted();
     const offers = this.offers();

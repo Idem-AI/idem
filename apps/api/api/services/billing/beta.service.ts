@@ -47,15 +47,6 @@ export class BetaService {
   // LISTE
   // ============================================
 
-  /**
-   * Importe une liste d'adresses.
-   *
-   * En simulation (`dryRun`), rien n'est écrit : le panel admin affiche le
-   * rapport — combien d'adresses ont un compte, combien sont en doublon,
-   * lesquelles sont invalides — et l'administrateur confirme ensuite. Importer
-   * un fichier de plusieurs centaines de lignes sans voir ce qu'il contient
-   * serait le meilleur moyen d'inviter n'importe qui.
-   */
   async importList(
     rows: BetaImportRow[],
     options: { dryRun?: boolean; addedBy?: string } = {}
@@ -340,8 +331,6 @@ export class BetaService {
     beta: { monthlyCredits: { business: number; appgen: number }; endsAt: Date | null },
     personalMessage?: string
   ): Promise<void> {
-    // Valeur mensuelle affichée dans l'invitation : calculée depuis le
-    // catalogue, jamais écrite en dur — un prix ajusté doit s'y refléter.
     const settings = await billingSettingsService.get();
     let monthlyValueXaf = 0;
 

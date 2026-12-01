@@ -119,7 +119,6 @@ export function PromoText({
   xaf: number;
   text: string;
   className?: string;
-  /** Catalogue servi par l'API (`useOffers`) et où y lire le prix : le montant écrit n'est qu'un secours. */
   offers?: OffersCatalog | null;
   source?: string | null;
   /** Garder la devise (achat de crédits) ; par défaut le montant s'écrit en crédits. */

@@ -1,11 +1,3 @@
-/**
- * CE QUE LIT LE DIRECTEUR — deux écrits courts, qui guident le CHOIX dans le catalogue (aucune page n'est écrite par
- * un modèle depuis la 2.7) :
- *
- *   le LANGAGE VISUEL de la marque   écrit UNE fois par marque, gardé et repris par tous ses livrables ;
- *   le PLAN du document              une idée et une ligne par page (documents de plusieurs pages, crans hauts),
- *                                    précédé de l'EXPLORATION (quatre pistes, le code en retient une).
- */
 import type { DocumentType } from '../contracts/common';
 import type { SectionRole } from '../contracts/content-model';
 import type { FormatDef } from '../design-system/formats';

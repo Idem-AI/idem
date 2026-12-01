@@ -52,7 +52,6 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const TEST_USER = `sandbox-check-${Date.now()}`;
 const TEST_EMAIL = 'sandbox@idem.africa';
 
-/** Recharge à 500 F : le plus petit montant du catalogue qui accorde des crédits. */
 const PRODUCT = 'recharge-boost';
 const EXPECTED_CREDITS = 25;
 

@@ -279,7 +279,6 @@ async function main() {
     check('/continue sans projet : on dit d’ouvrir le projet', /ouvrez iCode depuis votre projet/.test(resumed.text), resumed.text);
   }
 
-  // Relire le site d'origine (/rescan) et le catalogue des capacités lu par les agents.
   {
     const born = { id: 'p-born', name: 'EK', analysisResultModel: { branding: { siteSource: { url: 'https://ek.example.cm/' } } } } as unknown as DispatchInput['projectData'];
     check('agent : relecture reconnue', readIntent({ intent: 'rescan', confidence: 0.9 })?.intent === 'rescan');

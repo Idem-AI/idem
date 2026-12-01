@@ -18,13 +18,6 @@ import { Request } from 'express';
  * User-Agent de sa victime.
  */
 
-/**
- * En-tête par lequel un serveur satellite (AppGen, iVision, iDomain, iDeploy)
- * transmet le User-Agent du navigateur dont il relaie le cookie. Sans lui,
- * l'API verrait celui d'axios ou de fetch et croirait à un autre appareil.
- * Lui faire confiance n'ouvre rien : le User-Agent est de toute façon déclaré
- * par le client.
- */
 export const CLIENT_UA_HEADER = 'x-idem-client-user-agent';
 
 /** User-Agent du navigateur à l'origine de la requête. */

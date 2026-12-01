@@ -1,17 +1,3 @@
-/**
- * REGISTRE DES PROMPTS DE SECTION — le point d'entrée unique.
- *
- * Une section n'existe pour le générateur que si elle a une entrée ici. Le
- * catalogue (`structure/section-catalog.ts`) dit ce qu'une structure peut
- * contenir ; ce registre dit comment chacune de ces sections est écrite. Les
- * deux sont vérifiés l'un contre l'autre par `npm run check:prompts` : une
- * section au catalogue sans prompt retomberait sur une consigne générique,
- * exactement le défaut que ce module supprime.
- *
- * Une sortie : `composeBrief()`, la consigne de CONTENU de la section. Le modèle
- * produit du contenu structuré ; la page est composée par le moteur graphique
- * (@idem/graphic-engine), qui ne demande jamais de mise en page à un modèle.
- */
 
 import { audienceLens } from './audience-lens.prompt';
 import {

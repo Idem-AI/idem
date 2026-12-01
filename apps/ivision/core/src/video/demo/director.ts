@@ -1,14 +1,3 @@
-/**
- * LE RÉALISATEUR D'UNE DÉMO D'APP — de l'application à un storyboard prêt pour le pipeline ordinaire du moteur.
- *
- *   session isolée → connexion (compte de démo, par le code) → cartes des pages → scénario (UN appel)
- *   → captures scène par scène → minutage → storyboard : écran d'ouverture, puis pour chaque fonction une carte d'étape
- *     (scène ordinaire du compositeur) et son écran (scène `demo`), enfin la carte de fin (signature de la marque).
- *
- * Le pipeline (`createVideo`) reprend ensuite le film comme les autres : voix, musique, sons, assemblage par le
- * compositeur (les scènes d'écran dans leur cadre), contrôle, rendu. Le storyboard ordinaire (et son appel) est sauté.
- * Le compte de démo n'est demandé à l'hôte qu'au moment de la connexion, puis oublié ; la session est toujours fermée.
- */
 import logger from '../../runtime/logger';
 import type { FilmCallContext, ModelRun } from '../agents';
 import type { MediaStorage } from '../assets/media';

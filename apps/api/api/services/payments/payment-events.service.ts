@@ -13,24 +13,6 @@ import { PaymentEventSource, PaymentEventType, PaymentTransactionModel } from '.
 import { PaymentEvent } from '../../schemas/payment.schema';
 import { getTraceContext } from '../../utils/trace.util';
 
-/**
- * Journal d'une transaction : un seul point d'écriture pour les trois
- * destinations d'un même événement.
- *
- *  1. **La base** (`payment_events`) — la timeline que lit le panel admin. Elle
- *     répond à « où en est ce paiement et pourquoi s'est-il arrêté là ».
- *  2. **Les logs** (`logs/payments.log`, collectés par Promtail) — la
- *     corrélation avec le reste de la requête via `requestId`.
- *  3. **Les métriques Prometheus** — les alertes.
- *
- * Écrire aux trois endroits depuis chaque appelant garantirait qu'ils finissent
- * par diverger : un cas d'erreur journalisé mais non compté, une métrique
- * incrémentée sans trace. Ici l'appelant décrit l'événement une fois.
- *
- * Aucune écriture n'est jamais bloquante pour le paiement lui-même : si la
- * timeline échoue, on le signale mais on n'échoue pas la transaction — perdre
- * une ligne de journal est moins grave que perdre un encaissement.
- */
 
 /** Clés dont la valeur ne doit jamais atterrir dans un journal. */
 const SENSITIVE_KEYS = [

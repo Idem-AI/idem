@@ -67,7 +67,6 @@ export class PaySectionComponent {
   readonly lang = input<string | null>(null);
   /** Lien du bouton « Commencer gratuitement » ; sans lien, pas de bouton. */
   readonly ctaHref = input<string | null>(null);
-  /** Libellé du bouton, quand « Commencer gratuitement » ne convient pas (iDomain : « Chercher mon nom »). */
   readonly ctaLabel = input<string | null>(null);
 
   protected readonly operators = PAYMENT_OPERATORS;

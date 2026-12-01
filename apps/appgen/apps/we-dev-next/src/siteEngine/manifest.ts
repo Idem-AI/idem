@@ -1,13 +1,3 @@
-/**
- * Opération A, volet structure : le manifeste du site.
- *
- * Un appel, une réponse JSON : les pages, et pour chacune ses sections décrites
- * en une ou deux phrases (ce qu'elles montrent, ce qu'elles disent), le visuel
- * qu'elles attendent et les composants optionnels dont elles ont besoin.
- * Aucune section type, aucun gabarit : l'architecte décide de tout ce qui
- * compose le site. Le code ne contrôle que la forme (chemins, identifiants,
- * valeurs permises) et en tire les noms de fichiers.
- */
 
 import { ChatLogger } from '../utils/logger.js';
 import { OPTIONAL_MODULES } from './catalog.js';
@@ -59,7 +49,6 @@ export interface SiteManifest {
   action?: { label: string; href: string };
   header: string;
   footer: string;
-  /** Composants optionnels du catalogue utilisés par le site. */
   components: string[];
   /** Dépendances fonctionnelles demandées (liste fermée). */
   dependencies: string[];
@@ -173,16 +162,6 @@ export function completeCoverage(manifest: SiteManifest, coverage: Coverage, pag
   return { ...manifest, pages };
 }
 
-/**
- * LES COMPOSITIONS — le vocabulaire fermé dans lequel l'architecte choisit la forme de chaque section. Ce n'est
- * pas un gabarit (rien n'est écrit à la place de l'auteur) : c'est la contrainte qui empêche un site de devenir
- * une pile de « titre + trois cartes à icône », la forme la plus reconnaissable d'un site généré.
- *
- * Variété garantie par le code (`diversifyLayouts`) : jamais deux fois la même composition de suite, les cartes au
- * plus une fois par page, aucune composition plus de deux fois par page.
- *
- * Rangées par catégorie : l'architecte les lit par catégorie.
- */
 export const LAYOUT_CATEGORIES = {
   hero: ['Ouvertures de page', 'Page openers'],
   content: ['Contenu et récit', 'Content and story'],
@@ -527,11 +506,6 @@ Forme : { "slug": "", "source": "p0", …, "sections": [ { "id": "hero", "source
 Shape: { "slug": "", "source": "p0", …, "sections": [ { "id": "hero", "sources": ["p0.s0", "p2.s1"], "brief": "…", "visual": "photo", "layout": "…" }, … ] }`;
 }
 
-/**
- * Les compositions qui remplacent la forme qu'avait un contenu sur l'ancien site (`oldShapeOf`, inventory.ts). Rien
- * qui exige des faits que le contenu n'a pas (chiffres, avis, prix) : seulement d'autres façons de montrer la même
- * chose. Une galerie et un formulaire restent ce qu'ils sont (la mosaïque du catalogue n'est déjà pas une grille).
- */
 const DEPARTURES: Partial<Record<string, LayoutId[]>> = {
   cards: ['bento', 'feature-rows', 'list-rows', 'feature-tabs'],
   features: ['bento', 'list-rows', 'feature-tabs', 'feature-rows'],

@@ -1,18 +1,6 @@
-/**
- * DesignSpec — ce qui est gardé d'une page : le CODE écrit par l'auteur (HTML Tailwind), avec ses clés
- * `{{…}}` et ses primitives encore en place.
- *
- * Rejouer ce code avec un contenu retouché refait la page sans modèle (textes, chiffres, photo) ; une retouche
- * ÉCRITE (« titre plus grand ») le donne à l'auteur avec la consigne. Les plans de la version 1 (arbres de
- * primitives typées) ne se rejouent plus : une page de cette époque est réécrite.
- *
- * Les jetons nommés (espaces, rayons, densité…) restent : ils décrivent les directions artistiques du catalogue
- * et l'échelle de la marque (`design-system/tokens`).
- */
 import { z } from 'zod/v4';
 import { CreativityLevel, DocumentType, FormatId, Id } from './common';
 
-// ── Jetons (catalogue de directions, échelle de la marque) ───────────────────────────────────
 
 export const Space = z.enum(['none', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']);
 export const Radius = z.enum(['none', 'sm', 'md', 'lg', 'pill']);
@@ -49,10 +37,6 @@ export const SectionSpec = z.strictObject({
   bible: z.string().max(2400).optional(),
   /** Le cran qui l'a écrite. */
   level: CreativityLevel.optional(),
-  /**
-   * La disposition retenue par le compositeur : sa version et sa configuration (opaque pour le moteur) — une retouche
-   * écrite part de cette configuration au lieu de refaire la page.
-   */
   catalog: z
     .strictObject({
       version: z.string().max(60),

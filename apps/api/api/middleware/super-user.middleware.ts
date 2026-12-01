@@ -26,10 +26,6 @@ export function requireSuperUser(req: CustomRequest, res: Response, next: NextFu
   next();
 }
 
-/**
- * Accès administrateur : clé interne (`X-API-Key`, panel d'administration
- * serveur à serveur) OU session d'un super user.
- */
 export function requireAdminAccess(req: CustomRequest, res: Response, next: NextFunction): void {
   if (req.headers['x-api-key']) {
     verifyApiKey(req, res, next);

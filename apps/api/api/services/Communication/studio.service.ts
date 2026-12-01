@@ -659,10 +659,6 @@ export class StudioService {
 
   // ---- Images jointes -----------------------------------------------------
 
-  /**
-   * Les images annoncées par le client, gardées seulement si elles viennent du dossier d'atelier
-   * de CE projet : une adresse arbitraire ferait télécharger n'importe quoi au compositeur.
-   */
   private acceptAttachments(
     userId: string,
     projectId: string,

@@ -18,8 +18,6 @@ import { v4 as uuidv4 } from 'uuid';
 import logger from '../../config/logger';
 import { ProjectModel } from '../../models/project.model';
 import { projectService } from '../project.service';
-// Les tarifs de simulation viennent du catalogue de facturation : un prix ne
-// doit exister qu'à un seul endroit.
 import { billingService } from '../billing.service';
 import {
   BlackSwanEvent,
@@ -324,14 +322,6 @@ export class SimulationService {
   async getPricing(origin: SimulationOrigin): Promise<SimulationPricing> {
     const fromIdem = origin === 'idem-project';
 
-    /**
-     * Correspondance entre les niveaux du moteur et les produits du catalogue.
-     *
-     * Le moteur connaît trois niveaux (`run`, `pack`, `report`) ; le catalogue
-     * porte les prix. Les offres Essentielle et Approfondie existent au
-     * catalogue mais restent inactives tant que le pipeline ne différencie pas
-     * la profondeur — elles n'apparaissent donc pas ici.
-     */
     const plans: { tier: SimulationTier; productCode: string; includes: string[]; recommended: boolean }[] = [
       {
         tier: 'run',

@@ -23,10 +23,6 @@ export type PreviewToEditor =
   | { type: 'ivision:playable' }
   | ({ type: 'ivision:picked'; key: string; t: number } & ScenePoint);
 
-/**
- * Un endroit POINTÉ dans l'aperçu : l'instant dans la scène (s), la zone (fractions du cadre de la vidéo) et ce
- * qu'elle couvre, relevé par l'aperçu lui-même (rôles du catalogue : `title`, `media`… ; textes visibles).
- */
 export interface ScenePoint {
   at: number;
   zone: { x: number; y: number; w: number; h: number };

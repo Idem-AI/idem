@@ -32,14 +32,6 @@ export const BRAND = {
   fontStack: "'Vilevile', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
 } as const;
 
-/**
- * Échappe une valeur avant insertion dans le HTML.
- *
- * Les modèles interpolent des données saisies par des humains : un nom
- * d'entreprise contenant `<` cassait la mise en page, et un message
- * personnalisé rédigé dans le panel admin pouvait injecter du balisage dans un
- * message signé IDEM. Aucune interpolation ne doit se passer de cette fonction.
- */
 export function escapeHtml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

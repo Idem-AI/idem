@@ -84,7 +84,6 @@ export interface BillingMe {
   /** Le modèle au portefeuille : solde en francs, forfaits, droits prépayés. */
   offer?: WalletOffer;
   walletXaf?: number;
-  /** Crédits offerts par un programme (iÉlan, cohorte) : à part du portefeuille, utilisés avant lui. */
   programs?: { programId: string; name: string; sponsor: string; balanceXaf: number; endsAt: string }[];
   subscriptions: EngineSubscription[];
   passes: ActivePass[];

@@ -1,17 +1,3 @@
-/**
- * Agent « direction artistique » — il CHOISIT, il n'écrit pas.
- *
- * Décision du 11/11/2026 : la direction artistique d'une marque vient TOUJOURS du catalogue des DA
- * (module `directions` du moteur graphique) ; le modèle n'invente aucun élément de direction. Deux appels courts :
- *
- *   1. le choix de la DA : un identifiant du catalogue, et la raison du choix pour CETTE marque (texte montré dans la
- *      charte, ce n'est pas un élément de direction) ;
- *   2. le choix des déclinaisons : pour chaque champ (formule, mots-clés, grille, blanc, geste signature, recettes,
- *      couleur, typographie, image, dispositifs graphiques), l'identifiant d'une déclinaison rédigée d'avance ; et les
- *      SUJETS des images de la marque (ce qu'on photographie : son activité, pas un style).
- *
- * Le code compose ensuite la direction mot pour mot depuis la fiche (`art-direction.compose.ts`).
- */
 import { buildStyleCatalogBrief } from '../../../brand/artDirection.catalog';
 import type { DirectionNode } from '@idem/graphic-engine';
 
@@ -58,7 +44,6 @@ ${input.siteEvidence.slice(0, 2400)}
  */
 const SITE_MATCH_FIELDS = `, "siteStyle": "ONE sentence IN FRENCH describing the site's own visual style as it is (layout, type, colour use, imagery)", "siteMatch": "close|partial|distant — how faithfully the chosen catalogue direction describes what the site shows"`;
 
-/** Appel 1 : la DA du catalogue. */
 export function buildArtDirectionChoicePrompt(input: ArtDirectionPromptInput): string {
   const excluded = (input.excludeStyleIds || []).filter(Boolean);
   return `<role>Art director in a branding studio. You pick the visual stance of a brand for the next three years, FROM A CATALOGUE.</role>

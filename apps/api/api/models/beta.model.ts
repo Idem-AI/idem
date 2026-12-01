@@ -1,15 +1,3 @@
-/**
- * Programme bêta premium.
- *
- * Une liste d'adresses, tenue par l'équipe, qui ouvre gratuitement les offres
- * les plus complètes jusqu'à une date décidée dans le panel admin.
- *
- * Le point délicat est l'ordre des événements : une adresse peut être ajoutée
- * **avant** que la personne ait un compte IDEM. Le programme doit donc
- * fonctionner dans les deux sens — on invite ceux qui ont déjà un compte, et
- * on reconnaît les autres à l'inscription. D'où un statut explicite plutôt
- * qu'un simple drapeau.
- */
 
 export type BetaTesterStatus =
   /** Adresse enregistrée, aucun compte IDEM ne lui correspond encore. */

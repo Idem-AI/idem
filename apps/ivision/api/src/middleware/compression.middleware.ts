@@ -1,18 +1,3 @@
-/**
- * Compression HTTP des réponses.
- *
- * Les réponses JSON de l'API — listes de projets, business plans, chartes,
- * catalogues — partaient en clair : sur un lien à bas débit, c'est la part
- * d'attente la plus coûteuse, pour un contenu qui se compresse typiquement à
- * un huitième de sa taille.
- *
- * LE POINT DÉLICAT : les flux SSE (`text/event-stream`). La compression met en
- * tampon pour avoir de quoi compresser ; appliquée à un flux, elle retiendrait
- * les événements au lieu de les livrer au fil de l'eau, et toutes les
- * générations suivies en direct se figeraient. Le filtre ci-dessous les exclut
- * explicitement — c'est la raison d'être de ce fichier plutôt qu'un
- * `app.use(compression())` nu.
- */
 import compression from 'compression';
 import type { Request, Response } from 'express';
 

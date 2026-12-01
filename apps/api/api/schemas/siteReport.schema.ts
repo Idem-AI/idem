@@ -1,9 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-/**
- * Un site signalé par un visiteur (bouton « Signaler ce site » des sites gratuits Graine, ou formulaire de
- * contact, sujet `report`). Le panel admin-console traite la file : examen, mise en veille, clôture.
- */
 export interface SiteReportModel {
   reportId: string;
   /** Adresse du site signalé, telle que le bouton l'a envoyée (`monsite.ideploy.site`). */

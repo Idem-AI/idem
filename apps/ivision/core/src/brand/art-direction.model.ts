@@ -114,9 +114,7 @@ export interface ArtDirectionColor {
  */
 export interface ArtDirectionModel {
   id?: string;
-  /** Style du catalogue sur lequel la direction s'ancre. */
   styleId: ArtDirectionStyleId;
-  /** Nom lisible du style (repris du catalogue). */
   styleName: string;
   /** Formule courte de la direction, propre à CETTE marque. */
   tagline: string;
@@ -143,18 +141,10 @@ export interface ArtDirectionModel {
    */
   imagePromptModifier: string;
 
-  /** Les déclinaisons du catalogue retenues pour cette marque, par champ (`grid: 'g2'`…) : la direction se recompose d'elles. */
   variants?: Record<string, string>;
-  /** La version du catalogue des DA au moment du choix. */
   catalogVersion?: string;
-  /** Les sources d'inspiration de la DA (catalogue), montrées dans la charte. */
   inspirations?: Array<{ title: string; author: string; year?: number; note: string; url?: string }>;
 
-  /**
-   * Marque née d'un site (iVision, iCode, iDeploy) : ce que le site montre de lui-même, et à quel point la DA retenue
-   * du catalogue lui correspond. « distant » = aucune DA du catalogue n'est vraiment la sienne : la charte reste
-   * tenue par les couleurs, les polices et le relevé du site (`branding.siteSource.evidence`).
-   */
   siteMatch?: { level: 'close' | 'partial' | 'distant'; siteStyle: string };
 
   createdAt?: Date;

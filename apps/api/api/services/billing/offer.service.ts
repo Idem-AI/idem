@@ -10,7 +10,7 @@ import {
 } from '../../models/offer.model';
 import { BillingPurchase } from '../../schemas/billing.schema';
 import { UnlockTier } from '../../schemas/offer.schema';
-import { domainExtension, idomainClient } from '../idomain/idomain.client';
+import { domainExtension, domainsvcClient } from '../domainsvc/domainsvc.client';
 import { creditLedgerService } from './credit-ledger.service';
 import { deployMeterService } from './deploy-meter.service';
 import { entitlementsService } from './entitlements.service';
@@ -164,9 +164,8 @@ export class OfferService {
       return { ok: false, error: 'project_required', message: 'Choisissez le projet auquel appliquer le pack.' };
     }
     if (request.code === 'lancement_domaine') {
-      // Les extensions proposées dans un pack sont celles qu'iDomain vend au coût (seule source des prix).
       const ext = request.domain ? domainExtension(request.domain) : null;
-      const catalog = await idomainClient.catalog();
+      const catalog = await domainsvcClient.catalog();
       if (!ext || !catalog[ext]?.packXaf) {
         const offered = Object.keys(catalog).filter((t) => catalog[t].packXaf).map((t) => `.${t}`).join(' ou ') || '.com';
         return { ok: false, error: 'invalid_domain', message: `Indiquez un nom de domaine en ${offered}.` };
@@ -183,10 +182,9 @@ export class OfferService {
 
     await this.applyLancement(userId, request.projectId!, 'pack');
     if (request.code === 'lancement_domaine') {
-      // Payé ici avec le pack, enregistré par iDomain. La référence (le débit) rend l'appel rejouable sans double commande.
       const reference = `pack:${spend.ledgerEntryId ?? `${userId}:${Date.now()}`}`;
       try {
-        await idomainClient.prepaidOrder({ userId, domain: request.domain!.trim().toLowerCase(), reference, source: 'pack' });
+        await domainsvcClient.prepaidOrder({ userId, domain: request.domain!.trim().toLowerCase(), reference, source: 'pack' });
       } catch (error) {
         logger.error('billing.pack_domain_failed', { event: 'billing.pack_domain_failed', alert: 'critical', userId, domain: request.domain, reference, error });
       }

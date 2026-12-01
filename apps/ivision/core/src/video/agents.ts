@@ -11,15 +11,6 @@ import type { AgentCall, AgentCallOptions } from '../creativity/orchestrator';
 import { atLeast, CreativityLevel } from '../creativity/levels';
 import { estimateTokens } from './request/facts';
 
-/**
- * Les rôles du film (modèle et plafond de sortie décidés par l'hôte) :
- *   video.concept / planner / reviser  concevoir (direction, storyboard, retouche écrite) ;
- *   video.sampler                       écrire beaucoup de variantes de scène, vite et peu cher (échantillonnage) ;
- *   video.author                        écrire et réécrire une scène difficile (le modèle de qualité du cran) ;
- *   video.judge-vlm                     départager deux finalistes sur image (optionnel, questions fermées) ;
- *   video.teacher                       hors ligne : fabriquer des scènes de référence (bibliothèque) ;
- *   video.template                      choisir dans le catalogue vidéo (thème, gabarits, animations, transitions) : JSON court.
- */
 export type FilmRole = 'video.concept' | 'video.concept-explore' | 'video.planner' | 'video.author' | 'video.reviser' | 'video.sampler' | 'video.judge-vlm' | 'video.teacher' | 'video.template';
 
 export interface ModelRun {

@@ -76,26 +76,6 @@ interface CatalogGroup {
  */
 const AUDIENCES: BusinessPlanAudience[] = ['bank', 'investor', 'grant', 'internal', 'general'];
 
-/**
- * Choix de la structure du business plan, avant sa génération.
- *
- * Le problème que cet écran règle : une banque, un fonds d'amorçage et un
- * bailleur de subvention n'attendent pas le même sommaire, et plusieurs
- * institutions imposent littéralement le leur. Un plan qui ne le suit pas est
- * renvoyé avant d'être lu.
- *
- * L'arbitrage tenu ici est celui de la qualité : on ne laisse PAS composer un
- * sommaire libre. L'utilisateur choisit un modèle réel, ou réordonne un
- * sommaire à partir d'un catalogue fermé — chaque section y arrive avec son
- * brief de contenu, son volume et ses recherches déjà écrits. Une section
- * inventée à la volée n'aurait rien de tout cela.
- *
- * L'écran pose les questions dans l'ordre où on se les pose : à qui remet-on
- * le dossier, quel modèle ce lecteur attend, quel sommaire en sort. Le
- * sommaire garde la place principale — c'est lui qui décide —, mais on n'y
- * arrive plus en comparant dix modèles à froid : le destinataire filtre la
- * liste et sélectionne aussitôt un modèle pertinent.
- */
 @Component({
   selector: 'app-business-plan-structure',
   imports: [WriteOnlyDirective, TranslateModule, StructureIllustrationComponent, IdemLoaderComponent],
@@ -160,7 +140,6 @@ export class BusinessPlanStructureComponent implements OnInit {
     return map;
   });
 
-  /** Tuiles de destinataire. Un public sans modèle au catalogue n'en a pas. */
   protected readonly audienceCards = computed<AudienceCard[]>(() => {
     const templates = this.catalog()?.templates ?? [];
     return AUDIENCES.map((audience) => ({

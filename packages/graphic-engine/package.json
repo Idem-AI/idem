@@ -17,8 +17,6 @@
     "dev": "tsc -p tsconfig.build.json --watch",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "check": "ts-node --transpile-only scripts/check.ts",
-    "check:fast": "ts-node --transpile-only scripts/check.ts --fast",
     "schemas": "ts-node --transpile-only scripts/generate-schemas.ts",
     "check:logo-director": "ts-node --transpile-only scripts/check-logo-director.ts",
     "check:photo": "ts-node --transpile-only scripts/check-photo-integrity.ts"

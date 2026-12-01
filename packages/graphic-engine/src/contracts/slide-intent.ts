@@ -1,22 +1,6 @@
-/**
- * L'INTENTION d'une page et le PLAN DE SES MÉDIAS — ce que la page doit faire COMPRENDRE et ce qu'elle doit
- * MONTRER, avant de savoir comment elle sera composée.
- *
- * Une diapositive part de l'idée à faire comprendre, pas du gabarit à remplir : trois difficultés ne sont pas
- * forcément trois cartes de paragraphes — ce peut être trois illustrations reliées, un schéma rayonnant, une
- * image forte et trois annotations. `SlideIntent` porte cette décision (la stratégie visuelle, le budget de
- * texte, l'image voulue) ; le moteur s'en sert pour CLASSER les compositions, planifier les médias et
- * mesurer la charge de texte. Il ne remplace jamais le contenu : il dit comment le montrer.
- *
- * `AssetRequirement` est un besoin de média (une photo plein cadre, une capture du produit, une icône par
- * point) ; `ResolvedAsset` est ce qu'un fournisseur a trouvé, avec sa PROVENANCE. Les sources sont essayées
- * dans un ordre fixe — utilisateur, projet, capture réelle, génération, banque, composition native — et une
- * capture de produit n'est JAMAIS générée : on ne fabrique pas une fausse interface pour faire joli.
- */
 import { z } from 'zod/v4';
 import { Id, text, Url } from './common';
 
-/** Comment la page démontre son message. Une référence de composition, jamais un gabarit imposé. */
 export const VisualStrategy = z.enum(['illustration', 'full-bleed', 'product-capture', 'diagram', 'data-visualization', 'collage', 'editorial', 'free-composition']);
 export type VisualStrategy = z.infer<typeof VisualStrategy>;
 export const VISUAL_STRATEGIES = VisualStrategy.options;

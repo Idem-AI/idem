@@ -135,8 +135,6 @@ export const BILLING_JOBS: ScheduledJob[] = [
     run: () => creditLedgerService.expireDueGrants(),
   },
   {
-    // Bêta premium : recharge mensuelle des crédits, avertissement à J-7,
-    // clôture du programme à la date décidée dans le panel admin.
     name: 'beta-program',
     intervalMs: 3600_000,
     lockTtlMs: 600_000,

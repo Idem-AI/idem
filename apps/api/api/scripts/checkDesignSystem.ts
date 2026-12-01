@@ -1,18 +1,3 @@
-/**
- * Vérification du socle de direction artistique — `npm run check:design`.
- *
- * Même rôle que `checkAgentPipeline` : le projet n'a pas de harnais de tests, et
- * ce socle est PUR (aucun réseau, aucun modèle, aucune base) mais ses
- * régressions seraient silencieuses. Un style ajouté au catalogue sans son
- * pendant dans le moteur graphique, ou une marque sombre qui ferait passer un
- * business plan en noir, ne casse rien : ça dégrade seulement les livrables,
- * sans erreur.
- *
- * Les rendus eux-mêmes (pages, visuels, cartes) sont contrôlés par le moteur :
- * `npm run check:graphic-engine` à la racine du dépôt.
- *
- *   npx ts-node --transpile-only api/scripts/checkDesignSystem.ts
- */
 
 import {
   brandFromIdem,
@@ -54,8 +39,6 @@ function check(label: string, condition: boolean, detail?: string): void {
 
 console.log(`\nCatalogue: ${ART_DIRECTION_STYLE_IDS.length} styles`);
 
-// 1. Le catalogue (que le directeur artistique choisit) et la table du moteur (que les pages lisent)
-//    parlent des MÊMES styles. Un style présent d'un seul côté retomberait en silence sur l'éditorial.
 console.log('\n[1] Catalogue et moteur graphique');
 const engineIds = Object.keys(STYLE_DATA);
 check(

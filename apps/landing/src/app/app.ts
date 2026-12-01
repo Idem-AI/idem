@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { environment } from '../environments/environment';
 
-/** La page d'accueil de l'édition communautaire : le chemin vers le tableau de bord. */
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,

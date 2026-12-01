@@ -1,15 +1,3 @@
-/**
- * L'AIGUILLAGE DES DÉROULÉS — appelé par `/api/chat` avant toute facturation, il décide si le message relève
- * d'un déroulé d'iCode, et lequel :
- *
- *   1. une RÉPONSE cliquée (`answers`) reprend le déroulé qui a posé la question ;
- *   2. une COMMANDE tapée (« /redesign monsite.com ») lance le sien ;
- *   3. sinon l'AGENT lit la demande (`intent.ts`), avec le catalogue de ce qu'iCode sait faire (`capabilities.ts`) :
- *      refonte, relecture du site d'origine, charte, mise en ligne, nom, communication, traduction, reprise — ou rien.
- *
- * `null` : la demande suit son chemin habituel (construction, retouche). Les questions sont gratuites ; chaque
- * déroulé facture lui-même, au moment où il génère vraiment.
- */
 import { ChoicesAnswer, createTextStream, INTERNAL_MARK } from './choices.js';
 import { analyzeIntent, INTENT_THRESHOLD } from './intent.js';
 import { COMMANDS, looksLikeCommand, parseCommand } from './registry.js';

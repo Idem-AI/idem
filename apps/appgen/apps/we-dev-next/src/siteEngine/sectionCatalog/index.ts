@@ -1,11 +1,3 @@
-/**
- * LES COMPOSITIONS DE SECTIONS — édition communautaire : aucune composition prête. Chaque section, l'en-tête et le pied
- * de page sont écrits par l'auteur de code (`authoring.ts`) puis vérifiés (montage avec les données du site).
- *
- * Une édition hébergée peut remplacer ce module par des compositions prêtes (même surface) : les sections dont la
- * composition est connue sont alors assemblées par le code à partir de textes rédigés en un appel par page, et la
- * retouche « une autre mise en page » passe par `restyleSection`.
- */
 import type { ReviewContext, ReviewTarget } from '../authoring.js';
 import type { FactCheck } from '../factGuard.js';
 import type { ManifestPage, ManifestSection, SiteManifest } from '../manifest.js';

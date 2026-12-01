@@ -1,17 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-/**
- * Le blog d'IDEM : articles, notes de version, annonces, événements, guides, témoignages, presse.
- *
- * Écrit depuis le panel admin (qui passe par `/internal/blog`), lu par le
- * landing (`/blog`). Un billet est écrit dans UNE langue : le landing existe en
- * français et en anglais, et chaque version ne montre que les billets de sa
- * langue — traduire un article, c'est en écrire un second.
- *
- * Le Markdown est la source ; le HTML est calculé à l'enregistrement (rendu et
- * assaini une seule fois, voir `blog.service.ts`) pour que le landing n'ait ni
- * à parser ni à faire confiance.
- */
 
 export const BLOG_LOCALES = ['fr', 'en'] as const;
 export type BlogLocale = (typeof BLOG_LOCALES)[number];

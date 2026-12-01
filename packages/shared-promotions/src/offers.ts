@@ -1,9 +1,3 @@
-/**
- * Les prix des offres, lus sur l'API IDEM (`GET /billing/offers`, public) — jamais écrits en dur
- * dans une page. L'API sert la grille effective : valeurs par défaut du fichier de tarification
- * + surcharges réglées dans le panel admin (page « Prix »). Une page qui affiche un prix passe par
- * `offerPriceXaf(offers, source)` ; sans réponse de l'API, elle garde son prix de secours.
- */
 
 /** La partie de `/billing/offers` utile aux pages de prix. */
 export interface OffersCatalog {
@@ -89,7 +83,6 @@ export function offerPriceXaf(offers: OffersCatalog | null | undefined, source: 
   }
 }
 
-/** Charge le catalogue public des offres (navigateur). `null` si l'API ne répond pas. */
 export async function fetchOffers(apiUrl: string, fetchImpl: typeof fetch | undefined = typeof fetch !== 'undefined' ? fetch.bind(globalThis) : undefined): Promise<OffersCatalog | null> {
   if (!fetchImpl) return null;
   try {

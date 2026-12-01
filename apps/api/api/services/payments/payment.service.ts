@@ -210,10 +210,6 @@ export class PaymentService {
       );
     }
 
-    // Le prix se lit dans la tarification effective du pays — le fichier de
-    // configuration, surchargé par le panel admin : fixé pour ce marché, jamais
-    // converti. Un produit sans prix dans le pays n'est pas vendu : inventer un
-    // montant serait pire que refuser.
     const local = await pricingService.priceFor(product.code, country.code);
     if (!local) {
       throw new PaymentRefusedError(

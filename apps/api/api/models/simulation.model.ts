@@ -910,13 +910,6 @@ export interface SimulationSummary {
  */
 export interface SimulationPlan {
   tier: SimulationTier;
-  /**
-   * Produit du catalogue de facturation correspondant à ce niveau.
-   *
-   * Le client s'en sert pour ouvrir le paiement : sans lui, il devrait
-   * deviner quel produit acheter à partir du niveau, et cette correspondance
-   * se retrouverait écrite à deux endroits.
-   */
   productCode: string;
   price: number;
   /** Prix non remisé, présent seulement lorsqu'une remise s'applique. */

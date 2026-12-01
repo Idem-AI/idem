@@ -48,10 +48,6 @@ export class TypographyPreviewComponent {
   );
 
   constructor() {
-    // Without this the panel silently falls back to the browser's default face:
-    // a font is only usable once its stylesheet AND its files have been fetched.
-    // `loadTypography` charge chaque famille depuis SA source — une police
-    // importée n'existe dans aucun catalogue public.
     effect(() => {
       void this.typographyService.loadTypography(this.typography());
     });

@@ -1,34 +1,3 @@
-/**
- * Vilevile — la police de marque IDEM — pour les rendus faits côté serveur.
- *
- * Les quatre moteurs de rendu (PDF des livrables, visuel social, carte de
- * visite, maquettes) chargeaient jusqu'ici la police de marque depuis Google
- * Fonts. Vilevile n'y est pas : elle est fabriquée dans `@idem/shared-styles`
- * et auto-hébergée par les applications front. Un `<link>` vers Google ne
- * chargerait donc rien, et le rendu retomberait silencieusement sur la police
- * système — exactement la panne que `google-fonts.util` a été écrite pour
- * éliminer.
- *
- * On lit donc les `.woff2` dans le paquet partagé et on les embarque en base64
- * dans le HTML. Chromium (Puppeteer) n'a alors aucune requête réseau à faire,
- * et le document sort dans la bonne typographie même hors ligne.
- *
- * La feuille `fonts.css` est reprise telle quelle, ses `unicode-range`
- * compris : refabriquer la police (`packages/shared-styles/tools/font`) suffit à
- * mettre les rendus serveur à jour, sans toucher à ce fichier.
- *
- * Le bloc emporte aussi les classes d'icônes. Les dessins de PrimeIcons sont
- * DANS Vilevile : un `<i class="pi pi-check">` se dessine donc sans rien
- * charger de plus. Le pipeline injectait jusqu'ici la feuille de PrimeIcons,
- * dont les `url()` relatives ne pouvaient pas se résoudre dans un document
- * monté par `setContent` — les icônes ne sont jamais arrivées dans un PDF.
- *
- * Le bloc publie aussi `--idem-font-tracking`, lu dans le `styles.css` du
- * paquet partagé. Vilevile porte son approche dans ses chasses : un
- * `letter-spacing` posé dans un gabarit s'AJOUTE à celle-ci au lieu de la
- * remplacer. Les gabarits expriment donc leurs approches relativement à ce
- * jeton, exactement comme les feuilles de style des applications front.
- */
 
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';

@@ -1,15 +1,3 @@
-/**
- * REPLI SEULEMENT : les fiches des DA (`src/directions`) remplacent ces entrées au
- * premier accès et ajoutent les nouvelles DA. Cette table ne sert que si aucune fiche n'a pu être lue.
- *
- * Les 20 directions artistiques d'origine, réduites à ce que le moteur LIT : un rayon, un
- * ratio typographique, un fond, et l'espace de choix (couleurs, humeurs, tensions, accents) dans lequel
- * le classement tire. Un « Design suisse » ne sort donc jamais en néon sur fond noir : la variété reste,
- * à l'intérieur du style.
- *
- * Données dérivées du catalogue de directions artistiques (les `styleId` stockés dans les projets) ; le
- * vocabulaire est celui du moteur. Pour ajouter un style : une entrée ici, et rien d'autre.
- */
 import type { Accent, ColorStrategy, Density, Tension, TypeMood } from '../../contracts/design-spec';
 
 export interface StyleData {

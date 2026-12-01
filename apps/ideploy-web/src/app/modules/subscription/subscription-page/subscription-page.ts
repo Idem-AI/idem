@@ -5,8 +5,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IdemLoaderComponent } from '@idem/shared-loader/angular';
 import { AppMeter, MeterCatalog, MeterPeriod, MeterService, MeterTier, UserDomain } from '../../../shared/services/meter.service';
 import { environment } from '../../../../environments/environment';
-import { IDOMAIN_AVAILABLE } from '@idem/shared-idomain';
-import { DomainPurchaseComponent } from '@idem/shared-idomain/angular';
+import { DOMAINSVC_AVAILABLE } from '@idem/shared-domainsvc';
+import { DomainPurchaseComponent } from '@idem/shared-domainsvc/angular';
 import { BalanceCreditsPipe, CreditsPipe, PromoBannerComponent, PromoPriceComponent, PromotionsStore } from '@idem/shared-promotions/angular';
 import { creditsOf, formatCredits, freeLabel } from '@idem/shared-promotions';
 import { IllustrationComponent } from '../../../shared/components/illustration/illustration';
@@ -147,7 +147,7 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
         }
       </div>
 
-      @if (idomainAvailable) {
+      @if (domainsvcAvailable) {
         <!-- 3. Le nom de domaine -->
         <section class="glass-card mt-8 p-5">
           <div class="flex flex-wrap items-center gap-4">
@@ -176,7 +176,7 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
           }
         </section>
         @if (buyingDomain()) {
-          <idem-domain-purchase [apiUrl]="idomainApi" [lang]="lang" [topupUrl]="topUpUrl()" (closed)="buyingDomain.set(false); reloadDomains()" (finished)="reloadDomains()" />
+          <idem-domain-purchase [apiUrl]="domainsvcApi" [lang]="lang" [topupUrl]="topUpUrl()" (closed)="buyingDomain.set(false); reloadDomains()" (finished)="reloadDomains()" />
         }
       }
     } @else if (!error()) {
@@ -185,7 +185,7 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
   `,
 })
 export class SubscriptionPageComponent implements OnInit {
-  protected readonly idomainAvailable = IDOMAIN_AVAILABLE;
+  protected readonly domainsvcAvailable = DOMAINSVC_AVAILABLE;
   private readonly meters = inject(MeterService);
   private readonly translate = inject(TranslateService);
 
@@ -229,9 +229,8 @@ export class SubscriptionPageComponent implements OnInit {
   protected readonly view = signal<{ meters: AppMeter[]; walletXaf: number; daysCovered: number | null } | null>(null);
   protected readonly catalog = signal<MeterCatalog | null>(null);
   protected readonly orders = signal<UserDomain[]>([]);
-  /** La fenêtre d'achat d'un nom (iDomain, sans quitter iDeploy). */
   protected readonly buyingDomain = signal(false);
-  protected readonly idomainApi = environment.services.idomain.api;
+  protected readonly domainsvcApi = environment.services.domainsvc.api;
   protected readonly lang = this.translate.currentLang || this.translate.getDefaultLang() || 'fr';
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal<string | null>(null);

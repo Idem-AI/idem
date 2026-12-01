@@ -1,23 +1,3 @@
-/**
- * Réparation d'un déploiement iDeploy en échec — un agent du runtime IDEM.
- *
- * iDeploy a déjà épuisé le gratuit : son catalogue d'échecs connus et ses
- * rattrapages déterministes (lockfile, tas Node, variables, miroir…). Ce qui
- * arrive ici est la longue traîne, et la méthode est celle du reste de la
- * plateforme :
- *
- *   - un contexte COMPACT, préparé et expurgé côté iDeploy (extrait d'erreur
- *     filtré, plan de build, arborescence, quelques fichiers, NOMS des
- *     variables — jamais leurs valeurs) : quelques milliers de tokens ;
- *   - une sortie JSON contrainte (`jsonMode`) et un contrôle DÉTERMINISTE de sa
- *     forme : un verdict illisible fait escalader d'un cran, une fois ;
- *   - l'étage le plus bas d'abord (`repair` → XS). Le vrai contrôle de la
- *     réparation est la reconstruction réelle côté iDeploy : quand elle échoue,
- *     la deuxième tentative part à l'étage raisonnement, avec ce qui a été
- *     essayé et ce que cela a donné ;
- *   - un budget de run, et un cache par empreinte : le même échec, rencontré
- *     de nouveau, ne repaie pas de tokens.
- */
 
 import crypto from 'crypto';
 import { z } from 'zod';

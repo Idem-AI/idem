@@ -45,7 +45,6 @@ export interface ReconcileReport {
 export class PaymentReconcilerService {
   /** Un passage complet. Appelé chaque minute par le planificateur. */
   async run(): Promise<ReconcileReport> {
-    // Les demandes du panel admin (revérifier, relancer, livrer, rembourser), écrites en base.
     await paymentAdminActionsService.process().catch((error) => logger.error('payment.admin_actions_failed', { event: 'payment.admin_actions_failed', error }));
     await paymentAdminActionsService.publishHealth().catch((error) => logger.warn('payment.health_publish_failed', { event: 'payment.health_publish_failed', error }));
     const [polled, refulfilled, stuck] = [
@@ -147,12 +146,6 @@ export class PaymentReconcilerService {
     });
   }
 
-  /**
-   * Relance forcée d'une transaction, depuis le panel admin.
-   *
-   * Court-circuite l'échéance de relecture : un agent au téléphone avec un
-   * client ne va pas attendre le prochain cycle.
-   */
   async forceRecheck(reference: string): Promise<void> {
     const transaction = await PaymentTransaction.findOne({ reference }).select('_id').lean();
     if (!transaction) throw new Error(`Paiement ${reference} introuvable`);

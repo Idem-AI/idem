@@ -5,25 +5,6 @@ import { EmailLog } from '../../schemas/emailLog.schema';
 import { emailLogoAttachments } from './email-logo';
 import { senderAddress, senderForTemplate, type EmailSender } from './email-sender';
 
-/**
- * Envoi des e-mails transactionnels.
- *
- * Ces messages ne sont pas du confort : ils portent un reçu de paiement, une
- * relance avant coupure d'accès, une invitation à la bêta. Trois propriétés en
- * découlent.
- *
- * **Un envoi manqué se voit.** Chaque tentative laisse une ligne dans
- * `email_logs` et une métrique ; le panel admin peut donc répondre à « cet
- * utilisateur a-t-il bien reçu son invitation ? ».
- *
- * **Un envoi manqué ne casse rien.** `send()` ne lève jamais : un paiement
- * encaissé ne doit pas échouer parce que le serveur SMTP est indisponible.
- * L'appelant reçoit un résultat, et l'incident reste visible dans le journal.
- *
- * **Trois tentatives, espacées.** La plupart des échecs SMTP sont temporaires
- * (limite de débit, coupure réseau) ; réessayer résout la majorité d'entre eux
- * sans intervention.
- */
 
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 2_000;
@@ -218,7 +199,6 @@ export class TransactionalEmailService {
     }
   }
 
-  /** Derniers envois vers une adresse — utilisé par le panel admin. */
   async history(to: string, limit = 20): Promise<Record<string, unknown>[]> {
     return EmailLog.find({ to: to.toLowerCase() })
       .sort({ sentAt: -1 })

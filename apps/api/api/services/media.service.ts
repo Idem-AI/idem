@@ -337,7 +337,6 @@ export interface GenerateVideoOptions {
  * `IDEM_OPENROUTER_VIDEO_MODEL` choisit une autre variante (`-fast`, `-mini`) ou un
  * candidat de test (Wan, avec `OPENROUTER_OPEN_ONLY=off`).
  */
-/** Modèles vidéo plafonnés à 720p (catalogue OpenRouter du 10/11/2026). */
 const VIDEO_MODEL_MAX_RESOLUTION: Record<string, '720p'> = { 'bytedance/seedance-2.5': '720p', 'bytedance/seedance-2.0-fast': '720p', 'bytedance/seedance-2.0-mini': '720p' };
 
 export function openRouterVideoModel(): string | undefined {

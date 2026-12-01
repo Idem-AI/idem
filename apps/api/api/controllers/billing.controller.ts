@@ -93,11 +93,7 @@ function handleError(res: Response, error: unknown, fallback: string): void {
 }
 
 export class BillingController {
-  // ============================================
-  // CATALOGUE ET DROITS
-  // ============================================
 
-  /** Catalogue actif, éventuellement filtré par moteur. */
   getCatalog = async (req: CustomRequest, res: Response): Promise<void> => {
     try {
       const engine = req.query.engine as BillingEngine | undefined;
@@ -365,14 +361,6 @@ export class BillingController {
     }
   };
 
-  /**
-   * Factures de l'utilisateur.
-   *
-   * Le libellé commercial est résolu ici plutôt que côté client : une facture
-   * peut porter un code produit absent du catalogue courant — un plan retiré
-   * de la vente, un dépassement (`overage-*`) qui n'a jamais été un produit —
-   * et l'historique doit rester lisible des années après l'encaissement.
-   */
   listInvoices = async (req: CustomRequest, res: Response): Promise<void> => {
     try {
       const [invoices, products] = await Promise.all([
@@ -670,9 +658,6 @@ export class BillingController {
       });
   };
 
-  // ============================================
-  // ENDPOINTS INTERNES (panel admin)
-  // ============================================
 
   /** Relance la vérification du statut d'un paiement. */
   internalRecheck = async (req: Request, res: Response): Promise<void> => {
@@ -862,9 +847,6 @@ export class BillingController {
     }
   };
 
-  // ============================================
-  // BÊTA PREMIUM (panel admin)
-  // ============================================
 
   /**
    * Analyse ou applique un import de liste.
@@ -976,9 +958,6 @@ export class BillingController {
     }
   };
 
-  // ============================================
-  // RÉGLAGES (panel admin)
-  // ============================================
 
   internalGetSettings = async (_req: Request, res: Response): Promise<void> => {
     res.json(await billingSettingsService.get());
@@ -1060,7 +1039,6 @@ export class BillingController {
     }
   };
 
-  /** Santé de la chaîne d'encaissement, pour le panel admin. */
   internalHealth = async (_req: Request, res: Response): Promise<void> => {
     const configured = pawapayClient.isConfigured();
     const settings = await billingSettingsService.get();

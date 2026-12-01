@@ -148,11 +148,6 @@ function assertPricingConfig(value: any): asserts value is PricingConfig {
 }
 
 
-/**
- * Publie la grille par défaut chargée dans `pricing_defaults` (document `key: 'defaults'`) : le
- * panel admin lit la grille et écrit ses surcharges directement en base, sans appeler l'API.
- * Appelée à chaque (re)chargement du fichier et au démarrage ; sans base connectée, ne fait rien.
- */
 export async function publishPricingDefaults(): Promise<void> {
   if (!current || mongoose.connection.readyState !== 1) return;
   try {

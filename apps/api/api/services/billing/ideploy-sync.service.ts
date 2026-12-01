@@ -4,26 +4,7 @@ import logger from '../../config/logger';
 import { billingSyncBacklog } from '../../config/metrics';
 import { BillingSyncJob, BillingSyncJobDocument } from '../../schemas/billingSync.schema';
 
-/**
- * Propage vers iDeploy le plan acheté dans IDEM.
- *
- * **Pourquoi une file plutôt qu'une écriture directe.** Voir l'en-tête de
- * `billingSync.schema.ts` : l'encaissement ne doit jamais dépendre de la
- * disponibilité d'une seconde base.
- *
- * **Pourquoi l'e-mail comme clé.** Les deux produits n'ont pas d'identifiant
- * commun : IDEM connaît un `userId`, iDeploy une équipe PostgreSQL.
- * L'e-mail est le seul lien existant, et c'est déjà celui qu'emploie
- * `ideploy-pg.service.ts` pour lire les ressources d'un utilisateur.
- *
- * **Ce qui arrive quand l'équipe n'existe pas.** Un client peut payer iDeploy
- * avant d'avoir ouvert son espace de déploiement. La tâche réessaie alors
- * pendant plusieurs heures, puis met le travail de côté avec un motif clair
- * plutôt que de boucler indéfiniment — le panel admin peut le rejouer une fois
- * le compte créé.
- */
 
-/** Correspondance entre les produits du catalogue IDEM et les plans iDeploy. */
 const IDEPLOY_PLAN_BY_PRODUCT: Record<string, string> = {
   'ideploy-hobby': 'hobby',
   'ideploy-starter': 'starter',
@@ -47,7 +28,6 @@ const FREE_PLAN = 'hobby';
 const MAX_ATTEMPTS = 8;
 
 export class IDeploySyncService {
-  /** Plan iDeploy correspondant à un produit du catalogue, ou null s'il n'en est pas un. */
   planForProduct(productCode: string | undefined | null): string | null {
     if (!productCode) return null;
     return IDEPLOY_PLAN_BY_PRODUCT[productCode] ?? null;

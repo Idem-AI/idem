@@ -1,13 +1,3 @@
-/**
- * Contrôle de la REMISE EN PAGE et de la RETOUCHE sans réécriture — `npm run check:relayout`.
- *
- * Aucun réseau, aucun modèle : le choix dans le catalogue est simulé (`fakeGraphicAuthor`), le modèle d'écriture aussi.
- *  1. une page générée garde son contenu et sa configuration (`SectionModel.composition`) ;
- *  2. une nouvelle mise en page recompose les pages depuis ce contenu, garde telles quelles celles qui n'en ont pas ;
- *  3. une retouche de MOTS rejoue la page sans modèle ; une retouche de FORME repart de sa configuration du catalogue ;
- *  4. une consigne qui demande du contenu nouveau retombe sur la réécriture du HTML ;
- *  5. une page réécrite ailleurs retrouve sa feuille Tailwind (nouvelles classes comprises).
- */
 import { closeBrowser, configureGraphicEngine, SectionContent } from '@idem/graphic-engine';
 import { fakeAuthorCall } from './fakeGraphicAuthor';
 import { composeGraphicPage, openGraphicDocument, pageComposition } from '../services/graphic/graphic.service';
@@ -25,7 +15,6 @@ const check = (label: string, ok: boolean, detail = '') => {
   console.log(`  ${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`);
 };
 
-/** Les demandes faites au modèle qui CHOISIT dans le catalogue (rôle `graphic.template`). */
 const authorCalls: string[] = [];
 configureGraphicEngine({
   agentCall: () => async (req) => {

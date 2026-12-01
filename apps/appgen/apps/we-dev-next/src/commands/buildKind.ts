@@ -38,13 +38,6 @@ export function readBuildKind(raw: unknown): BuildKind | null {
   };
 }
 
-/**
- * LE PROJET D'UN SITE DEMANDÉ DEPUIS LA PAGE D'ACCUEIL — sans projet IDEM, le moteur des sites vitrines (architecture,
- * design system, catalogue, aperçu section par section) ne tournait pas : le site était écrit au fil de l'eau par le
- * modèle générique. Un appel court tire de la demande ce que le moteur lit d'un projet : le nom (celui donné, sinon
- * un nom court qui convient), une description, le public, et la ville, le pays, les coordonnées s'ils sont écrits.
- * Rien d'inventé au-delà du nom : le contrôle des faits du moteur s'appuie sur ces champs ET sur la demande.
- */
 export async function draftSiteProject(options: { text: string; userId: string | null; language: string }): Promise<ProjectModel | null> {
   const text = options.text.trim();
   if (text.length < 4) return null;

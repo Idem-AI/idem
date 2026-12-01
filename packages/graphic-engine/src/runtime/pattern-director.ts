@@ -339,8 +339,6 @@ export async function directPattern(o: { html: string; head: string; format: For
       const anchor: PatternAnchor = { x: far.p.x / W, y: far.p.y / H, reach: o.quiet ? 0.7 : 0.95 };
 
       const layer = patternLayerHtml(plan, { size: { w: W, h: H }, holes, anchor, scale: Math.min(W, H) / 1080 });
-      // DERNIER enfant de la racine, au-dessus de tout : l'ordre d'empilement des gabarits ne compte plus, c'est le
-      // `clip-path` qui garde le motif hors des images et des panneaux. Mélangé à 5–14 %, il ne change pas la lecture du texte.
       const close = o.html.lastIndexOf('</div>');
       if (close < 0) return skip(o.seed, 'no-root');
       const html = `${o.html.slice(0, close)}${layer}${o.html.slice(close)}`;

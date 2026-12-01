@@ -760,7 +760,6 @@ export interface Country {
   name: string;
 }
 
-/** The catalogue the country picker is built from. */
 export interface CountryCatalogue {
   continents: Record<string, { en: string; fr: string }>;
   countries: Country[];
@@ -960,7 +959,6 @@ export interface CloudInitScript {
   name: string;
 }
 
-/** Hetzner catalogue entries. Shapes come straight from their API. */
 export interface HetznerLocation {
   id: number;
   name: string;

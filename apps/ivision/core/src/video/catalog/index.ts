@@ -1,14 +1,3 @@
-/**
- * LE COMPOSITEUR DE FILMS COMMUNAUTAIRE — les scènes HTML d'un film dans l'édition communautaire.
- *
- * Chaque scène pose ses textes (titre, texte, chiffre, appel à l'action) et son premier média, à la charte de la
- * marque ; une courte chorégraphie GSAP les fait entrer. Aucun appel de modèle : la composition est déterministe. Deux
- * mises en page (empilée, centrée) : « une autre version » d'une scène passe de l'une à l'autre.
- *
- * Contrat d'une scène (rendu HyperFrames, `rendering/hyperframes/composition.ts`) : un HTML avec `{{text.<clé>}}`,
- * `{{media.<id>}}`, `{{logo}}`, et un script qui reçoit `tl` (timeline GSAP), `root` (la scène) et `D` (sa durée).
- * Pour brancher un autre compositeur, remplacez ce module par un module qui exporte la même surface.
- */
 import type { CreativityLevel } from '../../creativity/levels';
 import type { FilmCallContext } from '../agents';
 import type { DemoSceneSpec } from '../demo/types';
@@ -151,7 +140,6 @@ export async function nextSceneConfig(_input: Pick<ComposeInput, 'scenes' | 'bra
   return layout ? { layout, animations: {} } : null;
 }
 
-/** Une retouche écrite : l'autre mise en page (aucun modèle dans l'édition communautaire). */
 export async function reviseSceneConfig(_input: ComposeInput, _index: number, _themeId: string, current: SceneConfig, _instruction: string, _point?: RevisePoint): Promise<{ config: SceneConfig; trace: ComposedFilm['trace'] }> {
   const layout = current.layout === 'center' ? 'stack' : 'center';
   return { config: { layout, animations: {} }, trace: { source: 'code', tokens: { input: 0, output: 0 }, ms: 0, detail: `mise en page ${layout}` } };

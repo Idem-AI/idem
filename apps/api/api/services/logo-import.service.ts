@@ -239,15 +239,6 @@ async function extractColorsFromRasterImage(buffer: Buffer): Promise<string[]> {
   }
 }
 
-/**
- * Une couleur de marque, par opposition à un neutre.
- *
- * L'ancien test était une bande de luminance (30 < lum < 230) : il jetait le
- * bleu nuit d'une marque institutionnelle comme le jaune pâle d'une autre, et
- * laissait passer n'importe quel gris moyen. On teste la SATURATION : un noir,
- * un blanc et un gris en sont dépourvus quelle que soit leur clarté ; une
- * couleur de marque en a.
- */
 function isBrandColor(hex: string): boolean {
   const rgb = hexToRgbTriplet(hex);
   if (!rgb) return false;

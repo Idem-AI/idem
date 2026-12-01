@@ -73,7 +73,6 @@ const RULES: SecurityRule[] = [
       if (/\.(test|spec)\./.test(path)) return false;
       if (!SECRET_NAMES.test(line)) return false;
       if (/process\.env|import\.meta\.env|getenv|Deno\.env/.test(line)) return false;
-      // Les exemples et gabarits sont explicitement neutres.
       if (/(your|my|example|placeholder|changeme|xxx+|<[^>]+>)/i.test(line)) return false;
       return ASSIGNED_LITERAL.test(line);
     },

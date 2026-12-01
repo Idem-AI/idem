@@ -31,23 +31,6 @@ import { creditLedgerService } from './credit-ledger.service';
 import mongoose from 'mongoose';
 import { campaignQuotaPreset, roundCostUsd, roundCounts } from './promotion-quotas';
 
-/**
- * Les promotions : campagnes (bêta gratuite, soldes), coupons (codes à saisir), bonus de recharge et
- * crédits du jour. Réglées dans le panel admin (`/billing/internal/promotions`), appliquées ici.
- *
- * **Où elles s'appliquent.** Au seul endroit où l'on débite : `walletService.spend` demande ici le
- * prix remisé, réserve la remise (limites par compte, totale, budget), débite, puis l'inscrit au
- * journal. Le Kit, les forfaits, les packs, iCode, iDeploy, iVision, iSimulate passent tous par là :
- * une promotion « tout » rend vraiment tout gratuit, sans toucher aux prix d'`offer.model.ts`.
- * Les écrans font le même calcul (`@idem/shared-promotions`) pour barrer les prix.
- *
- * **Les limites tiennent à plusieurs.** Le dépassement d'une limite totale ou d'un budget est empêché
- * par un `$inc` conditionnel sur la promotion ; la limite par compte, par un compteur à part. Une
- * remise réservée puis non utilisée (solde insuffisant pour le reste) est rendue.
- *
- * **Fin d'une campagne.** `end()` la clôt immédiatement : le cache de 15 s est vidé sur cette
- * instance, les autres le voient au plus tard 15 s après ; les écrans au plus tard une minute après.
- */
 
 const CACHE_MS = 15_000;
 const USER_CACHE_MS = 5 * 60_000;
@@ -57,7 +40,7 @@ const CLAIM_CACHE_MS = 60_000;
 export const BETA_CAMPAIGN_SLUG = 'beta-gratuite-2026';
 
 /** Ce qu'une campagne « tout gratuit » ne couvre pas : ce qui coûte de l'argent réel à IDEM ou se revend. */
-export const ALWAYS_PAID_DURING_FREE_BETA = ['idomain.domain', 'pack.lancement_domaine', 'pack.a_plusieurs'];
+export const ALWAYS_PAID_DURING_FREE_BETA = ['domainsvc.domain', 'pack.lancement_domaine', 'pack.a_plusieurs'];
 
 export interface SpendQuoteInput {
   action: string;
@@ -466,9 +449,6 @@ export class PromotionService {
     return promotions.map((promotion) => this.toPublic(promotion, true));
   }
 
-  // ============================================
-  // PANEL ADMIN
-  // ============================================
 
   toDto(promotion: Lean): PromotionDto & { phase: string } {
     const dto: PromotionDto = {
@@ -681,11 +661,6 @@ export class PromotionService {
     }
   }
 
-  /**
-   * Le « tour complet » (générations par groupe, coût IA plafond) écrit en base, dans
-   * `promotion_presets` : le panel admin calcule les crédits du jour à partir de lui sans appeler
-   * l'API. Recalculé à chaque démarrage, donc toujours aligné sur les enveloppes de coût.
-   */
   private async publishRound(): Promise<void> {
     try {
       await mongoose.connection.collection('promotion_presets').updateOne(

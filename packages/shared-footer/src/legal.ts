@@ -21,7 +21,6 @@ export type LegalScope =
   | 'icode'
   | 'ideploy'
   | 'ivision'
-  | 'idomain'
   | 'isimulator'
   | 'builders';
 
@@ -144,22 +143,6 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
     kind: 'terms',
     addendum: true,
     label: { fr: "Règles d'utilisation iVision", en: 'iVision usage rules' },
-  },
-  {
-    id: 'idomain-privacy',
-    path: '/privacy/idomain',
-    scope: 'idomain',
-    kind: 'privacy',
-    addendum: true,
-    label: { fr: 'Confidentialité iDomain', en: 'iDomain privacy' },
-  },
-  {
-    id: 'idomain-terms',
-    path: '/terms/idomain',
-    scope: 'idomain',
-    kind: 'terms',
-    addendum: true,
-    label: { fr: "Règles d'enregistrement iDomain", en: 'iDomain registration rules' },
   },
   {
     id: 'isimulator-privacy',

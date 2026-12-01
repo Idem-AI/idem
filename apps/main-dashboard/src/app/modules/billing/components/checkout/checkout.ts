@@ -871,15 +871,6 @@ export class CheckoutComponent {
   );
 
   constructor() {
-    /**
-     * Le catalogue porte la liste des pays ouverts au paiement.
-     *
-     * Il n'était chargé que par les pages Aperçu et Offres : en arrivant
-     * directement ici — depuis la landing, une relance par e-mail, ou la
-     * fenêtre de paywall — la liste des pays restait vide. Le composant le
-     * charge donc lui-même : il en dépend, il ne peut pas supposer qu'un autre
-     * écran est passé avant lui.
-     */
     if (!this.billing.catalog()) {
       this.billing.loadCatalog().subscribe();
     }

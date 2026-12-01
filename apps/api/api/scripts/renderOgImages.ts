@@ -1,9 +1,3 @@
-/**
- * Dessine toutes les images de partage dans un dossier, pour les regarder
- * d'un coup après une retouche du gabarit, des textes ou des illustrations.
- *
- *   npm run og:render -- <dossier>      (défaut : tmp/og)
- */
 import { mkdirSync, readdirSync, writeFileSync } from 'fs';
 import path from 'path';
 import { ogImageService } from '../services/og/ogImage.service';

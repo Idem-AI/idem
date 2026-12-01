@@ -441,7 +441,6 @@ async function main(): Promise<void> {
     if (req.role === 'logoSelector') return 'picks: a, c, e';
     if (req.role === 'logoJury') return 'best: b';
     if (req.role === 'logoDirector') {
-      // Le catalogue est listé par famille (« pictorial: a, b, c »), du plus original au plus littéral.
       const family = (name: string) => (req.system.match(new RegExp(`^ ${name}: (.+)$`, 'm'))?.[1] ?? '').split(', ');
       return ['cliches: a vault door, a dollar sign', `1: pictorial | ${family('pictorial')[0]} | value | une image simple`, `2: abstract | ${family('abstract')[1]} | story | une construction qui bouge`, `3: mascot | ${family('mascot')[0]} | name | un personnage chaleureux`].join('\n');
     }

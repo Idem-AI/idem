@@ -34,11 +34,6 @@ export function extractOpenAIUsage(response: any): ProviderTokenUsage | undefine
   };
 }
 
-/**
- * Repli quand le fournisseur n'a rien renvoyé : estimation par longueur de
- * texte, marquée `estimated` pour que le panel admin ne présente pas ces
- * chiffres comme mesurés.
- */
 export function estimateUsage(promptText: string, responseText: string): ProviderTokenUsage {
   return {
     inputTokens: estimateTokensFromText(promptText),

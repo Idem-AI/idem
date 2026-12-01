@@ -60,10 +60,6 @@ Run them by hand with `npm run check:secrets` and `npm run check:builds`. Detail
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md). Never open a public issue for a security problem.
 
-## Editions
-
-This repository is the **community edition** of IDEM: it builds and runs on its own. The hosted service at idem.africa adds private modules through documented extension points (page layout, film composition, website sections, art directions, API extensions). See [docs/EDITIONS.md](docs/EDITIONS.md). Contributions are covered by the [CLA](CLA.md).
-
 ## License
 
 [Apache License 2.0 with Commons Clause](LICENSE): you may use, study, modify and self-host IDEM, but you may not sell it, or offer it as a paid hosted service or paid support. For commercial licensing, contact the maintainers. The brand typeface and forked components keep their own licences (see [NOTICE](NOTICE), `apps/appgen/LICENSE`, `packages/shared-styles/fonts/OFL.txt`).

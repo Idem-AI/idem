@@ -44,10 +44,6 @@ export interface IntentContext {
 export const INTENT_THRESHOLD = 0.7;
 const TIMEOUT_MS = 8_000;
 
-/**
- * La consigne de l'agent, écrite à partir du catalogue (`capabilities.ts`) : seules les capacités disponibles dans ce
- * contexte lui sont proposées (pas de « relire le site » sans site d'origine, pas de reprise sans génération coupée).
- */
 function systemFor(context: IntentContext): string {
   const available = capabilitiesFor({ ...context, unfinished: !!context.unfinished }).filter((c) => c.id !== 'fix');
   return `You classify ONE message sent to iCode, a tool that builds websites and apps by chat, into the workflow that serves it. Answer ONLY JSON: {"intent": "...", "url": "... or null", "languages": [], "confidence": 0..1}.

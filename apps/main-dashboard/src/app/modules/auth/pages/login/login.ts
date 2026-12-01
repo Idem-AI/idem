@@ -77,8 +77,8 @@ export class Login implements OnInit {
         redirectToApp('ivision', this.returnUrl);
         return;
       }
-      if (this.redirectTarget === 'idomain') {
-        redirectToApp('idomain', this.returnUrl);
+      if (this.redirectTarget === 'domainsvc') {
+        redirectToApp('domainsvc', this.returnUrl);
         return;
       }
       if (this.from === 'appgen') {

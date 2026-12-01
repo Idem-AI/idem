@@ -194,13 +194,6 @@ export type SiteBrandStep = SiteScanStep | 'copy' | 'project' | 'logo-variations
 const SCAN_CODES = new Set(['invalid_url', 'blocked_url', 'unreachable', 'timeout']);
 
 /**
- * La marque d'un site, faite par IDEM : le site devient un PROJET IDEM complet — fiche du projet, logo et
- * déclinaisons, palettes, typographie (les fichiers du site recopiés si la police n'est dans aucun catalogue
- * public), direction artistique tirée du site, motifs signature. La marque iVision est la charte de ce projet
- * (mêmes rendus qu'IDEM) ; l'utilisateur peut l'ouvrir dans IDEM et continuer (business plan, deck, site…).
- * IDEM injoignable : le scan local d'avant, pour ne jamais bloquer la création.
- */
-/**
  * Le PROJET IDEM d'un site (projet, logo et déclinaisons, palettes, polices, direction artistique, motifs),
  * créé seulement quand l'utilisateur clique « Créer ma marque » — politiques d'IDEM acceptées (`consent`).
  * `into` : la marque lue dans iVision qui devient celle du projet (même identifiant : conversations et

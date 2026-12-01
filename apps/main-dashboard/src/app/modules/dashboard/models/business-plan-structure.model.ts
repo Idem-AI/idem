@@ -1,15 +1,3 @@
-/**
- * Structure d'un business plan : le sommaire que le document suivra.
- *
- * Certaines banques et certains fonds imposent leur table des matières — un
- * dossier qui ne la suit pas est renvoyé avant d'être lu. L'utilisateur choisit
- * donc un modèle, ou compose le sien, mais uniquement à partir d'un catalogue
- * fermé servi par l'API : une section hors catalogue n'a ni brief de contenu ni
- * volume, et serait générée sans filet.
- *
- * Les libellés ne viennent PAS de l'API : elle renvoie des identifiants, et
- * l'i18n les résout côté client comme partout ailleurs dans l'application.
- */
 
 /** Public visé par un modèle — sert au filtrage dans le sélecteur. */
 export type BusinessPlanAudience = 'bank' | 'investor' | 'grant' | 'internal' | 'general';
@@ -63,14 +51,6 @@ export interface BusinessPlanStructure {
   updatedAt?: string;
 }
 
-/**
- * Ce que le sélecteur rend à l'écran de génération : la structure enregistrée,
- * et les noms canoniques des sections dans l'ordre.
- *
- * Les NOMS accompagnent les clés parce que la console de génération et le
- * panneau de complétude raisonnent sur les noms émis par le backend : les
- * recalculer plus loin obligerait à recharger le catalogue au même instant.
- */
 export interface BusinessPlanStructureSelection {
   structure: BusinessPlanStructure;
   sectionNames: string[];

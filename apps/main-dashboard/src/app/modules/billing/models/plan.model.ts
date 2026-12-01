@@ -29,7 +29,6 @@ export interface EnginePlanView {
   /** Offre en cours. L'offre gratuite quand rien n'est souscrit. */
   current: BillingProduct | null;
 
-  /** Nom à afficher, y compris quand le catalogue ne connaît plus le produit. */
   currentName: string;
 
   /** Rang dans l'échelle ; `-1` si le produit souscrit n'y figure plus. */
@@ -77,16 +76,6 @@ export const ENGINE_LABELS: Record<BillingEngine, string> = {
   ideploy: 'iDeploy',
 };
 
-/**
- * Construit la vue d'un moteur.
- *
- * Deux cas méritent leur ligne. Un abonnement dont le produit a disparu du
- * catalogue — plan retiré de la vente — garde son nom via le code produit et
- * sort de l'échelle (`currentIndex = -1`) : on ne lui propose pas de « monter »
- * vers un échelon dont on ne sait plus s'il est au-dessus. Et un accès offert
- * n'a pas d'échelon supérieur à vendre : il a une date de fin, pas un
- * renouvellement.
- */
 export function buildEnginePlanView(
   engine: BillingEngine,
   products: BillingProduct[],

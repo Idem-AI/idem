@@ -1,16 +1,3 @@
-/**
- * LE CONTRÔLE DES CITATIONS PAR LE CODE (diagnostic RS1/RS2, 18/11/2026) — 0 jeton, 0 ms.
- *
- * La règle est lexicale : une phrase qui avance une donnée chiffrée (montant, part, taux, taille de marché, effectif)
- * doit porter un marqueur `[sN]` dont l'identifiant existe dans les sources de la section. Un modèle n'apportait rien
- * à cette vérification ; la « révision » qui suivait réécrivait toute la section en HTML alors qu'elle est un objet
- * JSON (contrat du catalogue), perdant tableaux et séries de graphiques.
- *
- * Désormais :
- *   - `checkCitations` compte les phrases chiffrées citées et non citées ;
- *   - `stripUncited` RETIRE des textes rédigés (prose) les phrases chiffrées sans citation valide, sans toucher aux
- *     blocs de données (valeurs courtes des `metrics`, cellules de tableau, séries) qui viennent du plan financier.
- */
 
 export interface CitationIssue {
   claim: string;

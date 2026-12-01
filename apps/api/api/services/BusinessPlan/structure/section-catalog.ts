@@ -1,21 +1,3 @@
-/**
- * CATALOGUE DES SECTIONS DE BUSINESS PLAN.
- *
- * Le plan n'a plus une seule forme. Une banque impose sa table des matières, un
- * fonds d'amorçage en attend une autre, un bailleur de subvention une
- * troisième. Mais laisser l'utilisateur inventer ses sections librement
- * reviendrait à perdre tout contrôle sur la qualité : une section sans brief de
- * contenu retombe sur un prompt de composition, et produit du HTML là où le
- * gabarit attend du contenu structuré.
- *
- * D'où ce catalogue FERMÉ : l'utilisateur choisit un modèle prédéfini, ou
- * compose le sien — mais uniquement à partir des sections listées ici, chacune
- * avec son brief, son volume, ses recherches et ses dépendances déjà écrits et
- * vérifiés (`npm run check:prompts`).
- *
- * Ajouter une section = ajouter une entrée ici ET son brief dans
- * `prompts/section-briefs.prompt.ts`. Le contrôle de conformité échoue sinon.
- */
 
 /** Famille d'une section — sert au regroupement dans le composeur custom. */
 export type BusinessPlanSectionCategory =
@@ -48,16 +30,11 @@ export interface BusinessPlanSectionDefinition {
    */
   name: string;
   category: BusinessPlanSectionCategory;
-  /** Volume rédactionnel visé (nombre de blocs), passé au gabarit. */
   volume: string;
   /** Déclenche la phase de recherche web sourcée. */
   needsResearch: boolean;
   /** Briefs de recherche explicites, construits à partir du projet. */
   researchBriefs?: (ctx: SectionResearchContext) => string[];
-  /**
-   * Composition libre, hors gabarit (couverture uniquement) : sa mise en page
-   * EST le livrable, et le paginateur ne la redécoupe pas.
-   */
   freeform?: boolean;
   /** Page à hauteur fixe dans le PDF (jamais redécoupée ni étirée). */
   fixedPage?: boolean;
@@ -85,11 +62,6 @@ const marketBriefs = (ctx: SectionResearchContext): string[] => [
   `Players already present on this market, their positioning and comparative strengths${ctx.geo}`,
 ];
 
-/**
- * Le catalogue. L'ORDRE de déclaration est celui du composeur custom : les
- * sections y apparaissent groupées par famille, dans l'ordre où elles se
- * lisent dans un plan.
- */
 export const BUSINESS_PLAN_SECTION_CATALOG: BusinessPlanSectionDefinition[] = [
   // ── Ouverture ────────────────────────────────────────────────────────────
   {
@@ -446,12 +418,6 @@ export const BUSINESS_PLAN_SECTION_CATALOG: BusinessPlanSectionDefinition[] = [
   },
 ];
 
-/**
- * Page de bibliographie ajoutée AUTOMATIQUEMENT en fin de livrable par
- * l'équipe de recherche. Elle n'est pas dans le catalogue — on ne la choisit
- * pas, elle est la conséquence des sections qui citent des sources — mais le
- * PDF doit la connaître pour ne pas la rejeter en fin de document.
- */
 export const BP_RESOURCES_SECTION_NAME = 'Ressources';
 
 const BY_KEY = new Map(BUSINESS_PLAN_SECTION_CATALOG.map((s) => [s.key, s]));

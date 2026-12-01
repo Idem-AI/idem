@@ -60,19 +60,6 @@ const MEDIA_ICON: Record<VideoMediaKind, string> = {
 const MAX_MEDIA = 8;
 const EXAMPLES = ['ex1', 'ex2', 'ex3'];
 
-/**
- * Créer une vidéo en DEUX temps.
- *
- * 1. Décrire : un espace de discussion. L'utilisateur dit ce qu'il veut, avec ses
- *    mots, et joint ses médias. Le modèle choisit le type de vidéo — ou en combine
- *    plusieurs, une partie en 3D, une autre en clips… — d'après la demande.
- * 2. Configurer : où la publier, combien de temps, quelle qualité, quelle musique.
- *    Le reste (effets, voix, banques d'images) est replié : les bons réglages sont
- *    déjà posés. Le prix se met à jour en direct.
- *
- * La vidéo est ensuite conçue par l'IA (concept, storyboard) et chaque scène est assemblée par
- * le code depuis le catalogue (HTML + GSAP) : aucune mise en page n'est choisie à l'avance.
- */
 @Component({
   selector: 'app-video-builder',
   imports: [WriteOnlyDirective, FormsModule, TranslateModule, IdemLoaderComponent, VideoComposing, CreativityGateDirective],

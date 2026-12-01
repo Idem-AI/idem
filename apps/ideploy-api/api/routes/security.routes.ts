@@ -50,8 +50,6 @@ router.post('/applications/:uuid/firewall/deploy', validate({ body: deployFirewa
  *   put: { summary: Set the geo-blocking selection, tags: [Security], responses: { 200: { description: OK } } }
  *   delete: { summary: Remove geo-blocking, tags: [Security], responses: { 200: { description: OK } } }
  */
-// Not application-scoped: the catalogue is the same for everyone, and making the
-// picker wait on an application would be an invented dependency.
 router.get('/firewall/countries', ctrl.listCountries);
 router.get('/applications/:uuid/firewall/geo', ctrl.getGeoBlocking);
 router.put('/applications/:uuid/firewall/geo', ctrl.setGeoBlocking);

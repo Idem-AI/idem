@@ -7,20 +7,6 @@ import { brandFontFaceStyle } from '../../utils/brand-font.util';
 import { installRenderNetworkGuard } from '../../utils/render-network-guard';
 import { PdfService } from '../pdf.service';
 
-/**
- * Les images de partage d'IDEM (Open Graph / X), dessinées à la demande.
- *
- * Une image = le gabarit `public/og/template.html`, les textes d'une page dans
- * une langue (`public/og/i18n/<langue>.json`), une illustration africaine
- * (`public/og/illustrations/<clé>.svg`), le motif et les jetons du design
- * system. Tout se modifie dans ces fichiers ; aucun texte n'est écrit ici.
- *
- * En production les sources sont lues une fois ; en développement elles sont
- * relues à chaque requête, pour voir une modification au rechargement. Les
- * images sont gardées en mémoire, indexées par l'empreinte de leur HTML : une
- * modification des sources donne une nouvelle empreinte, donc une nouvelle
- * image, sans purge à faire.
- */
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -29,7 +15,6 @@ const OG_DIR = path.join(process.cwd(), 'public', 'og');
 const MOTIF_FILE = path.join(process.cwd(), 'public', 'assets', 'images', 'motif.png');
 const LOGO_FILE = path.join(process.cwd(), 'public', 'logo.png');
 
-/** Les jetons du design system dont le gabarit a besoin, pris dans le thème clair. */
 const DESIGN_TOKENS = [
   '--idem-bg-darker',
   '--idem-text-primary',
@@ -126,7 +111,6 @@ function loadSources(): OgSources {
   }
 
   return {
-    // Les commentaires du gabarit (sa notice) ne partent pas dans l'image.
     template: readFileSync(path.join(OG_DIR, 'template.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ''),
     dictionaries,
     illustrations,
@@ -176,8 +160,6 @@ class OgImageService {
       logo: sources.logo,
     };
 
-    // Dans le titre et la phrase, `**…**` met un passage en valeur
-    // (couleur primaire, classe `.hl` du gabarit). Le reste est échappé.
     const highlighted = new Set(['title', 'subtitle']);
     return sources.template
       .replace(/\{\{\{\s*([\w-]+)\s*\}\}\}/g, (_m, name: string) => raw[name] ?? '')
@@ -224,7 +206,6 @@ class OgImageService {
       // Toujours au thème clair, quel que soit le réglage du système qui rend.
       await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
       await page.setContent(html, { waitUntil: 'load', timeout: 20000 });
-      // Le gabarit ajuste le titre une fois la police prête, puis se déclare prêt.
       await page.waitForSelector('body[data-ready]', { timeout: 10000 }).catch(() => undefined);
       const shot = await page.screenshot({
         type: 'png',

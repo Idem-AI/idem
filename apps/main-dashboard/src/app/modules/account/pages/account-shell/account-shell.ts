@@ -108,13 +108,6 @@ export class AccountShellPage {
     { route: '/account/profile', labelKey: 'account.tabs.profile', icon: 'pi pi-user', exact: false },
   ];
 
-  /**
-   * Le bandeau, formulé.
-   *
-   * Les textes sont construits ici plutôt que dans le gabarit : chaque alerte a
-   * sa propre cible et son propre verbe, et un `@if` en cascade dans le HTML
-   * aurait mélangé trois messages dans un seul bloc.
-   */
   protected readonly alert = computed(() => {
     const attention = this.billing.attention();
     if (!attention) return null;

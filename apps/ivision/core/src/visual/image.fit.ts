@@ -1,24 +1,3 @@
-/**
- * L'IMAGE QUI CONVIENT AU GABARIT — choisie, demandée et préparée par le code, sans aucun appel de modèle (24/11/2026).
- *
- * Le gabarit d'un visuel est désormais PLANIFIÉ avant la photo (`planSingle` du moteur graphique) : il dit ce qu'il
- * demande à son image (`ImageNeeds` : cadre, sujet, place du sujet, orientation, taille, fond calme, détourage). Ce
- * module en tire tout ce qui suit :
- *
- *   sourceOrder        génération ou banque d'abord, selon le gabarit et le médium de la DA
- *   compositionClause  la consigne de COMPOSITION ajoutée à la génération (le rendu de la DA y est déjà) et le
- *                      traitement local de la DA dit en mots, pour qu'une image générée sorte DÉJÀ traitée
- *   fitScore           l'adéquation mesurée d'une photo au cadre : perte au recadrage, définition, place du sujet,
- *                      fond chargé ou calme (vision par ordinateur locale, `sharp`)
- *   prepareImage       recadrage sur le sujet au format exact du cadre, puis — pour une photo de BANQUE — les
- *                      traitements locaux de la DA (`image.local` de sa fiche) : grain, contraste, ombres relevées,
- *                      netteté, vignetage
- *   colourDrift        la GARDE : la couleur moyenne (plan a*b* de Lab) avant / après ; au-delà du seuil, le
- *                      traitement est annulé et seule la découpe reste.
- *
- * RÈGLE DU 18/11/2026, intacte : une photo n'est JAMAIS recolorée (ni teinte, ni duotone, ni monochrome, ni
- * vectorisation). Tout traitement ici agit sur la lumière et la matière, et la garde le vérifie pixel par pixel.
- */
 import sharp, { type OverlayOptions } from 'sharp';
 import type { ImageNeeds } from '@idem/graphic-engine';
 import { getDirection } from '@idem/graphic-engine';

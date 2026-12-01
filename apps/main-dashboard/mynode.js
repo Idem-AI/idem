@@ -51,8 +51,8 @@ export const environment = {
     ivision: {
       url: '${process.env.SERVICES_IVISION_URL || (isProduction ? 'https://ivision.idem.africa' : 'http://localhost:4204')}',
     },
-    idomain: {
-      url: '${process.env.SERVICES_IDOMAIN_URL || (isProduction ? 'https://domain.idem.africa' : 'http://localhost:4205')}',
+    domainsvc: {
+      url: '${process.env.SERVICES_DOMAINSVC_URL || (isProduction ? 'https://domains.example.com' : 'http://localhost:4205')}',
     },
     webgen: {
       url: '${process.env.SERVICES_WEBGEN_URL || process.env.WEBGEN_URL || (isProduction ? 'https://webgen.idem.africa' : 'http://localhost:3003')}',

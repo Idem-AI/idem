@@ -117,7 +117,6 @@ export interface ChatMessage {
   next?: { id: string; destination: string; projectId?: string; because?: string; score: number };
 }
 
-/** Les réglages d'une demande (bandeau du compositeur). */
 export interface ChatOptions {
   creativity?: CreativityLevel;
   /** Vidéo. */

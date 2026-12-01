@@ -16,7 +16,6 @@
 const IDEM_API = process.env.REACT_APP_IDEM_API_BASE_URL || 'http://localhost:3001';
 const DASHBOARD = process.env.REACT_APP_IDEM_MAIN_APP_URL || 'http://localhost:4200';
 
-/** Produit qui débloque un projet, tel qu'il figure au catalogue. */
 export const PROJECT_PASS_CODE = 'appgen-project-pass';
 
 export interface BillingMe {

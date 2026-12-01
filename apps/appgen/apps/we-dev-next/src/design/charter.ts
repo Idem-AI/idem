@@ -1,26 +1,3 @@
-/**
- * La charte du projet, lue comme TOUS les livrables IDEM la lisent.
- *
- * La charte graphique, les business plans, les decks et les visuels tirent
- * leur identité de trois champs — `branding.colors`, `branding.typography`,
- * `branding.logo` — et de la direction artistique (`branding.artDirection`).
- * Les lecteurs canoniques vivent dans `apps/ivision/core/src/brand/brand-kit.ts`
- * et dans le moteur `@idem/graphic-engine` (`brandFromIdem`, `buildTokens`).
- *
- * Le serveur appgen se construit seul en production (son Dockerfile ne copie
- * pas les paquets partagés) : il ne peut pas importer ces modules à
- * l'exécution. Ce fichier en est donc le MIROIR, champ pour champ, avec le même
- * ordre de priorité. Si les lecteurs canoniques changent, celui-ci doit suivre.
- *
- * Ce qui était faux avant lui, et que le site trahissait :
- * - les polices étaient chargées par leur NOM depuis Google Fonts, alors que la
- *   charte stocke la feuille réelle (`cssUrl`) — une police Fontshare,
- *   Fontsource ou importée ne se chargeait jamais ;
- * - la direction artistique était tirée au sort dans un catalogue propre au
- *   site, en ignorant celle de la charte (`styleId`) ;
- * - la rampe de couleur était recalculée à luminosité fixe : la couleur
- *   primaire de la marque n'apparaissait nulle part sur le site.
- */
 
 import { withoutBannedFonts } from './bannedFonts.js';
 import { contrastRatio, hexToOklch, oklchToHex } from './color.js';
@@ -170,8 +147,6 @@ export const CHARTER_STYLES: Record<string, CharterStyle> = {
 
 export function resolveCharterStyle(styleId: unknown): CharterStyle | null {
   const key = typeof styleId === 'string' ? styleId.trim() : '';
-  // Le catalogue des DA (chargé avec le catalogue iCode) d'abord : il connaît les 30 DA et leurs valeurs à jour ; la
-  // table ci-dessus n'est qu'un repli quand aucun catalogue n'a encore été lu.
   const fromCatalog = catalogDirection(key);
   if (fromCatalog && typeof fromCatalog.radius === 'number' && typeof fromCatalog.typeRatio === 'number') {
     return { id: key, name: fromCatalog.name?.en ?? key, radius: fromCatalog.radius, typeRatio: fromCatalog.typeRatio, density: fromCatalog.density ?? 'balanced' };

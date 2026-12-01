@@ -99,7 +99,6 @@ export class SidebarDashboard implements OnInit {
   private readonly journey = inject(GuidedJourneyService);
   private readonly billing = inject(BillingService);
 
-  // Lu par le gabarit (tiroir mobile) : protégé plutôt que privé.
   protected readonly projects = inject(CurrentProjectService);
 
   // Navigation items
@@ -282,22 +281,6 @@ export class SidebarDashboard implements OnInit {
   }
 
 
-  /**
-   * L'offre et les crédits, résumés pour le pied de la barre.
-   *
-   * Tirés du même signal que « Mon compte » : le chiffre affiché en permanence
-   * et celui de la page de facturation ne peuvent pas diverger, et un paiement
-   * qui aboutit les met à jour tous les deux d'un coup.
-   *
-   * Rien n'est traduit ici. `instant()` lit la table de traduction au moment du
-   * calcul sans s'y abonner : le résumé serait figé dans la langue active au
-   * premier rendu et ne suivrait pas un changement de langue. Le gabarit reçoit
-   * donc une clé et un nombre, et c'est le pipe `translate` — lui, réactif —
-   * qui rend le texte.
-   *
-   * `null` tant que la facturation n'a pas répondu : un « 0 crédit » affiché
-   * par défaut ferait croire à un compte vide.
-   */
   protected readonly accountSummary = computed(() => {
     const credits = this.billing.walletXaf();
     if (credits === null) return null;
@@ -366,9 +349,6 @@ export class SidebarDashboard implements OnInit {
     this.updateActiveStates();
     this.loadProjects();
 
-    // La barre est montée sur toutes les pages de travail : c'est le bon
-    // endroit pour charger les droits une fois. Le catalogue vient avec, sans
-    // lui on connaîtrait le solde mais pas le nom de l'offre.
     if (!this.billing.me()) this.billing.loadMe().subscribe();
     if (!this.billing.catalog()) this.billing.loadCatalog().subscribe();
 

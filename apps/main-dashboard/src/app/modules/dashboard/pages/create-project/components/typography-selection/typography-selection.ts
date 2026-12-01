@@ -113,10 +113,6 @@ export class TypographySelectionComponent implements OnInit, OnDestroy {
     () => !!this.selectedPrimary() && !!this.selectedSecondary()
   );
 
-  /**
-   * La suggestion qui correspond exactement à la paire en cours, s'il y en a
-   * une : c'est ce qui coche la carte, même après un passage par le catalogue.
-   */
   protected readonly matchingSuggestionId = computed(() => {
     const primary = this.selectedPrimary()?.family;
     const secondary = this.selectedSecondary()?.family;

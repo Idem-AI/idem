@@ -1,23 +1,3 @@
-/**
- * LE DIRECTEUR DU LOGO — sur un visuel, le code décide de la déclinaison, de la place et de la taille du logo.
- *
- * Le problème : le gabarit pose `[[logo]]` à une taille fixe (≈ 7 % de la hauteur), dans une déclinaison choisie
- * d'après l'aplat de la page, sans jamais regarder la PHOTO dessous. Le logo est petit, parfois illisible sur
- * l'image, et certains gabarits l'omettent.
- *
- * Ce que fait le directeur, sur la page déjà affichée (toile fixe) :
- *   1. MESURE   la page est photographiée SANS logo ; pour chaque emplacement possible, la luminosité réelle
- *               (moyenne, extrêmes) et l'agitation de l'image dessous ;
- *   2. DÉCLINAISON  chaque déclinaison du logo a une encre mesurée (luminance des pixels) : celle qui contraste
- *               le mieux avec la zone est retenue (le logo de marque d'abord s'il est lisible) ;
- *   3. PLACE    le logo actuel (agrandi autour de son ancre) et les six emplacements sûrs (coins, centre haut et
- *               bas, dans la zone de sécurité) sont notés : aucun texte recouvert, zone calme, contraste ;
- *   4. TAILLE   le logo est LISIBLE : ≈ 9,5 % du petit côté en hauteur d'encre (davantage s'il est carré),
- *               jamais plus de 42 % de la largeur ;
- *   5. OMBRE    quand le contraste reste juste ou la zone agitée, une ombre portée très discrète (jamais un halo) ;
- *   6. VÉRIFIE  la page finale est rouverte : le logo est où prévu, entier, dans la toile.
- * Aucun modèle n'intervient : tout est mesuré.
- */
 import type { Page } from 'puppeteer';
 import { engineHost } from '../host';
 import type { BrandLogos } from '../design-system/tokens';
@@ -369,7 +349,6 @@ export async function directLogo(o: { html: string; head: string; format: Format
       }
       if (!decision) return null;
 
-      // Le logo du gabarit reste en place, invisible (la mise en page ne bouge pas) ; le nouveau se pose par-dessus.
       let html = o.html;
       let replaced = false;
       html = html.replace(/<img\b[^>]*\bdata-ge-logo\b[^>]*>/i, (tag) => {

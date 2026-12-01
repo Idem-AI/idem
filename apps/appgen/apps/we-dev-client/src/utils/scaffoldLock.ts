@@ -128,17 +128,6 @@ export const LINT_RELEVANT_SCAFFOLD_PATHS = [
   'frontend/index.html',
 ];
 
-/**
- * L'espace de travail ne contient-il que le socle ?
- *
- * Le socle pose une page d'attente portant `idem:placeholder`. Dès que le
- * produit est écrit — par le modèle ou par le compositeur — le marqueur
- * disparaît avec elle. C'est donc un repère exact, et pas une estimation à
- * partir du nombre de fichiers.
- *
- * Sert à l'aperçu : tant qu'il n'y a que le socle, « Exécuter » n'a rien à
- * montrer, et le bouton doit proposer de générer.
- */
 export function isStarterOnly(files: Record<string, string>): boolean {
   // `src/pages/home.jsx` : la page d'accueil du site vitrine (Vite, une page
   // HTML par page). Sans elle, un site encore vierge passait pour un projet

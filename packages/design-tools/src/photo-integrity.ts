@@ -1,21 +1,3 @@
-/**
- * L'INTÉGRITÉ DES PHOTOS — une photo (banque, générée, du client) garde SES couleurs, partout.
- *
- * Constat du 18/11/2026 : des visuels sortaient avec des photos « filtrées » (orange→vert, monochrome jaune,
- * personnages posterisés en aplats). Quatre causes, toutes dans notre code, aucune dans le navigateur :
- *   1. le directeur d'idées choisissait un traitement (duotone, mono, teinte) appliqué aux pixels par `treatPhoto` ;
- *   2. le rôle « illustration » vectorisait/posterisait une PHOTO (`vectorizeImage`) ;
- *   3. le gabarit `figure.duotone` posait `grayscale` + un calque `mix-blend-color` de la couleur primaire ;
- *   4. les consignes d'image de certaines directions artistiques (« two spot color duotone », « posterized two-tone »,
- *      « black and white ») étaient envoyées telles quelles au modèle d'image.
- *
- * Ce module est la règle UNIQUE côté texte : ce qui part vers un modèle d'image ne demande jamais d'altérer les
- * couleurs, et dit en POSITIF (FLUX n'applique pas de guidage négatif) que les couleurs sont naturelles. Le pendant
- * HTML/navigateur est dans `@idem/graphic-engine` (`runtime/photo-integrity.ts`).
- *
- * Ce n'est pas une lecture de la demande de l'utilisateur : on assainit NOS consignes de rendu (catalogue des
- * directions, charte), phrase par phrase.
- */
 
 /** Une consigne qui altère les couleurs d'une image (traitement, filtre, impression à encres limitées). */
 const COLOUR_ALTERING =

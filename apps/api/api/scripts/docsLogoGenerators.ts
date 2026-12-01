@@ -1,8 +1,3 @@
-/**
- * `npm run docs:logo` — régénère `docs/LOGO_GENERATORS.md`, le catalogue des générateurs de symboles
- * du moteur de logos (famille, tons, paramètres et bornes, étiquettes de secteur). Fichier généré :
- * ne pas l'éditer à la main, éditer les générateurs (`services/logo-engine/render/generators/`).
- */
 import fs from 'fs';
 import path from 'path';
 import { describeGenerator, listGenerators } from '../services/logo-engine/render/generators';

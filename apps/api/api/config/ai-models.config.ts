@@ -31,14 +31,6 @@ import logger from './logger';
  */
 export type ModelLadder = 'design' | 'code' | 'catalog' | 'video-design' | 'video-code' | 'video-sample' | 'video-vision' | 'video-teacher';
 
-/**
- * 18/11/2026 — UN SEUL MODÈLE, À TOUS LES CRANS (décision produit). La logique ne dépend plus d'un modèle puissant :
- * les compositeurs font la mise en page, le code mesure et assemble. Le CRAN règle désormais la RICHESSE
- * de la mise en page (compositeur), jamais le modèle.
- *
- * Toutes les échelles pointent donc vers `TEXT_MODEL` (DeepSeek V4.1 Flash 1017, cf. `openrouter.config.ts`). La
- * structure est gardée pour une surcharge d'exploitation ponctuelle (`IDEM_LADDER_<ÉCHELLE>_<CRAN>`).
- */
 const SAME = (): Record<CreativityLevel, string> => ({ low: TEXT_MODEL, medium: TEXT_MODEL, high: TEXT_MODEL, ultra: TEXT_MODEL });
 
 export const MODEL_LADDERS: Record<ModelLadder, Record<CreativityLevel, string>> = {
@@ -69,9 +61,7 @@ export const ROLE_LADDERS: Record<string, ModelLadder> = {
   'video.concept-explore': 'design',
   // Le juge visuel à questions fermées des pages : le modèle de vision du moteur vidéo.
   'graphic.judge': 'video-vision',
-  // Le catalogue de gabarits : le choix d'un gabarit et de ses réglages (et de l'habillage du document).
   'graphic.template': 'catalog',
-  // Le catalogue vidéo : la même échelle de petits modèles (un choix JSON pour tout le film).
   'video.template': 'catalog',
   'video.concept': 'video-design',
   'video.planner': 'video-design',

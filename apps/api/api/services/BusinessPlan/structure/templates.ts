@@ -1,23 +1,3 @@
-/**
- * MODÈLES DE STRUCTURE DE BUSINESS PLAN.
- *
- * Un plan destiné à un comité de crédit et un plan destiné à un fonds
- * d'amorçage ne portent pas les mêmes sections, ni dans le même ordre. Certaines
- * institutions imposent littéralement leur table des matières — le plan qui ne
- * la suit pas est renvoyé avant d'être lu.
- *
- * Chaque modèle ci-dessous vient d'une structure réellement pratiquée :
- * l'ossature en neuf points de l'administration américaine (SBA), le dossier de
- * financement en neuf blocs distribué par les banques françaises, le plan
- * attendu par un fonds d'amorçage, le Lean Canvas d'Ash Maurya, le plan de
- * subvention d'un bailleur, le dossier de crédit d'une institution de
- * microfinance en zone OHADA.
- *
- * L'utilisateur en choisit un — ou compose le sien, mais uniquement à partir du
- * catalogue (cf. `section-catalog.ts`). C'est l'arbitrage central de ce module :
- * assez de souplesse pour qu'un dossier soit recevable là où il est déposé,
- * pas assez pour qu'une section arrive sans brief ni volume.
- */
 
 import { isKnownSectionKey } from './section-catalog';
 import type { BusinessPlanAudience } from './audience.types';
@@ -253,11 +233,6 @@ export const DEFAULT_TEMPLATE_ID =
 export const getTemplate = (id: string): BusinessPlanTemplate | undefined =>
   BUSINESS_PLAN_TEMPLATES.find((t) => t.id === id);
 
-/**
- * Garde-fou de démarrage : un modèle qui référence une clé absente du catalogue
- * produirait un plan avec une section en moins, silencieusement. Mieux vaut
- * échouer au chargement du module.
- */
 for (const template of BUSINESS_PLAN_TEMPLATES) {
   const unknown = template.sectionKeys.filter((key) => !isKnownSectionKey(key));
   if (unknown.length > 0) {

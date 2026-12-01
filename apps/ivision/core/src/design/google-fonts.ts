@@ -149,17 +149,6 @@ export interface BrandTypographyLike {
   secondary?: BrandFontLike | null;
 }
 
-/**
- * Bloc `<link>` des polices de la marque, prêt à être inséré dans un `<head>`.
- *
- * Trois cas, dans cet ordre :
- *  1. la famille porte sa propre feuille (`primary.cssUrl`) — c'est le cas dès
- *     qu'elle vient d'ailleurs que de Google, et le SEUL moyen de charger une
- *     police importée : elle n'existe dans aucun catalogue public ;
- *  2. `typography.url` contient réellement une feuille de style ;
- *  3. à défaut, on reconstruit le lien Google à partir du NOM de la famille —
- *     le comportement historique, qui reste juste pour les projets existants.
- */
 export function brandFontLinks(typography?: BrandTypographyLike | null): string {
   typography = withoutBannedFonts(typography);
   const descriptors = [typography?.primary, typography?.secondary].filter(Boolean) as BrandFontLike[];
@@ -223,7 +212,6 @@ export function designFontLinks(fonts: {
   });
 }
 
-/** Une URL de catalogue peut contenir `&` ou `"` : elle finit dans un attribut HTML. */
 function escapeHref(href: string): string {
   return href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 }

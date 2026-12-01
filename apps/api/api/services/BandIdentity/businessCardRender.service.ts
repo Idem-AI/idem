@@ -135,13 +135,6 @@ export class BusinessCardRenderService {
     }
   }
 
-  /**
-   * Document hors-écran isolé : la face, ses polices, et le nettoyage des lignes vides.
-   *
-   * Une face écrite par le moteur graphique (`.ge-page`) porte sa feuille Tailwind compilée et ses polices
-   * avant sa racine : elle est imprimée telle quelle, à ses cotes. Les gabarits plus anciens,
-   * écrits en classes Tailwind, gardent le chargement de Tailwind et le cadrage forcé à la carte.
-   */
   private buildDocument(
     innerHtml: string,
     size: { width: number; height: number },

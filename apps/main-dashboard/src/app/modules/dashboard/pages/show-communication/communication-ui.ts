@@ -100,12 +100,6 @@ export function channelIcon(channel: ContentChannel | string | undefined): strin
   return CHANNEL_ICONS[toChannel(channel)] || 'pi pi-globe';
 }
 
-/**
- * Clé de traduction du nom d'un réseau.
- *
- * Passer par cette fonction plutôt que de concaténer la valeur brute dans le
- * gabarit : c'est cette concaténation qui affichait la clé à l'écran.
- */
 export function channelLabelKey(channel: ContentChannel | string | undefined): string {
   return `dashboard.showCommunication.channels.${toChannel(channel)}`;
 }

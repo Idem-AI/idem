@@ -197,13 +197,6 @@ export class BusinessPlanService extends GenericService {
     );
 
     try {
-      // Les dépendances entre sections vivent dans le catalogue (`requires`) et sont assemblées par
-      // `buildBusinessPlanGraph` (services/agents/deliverable-graph.ts).
-      //
-      // PRÉFIXE STABLE — identique à toutes les sections, émis UNE fois en tête de chaque appel : c'est
-      // la seule disposition qui rende un cache de préfixe possible. Il ne porte que ce qui sert à
-      // ÉCRIRE : la composition est celle du moteur graphique, et une consigne inerte n'est pas neutre —
-      // elle prend la place de celles qui comptent.
       const stablePrefix = this.writerPrefix(projectDescription, project, language);
 
       // LE DOCUMENT GRAPHIQUE (@idem/graphic-engine) : la charte du projet, le plan des pages — chacune
@@ -258,8 +251,6 @@ export class BusinessPlanService extends GenericService {
         };
       });
 
-      // La grille déterministe attrape troncatures, balises déséquilibrées et gabarits non remplis
-      // avant que la section n'atteigne le PDF. La devise vient du module Finance quand il existe.
       const sectionQuality = {
         format: 'html' as const,
         minChars: 400,
@@ -855,20 +846,6 @@ export class BusinessPlanService extends GenericService {
     return resolveStructure(plan?.structure).structure;
   }
 
-  /**
-   * Enregistre la structure choisie pour un plan, avant sa génération.
-   *
-   * Elle est validée contre le catalogue (`buildStructure`) : une clé inconnue
-   * est écartée, une liste trop courte est refusée. Ce qui est persisté est
-   * donc toujours générable — l'alternative, valider au moment de la
-   * génération, ferait échouer un run déjà facturé.
-   *
-   * Sans `documentId`, la structure s'applique au plan principal ; un projet
-   * sans plan en reçoit un.
-   *
-   * @returns La structure normalisée, ou `null` si le projet ou le plan est
-   *          introuvable, ou si le choix ne donne aucune structure valide.
-   */
   async saveStructure(
     userId: string,
     projectId: string,
@@ -1023,10 +1000,6 @@ export class BusinessPlanService extends GenericService {
       onQualityReport: (report) => {
         capturedQualityReport = report;
       },
-      // La couverture est une composition pleine page : elle est rendue telle
-      // quelle, jamais redécoupée ni étirée par le paginateur.
-      // Les pages à hauteur fixe viennent du catalogue : une composition pleine
-      // page est rendue telle quelle, jamais redécoupée ni étirée.
       fixedPageSections: pdfSections.filter((section) => section.fixedPage).map((s) => s.name),
       onPaginationReport: (report) => {
         capturedPaginationReport = report;

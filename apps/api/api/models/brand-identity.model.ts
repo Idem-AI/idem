@@ -226,12 +226,6 @@ export interface TypographyModel {
   secondary?: BrandFontModel;
 }
 
-/**
- * Les catalogues dans lesquels une famille peut être choisie.
- *
- * `custom` n'est pas un catalogue : c'est une police que l'utilisateur a
- * importée et que nous servons depuis notre propre bucket.
- */
 export type FontSourceId = 'google' | 'fontshare' | 'fontsource' | 'custom';
 
 /**

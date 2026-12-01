@@ -1,13 +1,5 @@
 import type { PromoService } from './model';
 
-/**
- * Le catalogue des ARTICLES qu'une promotion peut viser. La clé est stable (`famille.article`), le
- * libellé sert au panel. Un article absent d'ici ne peut pas être remisé : c'est voulu, une remise
- * ne doit jamais s'appliquer à quelque chose qu'on n'a pas nommé.
- *
- * `itemOfSpend` traduit une action de débit du portefeuille (`unlock_business_plan`, `pass_croissance`,
- * `meter_day`…) vers son article. C'est le seul pont entre la facturation et les promotions.
- */
 
 export const PROMO_SERVICES: Record<PromoService, { label: string; description: string }> = {
   idem: { label: 'Livrables IDEM', description: 'Versions finales, Signature, retouches, mises en page' },
@@ -16,7 +8,6 @@ export const PROMO_SERVICES: Record<PromoService, { label: string; description: 
   ideploy: { label: 'iDeploy', description: 'Compteurs d’hébergement et options' },
   ivision: { label: 'iVision', description: 'Exports HD' },
   isimulate: { label: 'iSimulate', description: 'Simulations et rapports' },
-  idomain: { label: 'Noms de domaine', description: 'Achat et renouvellement (coût réel chez le registraire)' },
   passes: { label: 'Forfaits', description: 'IDEM Croissance, IDEM Entreprise, iVision Créateur' },
   packs: { label: 'Packs', description: 'Pack Lancement, avec domaine, À plusieurs' },
 };
@@ -88,7 +79,6 @@ export const PROMO_ITEMS: Record<string, PromoItem> = {
   'isimulate.deep': { service: 'isimulate', label: 'Simulation approfondie' },
 
   // Domaines
-  'idomain.domain': { service: 'idomain', label: 'Nom de domaine' },
 };
 
 export const PROMO_ITEM_KEYS = Object.keys(PROMO_ITEMS);
@@ -118,7 +108,6 @@ const RELAYOUT_ACTIONS = new Set(['business_plan_relayout', 'pitch_deck_relayout
  */
 export function itemOfSpend(action: string, feature?: string): string | null {
   if (!action) return null;
-  if (feature === 'idomain' || action.startsWith('domain') || action.startsWith('idomain')) return 'idomain.domain';
 
   if (action.startsWith('unlock_')) {
     const key = action.slice('unlock_'.length);

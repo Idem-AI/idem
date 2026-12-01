@@ -108,9 +108,7 @@ export default defineConfig(async ({ mode, command }) => {
         '@idem/shared-tour': path.resolve(__dirname, '../../../../packages/shared-tour/src'),
         // L'unique indicateur de chargement d'Idem (rendu React).
         '@idem/shared-loader': path.resolve(__dirname, '../../../../packages/shared-loader/src'),
-        // Bandeau « Ils nous font confiance », partagé par les landing pages.
-        // Acheter et brancher un nom de domaine sans quitter iCode (API iDomain, même compte).
-        '@idem/shared-idomain': path.resolve(__dirname, '../../../../packages/shared-idomain/src'),
+        '@idem/shared-domainsvc': path.resolve(__dirname, '../../../../packages/shared-domainsvc/src'),
         // La boucle IDEM : recommander l'application suivante au bon moment (dashboard, iVision, iDeploy).
         '@idem/shared-journey': path.resolve(__dirname, '../../../../packages/shared-journey/src'),
         // Promotions (bêta gratuite, soldes, codes promo) : prix barrés, même calcul que l'API.

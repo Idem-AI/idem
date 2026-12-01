@@ -1,8 +1,3 @@
-// En premier, avant tout autre import : les modules importés ci-dessous lisent
-// `process.env` au niveau module (catalogue de modèles, skills, screenshot),
-// et la phase d'import ESM s'exécute entièrement avant la première
-// instruction du corps. Un `dotenv.config()` placé plus bas arriverait donc
-// trop tard et laisserait ces lectures à `undefined`.
 import 'dotenv/config';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';

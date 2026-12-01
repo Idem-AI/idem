@@ -444,11 +444,6 @@ router.get(
   })
 );
 
-/**
- * Un PROJET IDEM depuis le site de l'utilisateur (lien collé dans iVision) : projet, logo et déclinaisons,
- * palettes, typographie (fichiers du site recopiés s'ils ne sont dans aucun catalogue public), direction
- * artistique, motifs. Lancé en tâche de fond ; iVision suit l'avancement.
- */
 router.post(
   '/projects/from-site',
   route(async (req, res) => {

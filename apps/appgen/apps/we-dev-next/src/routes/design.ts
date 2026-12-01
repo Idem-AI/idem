@@ -40,7 +40,6 @@ router.post('/forge', (req: Request, res: Response) => {
       /** Le brief textuel envoyé au modèle, pour que l'utilisateur voie
        *  exactement ce que la génération recevra. */
       brief: renderDesignBrief(system),
-      /** Catalogues, pour peupler les sélecteurs sans les dupliquer côté client. */
       catalog: {
         directions: ART_DIRECTIONS.map((direction) => ({
           id: direction.id,

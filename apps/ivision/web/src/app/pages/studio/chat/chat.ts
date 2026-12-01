@@ -32,12 +32,6 @@ const VIDEO_FORMATS = ['story', 'square', 'portrait', 'landscape'];
 const IMAGE_FORMATS = ['square', 'story', 'post', 'banner', 'a4'];
 const DURATIONS = [6, 15, 30, 60];
 
-/**
- * La durée et le format écrits dans la demande (« Durée : 60 secondes », « Format : 16:9 ») : ils
- * règlent le compositeur, et le prix affiché suit — la demande n'est plus contredite par les
- * réglages par défaut. Même lecture que le moteur (`core/src/video/request/request.ts#durationIn`,
- * `#formatIn`) ; un ratio seul compte partout, un mot (« paysage ») seulement sur la ligne « Format ».
- */
 export function settingsInRequest(text: string): { durationSec?: number; format?: string } {
   const t = text || '';
   const out: { durationSec?: number; format?: string } = {};
@@ -116,7 +110,6 @@ export class ChatPage {
   protected readonly withPhoto = signal(true);
   /** Voix off dans la langue de la demande (désactivée par défaut). */
   protected readonly voice = signal(false);
-  /** La durée ou le format que la demande écrit, appliqués au compositeur (affichés sous les réglages). */
   protected readonly readFromText = signal<{ durationSec?: number; format?: string } | null>(null);
   /** La durée ou le format réglés à la main : un modèle ne les remplace pas (sinon, ceux du modèle s'appliquent). */
   protected readonly durationTouched = signal(false);
@@ -202,7 +195,6 @@ export class ChatPage {
         void this.router.navigate([], { queryParams: { project: null }, queryParamsHandling: 'merge', replaceUrl: true });
       });
     });
-    // La durée et le format écrits dans la demande règlent le compositeur (le prix affiché suit).
     effect(() => {
       const text = this.text();
       const video = this.mode() === 'video';

@@ -43,7 +43,7 @@ export class AppFooterComponent {
     icode: environment.services.webgen.url,
     ideploy: environment.services.ideploy.url,
     ivision: environment.services.ivision.url,
-    idomain: environment.services.idomain.url,
+    domainsvc: environment.services.domainsvc.url,
     simulator: environment.services.simulation.url,
   };
 

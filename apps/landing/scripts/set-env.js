@@ -65,8 +65,8 @@ export const environment = {
     ivision: {
       url: '${isProduction ? 'https://ivision.idem.africa' : 'http://localhost:4204'}',
     },
-    idomain: {
-      url: '${isProduction ? 'https://domain.idem.africa' : 'http://localhost:4205'}',
+    domainsvc: {
+      url: '${isProduction ? 'https://domains.example.com' : 'http://localhost:4205'}',
     },
   },
 };

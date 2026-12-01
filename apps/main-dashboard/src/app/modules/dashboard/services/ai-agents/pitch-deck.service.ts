@@ -64,10 +64,6 @@ export class PitchDeckService {
       );
   }
 
-  /**
-   * Types de deck proposés à la création. Le catalogue est le même pour tous et
-   * ne change qu'avec un déploiement : il est mémorisé pour la session.
-   */
   private typeCatalog$?: Observable<PitchDeckTypeCatalog>;
 
   getPitchDeckTypes(): Observable<PitchDeckTypeCatalog> {

@@ -1,21 +1,3 @@
-/**
- * TYPES DE PITCH DECK.
- *
- * Un deck de levée, un dossier présenté à une banque, une présentation
- * commerciale et un pitch devant un jury ne racontent pas la même histoire. Le
- * banquier cherche la capacité de remboursement et les garanties, là où
- * l'investisseur cherche la taille du marché et la traction ; un client veut
- * savoir ce qu'il gagne et combien cela coûte. Un deck unique en onze slides
- * « investisseur » répond mal aux trois autres.
- *
- * Chaque type fixe donc ses slides, dans l'ordre où son lecteur les attend,
- * et son destinataire, qui choisit le cadre de lecture de chaque brief
- * (`prompts/slide-briefs.prompt.ts`). Les slides viennent d'un catalogue FERMÉ :
- * chacune y arrive avec son brief de contenu et ses dépendances déjà écrits et
- * vérifiés (`npm run check:prompts`, `npm run check:agents`).
- *
- * MODULE PUR : ni base, ni fournisseur de modèle.
- */
 
 import type { ProjectSectionKey } from '../../models/revision.model';
 
@@ -28,7 +10,6 @@ export interface PitchDeckSlideDefinition {
    * d'une régénération. Il ne change JAMAIS une fois publié.
    */
   name: string;
-  /** Composition libre, hors gabarit (la couverture). */
   freeform?: boolean;
   /**
    * Slides dont le digest est injecté SI elles font partie du deck. Une
@@ -49,14 +30,6 @@ export interface PitchDeckTypeDefinition {
   speakingMinutes: string;
 }
 
-/**
- * Le catalogue des slides.
- *
- * Les graphes restent PLATS (trois vagues au plus par type) : chaque dépendance
- * ajoutée coûte une vague entière de latence. On ne garde que celles qui
- * évitent une vraie contradiction — un montant demandé qui ne découle pas des
- * projections, une capacité de remboursement calculée sur un autre prêt.
- */
 export const PITCH_DECK_SLIDE_CATALOG: PitchDeckSlideDefinition[] = [
   { name: 'Cover', freeform: true, consults: ['branding'] },
   { name: 'Problem' },

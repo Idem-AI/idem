@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-/** Édition communautaire : rien à gérer ni à acheter (`IDOMAIN_AVAILABLE` est faux). */
 @Component({ selector: 'idem-domain-manage', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 export class DomainManageComponent {
   readonly apiUrl = input.required<string>();

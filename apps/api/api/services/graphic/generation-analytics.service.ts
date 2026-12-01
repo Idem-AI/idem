@@ -1,17 +1,3 @@
-/**
- * LE COÛT PAR RÉSULTAT ACCEPTÉ — la mesure qui manquait.
- *
- * `GenerationRecord` dit déjà tout d'une génération : chaque décision (code ou modèle, rôle, modèle résolu,
- * jetons, durée, issue), les réparations, les replis, les constats, et la tenue de chaque nœud du catalogue.
- * Ce qui manquait, c'est de les AGRÉGER : un modèle bon marché qui rate trois fois coûte plus cher qu'un modèle
- * plus cher qui réussit du premier coup, et seule l'agrégation le dit.
- *
- * Rien ici n'appelle un modèle : on lit des enregistrements déjà écrits.
- *
- *   résultat accepté   une génération livrée sans constat bloquant
- *   premier jet        livrée sans réparation NI constat bloquant
- *   coût               le prix réel des modèles employés (`config/ai-pricing.config`), jamais une estimation de jetons
- */
 import type { GenerationRecord } from '@idem/graphic-engine';
 import { computeCost } from '../../config/ai-pricing.config';
 

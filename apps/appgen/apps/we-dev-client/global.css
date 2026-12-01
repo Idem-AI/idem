@@ -17,7 +17,7 @@
 @source './index.html';
 @source './src/**/*.{ts,tsx,js,jsx}';
 /* La fenêtre d'achat d'un nom (paquet partagé, hors de ce dossier) : ses classes doivent être générées. */
-@source '../../../../packages/shared-idomain/src';
+@source '../../../../packages/shared-domainsvc/src';
 
 /* Le thème est piloté par la classe `.dark` posée sur <html> (ThemeService
    partagé + cookie `idem_theme`), pas par `prefers-color-scheme`. Sans cette

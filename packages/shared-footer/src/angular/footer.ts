@@ -3,28 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { resolveFooter, type FooterApp, type FooterServices, type ResolvedFooter } from '../apps';
 import type { FooterLocale } from '../legal';
 
-/**
- * Le pied de page IDEM, partagé par les applications Angular du dépôt
- * (landing, iDeploy, iVision, iDomain, simulateur).
- *
- * Tout ce qui s'affiche vient de `resolveFooter` : la vue ne décide de rien,
- * et une application ne peut donc pas avoir « presque » le même pied de page.
- * Ce qui reste propre à l'hôte est passé en entrée — ses logos, ses adresses de
- * service — ou projeté : la bascule de langue et de thème vivent dans
- * l'application, parce qu'elles agissent sur elle.
- *
- * @example
- * ```html
- * <idem-footer
- *   app="ideploy"
- *   [locale]="locale()"
- *   [services]="services"
- *   logoLight="/assets/logos/ideploy-light.png"
- *   logoDark="/assets/logos/ideploy-dark.png">
- *   <app-language-selector /><app-theme-toggle />
- * </idem-footer>
- * ```
- */
 @Component({
   selector: 'idem-footer',
   standalone: true,

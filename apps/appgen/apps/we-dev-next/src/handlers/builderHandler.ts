@@ -130,7 +130,6 @@ export async function handleBuilderMode(
   siteEdit?: { files: Record<string, string> },
   /** Ce que la personne a désigné dans l'aperçu (outil Dessin). */
   pointed?: Pointed,
-  /** Le cran de créativité : la gamme des sections du catalogue (le modèle, lui, est unique). */
   creativity?: string
 ) {
   const startTime = Date.now();

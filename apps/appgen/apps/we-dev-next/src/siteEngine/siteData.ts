@@ -50,11 +50,6 @@ export function primaryActionOf(facts: SiteFacts, language: string): NavLink | n
   return channels[0] ? { label: channels[0].label, href: channels[0].href! } : null;
 }
 
-/**
- * Les libellés d'interface de l'en-tête et du pied de page (21/11/2026) : titres de colonnes, menu, mentions. Les
- * gabarits n'écrivent aucun mot : ils lisent `site.labels`, dans la langue du site (les autres langues passent par
- * la traduction du site, comme tous les textes de `site`).
- */
 const SITE_LABELS: Record<string, Record<string, string>> = {
   fr: { offers: 'Nos offres', menu: 'Menu', close: 'Fermer', pages: 'Navigation', contact: 'Contact', address: 'Adresse', rights: 'Tous droits réservés', backToTop: 'Haut de page', language: 'Langue' },
   en: { offers: 'Offers', menu: 'Menu', close: 'Close', pages: 'Navigation', contact: 'Contact', address: 'Address', rights: 'All rights reserved', backToTop: 'Back to top', language: 'Language' },
@@ -68,7 +63,6 @@ export function siteLabelsOf(language: string): { offers: string; menu: string; 
 }
 
 /** `src/site/data.ts` */
-/** Les valeurs de `@/site/data` (leurs textes forment aussi une part du catalogue des langues). */
 export function siteDataOf(facts: SiteFacts, manifest: SiteManifest | null, language: string) {
   return {
     name: facts.name,

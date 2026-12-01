@@ -49,7 +49,6 @@ export class ContactService {
       // Save to storage (in-memory for demo)
       this.contacts.set(contact.id, contact);
 
-      // Un signalement de site est gardé en base : le panel admin-console le traite (retrait en moins de 24 h).
       if (contact.subject === 'report') {
         try {
           await SiteReport.create({ reportId: contact.id, site: contact.site ?? null, email: contact.email, name: contact.name, message: contact.message, status: 'new', ipAddress });

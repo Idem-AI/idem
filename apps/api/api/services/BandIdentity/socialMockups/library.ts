@@ -1,19 +1,3 @@
-/**
- * La bibliothèque de mockups de réseaux sociaux.
- *
- * Chaque mockup est un GABARIT HTML/CSS — pas une image. C'est ce qui permet d'y
- * poser le logo, la bannière, le nom, la promesse et les visuels d'une marque
- * par simple remplissage, sans modèle d'image et sans retouche au pixel : la
- * page du réseau est redessinée à l'identique en code, et ses emplacements sont
- * des `{{marqueurs}}` nommés.
- *
- * Aucun mockup exploitable n'existait en ligne sous cette forme (les clones
- * HTML trouvés couvrent Instagram seul, avec des interfaces datées et des
- * dépendances de bibliothèques) : les gabarits ont donc été dessinés pour IDEM
- * d'après les interfaces publiques de chaque réseau. Ils vivent dans
- * `public/assets/social-mockups/` — cf. le README du dossier pour la liste des
- * marqueurs et la façon d'en ajouter un.
- */
 
 import fs from 'fs';
 import path from 'path';
@@ -41,7 +25,6 @@ export interface SocialMockupTemplate {
   kind: 'profile' | 'post';
   /** Libellé affiché sous le mockup dans la charte. */
   label: string;
-  /** Chemin du gabarit, relatif au dossier de la bibliothèque. */
   file: string;
   width: number;
   height: number;
@@ -97,7 +80,6 @@ function libraryDir(): string | null {
 let cachedTemplates: SocialMockupTemplate[] | null = null;
 const cachedHtml = new Map<string, string>();
 
-/** Les gabarits de la bibliothèque. Vide si le dossier est absent. */
 export function loadSocialMockupLibrary(): SocialMockupTemplate[] {
   if (cachedTemplates) return cachedTemplates;
   const dir = libraryDir();
@@ -116,7 +98,6 @@ export function loadSocialMockupLibrary(): SocialMockupTemplate[] {
   return cachedTemplates;
 }
 
-/** Le HTML d'un gabarit, tel qu'il est versionné. */
 export function readMockupTemplate(template: SocialMockupTemplate): string {
   const cached = cachedHtml.get(template.id);
   if (cached) return cached;
@@ -135,10 +116,6 @@ const escapeHtml = (value: string): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-/**
- * Remplit un gabarit. Un marqueur sans valeur est vidé et signalé : un
- * `{{brandName}}` imprimé tel quel dans une charte serait pire qu'un blanc.
- */
 export function fillMockupTemplate(html: string, values: MockupValues, templateId = 'mockup'): string {
   const table = values as unknown as Record<string, string | undefined>;
   const missing = new Set<string>();

@@ -1,12 +1,3 @@
-/**
- * Le THÈME du rapport financier : la charte réelle du projet, lue par le moteur graphique
- * (@idem/graphic-engine) — encres garanties lisibles, surface claire, rampes de la marque, polices
- * chargées — et rendue sous la forme qu'attend le gabarit du rapport.
- *
- * Le rapport garde sa propre mise en page (tableaux et graphiques du module Finance) ; il emprunte au
- * moteur ce qui fait l'identité d'un document IDEM, pour que le rapport et le business plan d'un même
- * projet portent exactement les mêmes couleurs et les mêmes polices.
- */
 import { brandFromIdem, buildTokens, IdemBrandingLike, resolveStyle } from '@idem/graphic-engine';
 
 export interface ReportTheme {

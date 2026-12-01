@@ -17,9 +17,6 @@ import {
  * tokens).
  */
 
-// ============================================
-// CATALOGUE
-// ============================================
 
 export interface BillingProductDocument extends Omit<BillingProductModel, 'id'>, Document {}
 
@@ -48,7 +45,6 @@ const BillingProductSchema = new Schema<BillingProductDocument>(
   { timestamps: true, collection: 'billing_products' }
 );
 
-// Affichage du catalogue, filtré par moteur et par nature.
 BillingProductSchema.index({ engine: 1, kind: 1, sortOrder: 1 });
 BillingProductSchema.index({ isActive: 1, sortOrder: 1 });
 

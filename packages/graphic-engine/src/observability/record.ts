@@ -37,11 +37,6 @@ export interface GenerationRecord {
   repairs: Array<{ code: string; detail: string; by: 'code' | 'agent'; scope?: string }>;
   fallbacks: string[];
   issues: { blocking: string[]; advisory: string[] };
-  /**
-   * LA TENUE DE CHAQUE NŒUD DU CATALOGUE sur cette génération : combien de pages il a servies, combien ont demandé
-   * une réparation, combien ont porté un constat bloquant. C'est la matière du classement par l'usage réel —
-   * le moteur ne décide rien ici, il MESURE ; l'hôte agrège et en tire les poids.
-   */
   templates: Array<{ id: string; uses: number; repairs: number; blocking: number }>;
   tokens: { input: number; output: number };
   ms: number;

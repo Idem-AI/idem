@@ -325,9 +325,7 @@ export interface BetaInvitationParams {
   plans: string[];
   monthlyCredits: { business: number; appgen: number };
   endsAt?: Date | null;
-  /** Mot écrit par l'équipe dans le panel admin. */
   personalMessage?: string;
-  /** Valeur mensuelle des offres, calculée depuis le catalogue. */
   monthlyValueXaf?: number;
 }
 

@@ -46,12 +46,6 @@ export interface AiUsageEventModel {
    * pouvoir croiser coût et contenu produit.
    */
   feature: string;
-  /**
-   * Élément précis à l'intérieur de la fonctionnalité : `logo`, `typography`,
-   * `colors`, `sections`, `businessCard`, `mockup`, ou un nom d'étape de
-   * génération. C'est le niveau que le panel admin affiche « par élément de
-   * projet ».
-   */
   element?: string;
   operation: AiUsageOperation;
 
@@ -88,12 +82,6 @@ export interface AiUsageEventModel {
    */
   reasoningTokens?: number;
   totalTokens: number;
-  /**
-   * Vrai quand le fournisseur n'a pas renvoyé de métadonnées d'usage et que les
-   * tokens sont estimés à partir de la longueur du texte. Le panel admin le
-   * signale : un total mêlant mesures et estimations ne doit pas passer pour
-   * une facture.
-   */
   tokensEstimated?: boolean;
   /**
    * Coût ventilé. Stocké au lieu d'être recalculé depuis les totaux de tokens :

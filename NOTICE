@@ -107,13 +107,6 @@ package.json files in each workspace.
 
 TRADEMARK NOTICE
 
-EDITIONS
-
-This repository is the community edition of IDEM. The hosted service at
-idem.africa runs the same code with additional private modules plugged into
-the documented extension points (see docs/EDITIONS.md). Those modules are not
-part of this repository and are not covered by its license.
-
 ================================================================================
 
 "Idem" is a trademark of IDEM S.A.S. You may not use this trademark to

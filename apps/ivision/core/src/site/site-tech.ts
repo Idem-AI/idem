@@ -1,26 +1,3 @@
-/**
- * QUELLE TECHNOLOGIE FAIT CE SITE — et donc comment le lire.
- *
- * Le relevé d'un site (`site-crawler.ts`) et son scan de marque (`site-scanner.ts`) ouvrent la page dans Chromium :
- * le JavaScript s'exécute, une application React, Vue ou Angular s'affiche. Mais chaque famille de technologies casse
- * autre chose : les routes en `#/` d'Angular se confondent avec l'accueil, une application sans renvoi des adresses
- * profondes répond 404, les composants web cachent leur texte dans un Shadow DOM, Flutter dessine dans un <canvas>,
- * Wix sert ses images en vignettes, Cloudflare montre « Just a moment… ».
- *
- * Un seul processus, donc, mais réglé par la technologie détectée :
- *
- *   1. le CATALOGUE (`TECHNOLOGIES`) : ~230 technologies — CMS, constructeurs de sites, e-commerce, frameworks
- *      JavaScript, méta-frameworks, générateurs statiques, frameworks serveur, hébergeurs et protections, bandeaux de
- *      consentement, traducteurs — chacune avec ses signatures (balise generator, scripts, variables globales, DOM,
- *      en-têtes, cookies) et sa FAMILLE de rendu ;
- *   2. la DÉTECTION (`detectInPage` + `detectFromHeaders`) : ce que la page et sa réponse en disent, et des constats
- *      mesurés (routes en `#`, Shadow DOM, site dans un iframe, page dessinée dans un canvas, mur anti-robot,
- *      bandeau de cookies) ;
- *   3. le PROFIL (`profileOf`) : ce que le relevé doit faire pour CE site — chaque adaptation est décidée ici, en un
- *      seul endroit, et lisible dans les journaux.
- *
- * Rien n'est appelé sur un modèle : des règles et des mesures.
- */
 
 /* eslint-disable no-var */
 declare var document: any;
@@ -78,7 +55,6 @@ export interface TechRule {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Le catalogue                                                               */
 /* -------------------------------------------------------------------------- */
 
 export const TECHNOLOGIES: TechRule[] = [
@@ -381,7 +357,6 @@ export const TECHNOLOGIES: TechRule[] = [
 
 /** Les constats mesurés dans la page, au-delà des signatures. */
 export interface PageSignals {
-  /** Ids du catalogue trouvés dans la page. */
   matched: string[];
   /** Parmi eux, ceux dont la signature est FORTE (balise generator, variable globale, cookie, ou deux types de signature). */
   strong: string[];
@@ -403,10 +378,6 @@ export interface PageSignals {
   routes: string[];
 }
 
-/**
- * Exécuté dans la page (style ES5, aucune aide de TypeScript). `rules` : le catalogue, sérialisé. Rend les ids trouvés
- * et les constats. Les signatures d'en-têtes et de cookies HTTP sont lues à part (`detectFromHeaders`).
- */
 export function detectInPage(rules: TechRule[]): PageSignals {
   var html = '';
   try {

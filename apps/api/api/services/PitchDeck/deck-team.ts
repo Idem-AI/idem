@@ -1,13 +1,3 @@
-/**
- * L'ÉQUIPE RÉELLE DU PROJET sur la slide « Team » (24/11/2026).
- *
- * Le projet connaît ses membres (`project.teamMembers` : nom, rôle, bio, photo) ; la slide les inventait en texte seul.
- * Le code pose désormais un bloc `points` d'une personne par point : « Nom », le rôle en détail (court), et sa PHOTO
- * quand elle existe (`media`) — les gabarits « équipe » du catalogue la mettent en grand (portraits, médaillons,
- * capsules). Sans photo, l'icône d'une personne prend la place. Le rédacteur n'écrit plus que le titre et les notes.
- *
- * MODULE PUR.
- */
 import type { BlockDraft } from '@idem/graphic-engine';
 import type { TeamMember } from '../../models/project.model';
 

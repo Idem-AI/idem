@@ -99,13 +99,6 @@ COPY --from=builder /tmp/en-build/en /usr/share/nginx/html/en
 # Copier FR comme version par défaut
 COPY --from=builder /app/apps/landing/dist/landing/browser/fr /usr/share/nginx/html
 
-# Conversion WebP des images, à côté des originaux (`photo.png` ->
-# `photo.png.webp`). nginx sert la version WebP aux navigateurs qui
-# l'acceptent (voir la carte `$idem_webp`), l'original aux autres : aucune
-# référence à changer dans les gabarits. Gain typique : 70 % sur un PNG.
-#
-# `-q 82` : au-delà, le gain de qualité ne se voit plus et le poids remonte.
-# `-metadata none` retire les blocs EXIF, souvent plus lourds que l'image.
 RUN apk add --no-cache libwebp-tools && \
     find /usr/share/nginx/html -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
       -size +10k \
