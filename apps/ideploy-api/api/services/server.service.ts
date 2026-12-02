@@ -5,13 +5,16 @@
  * caller's current team.
  */
 import { randomUUID } from 'crypto';
+import { lookup } from 'dns/promises';
+import { isIP } from 'net';
 import { PoolClient } from 'pg';
 import pool, { withTransaction } from '../config/db.config';
 import logger from '../config/logger';
 import { ServerRow, PrivateKeyRow } from '../models/ideploy.types';
 import { executeRemoteCommand, testConnection, isLocalServer } from '../ssh/ssh';
+import { isLocalExecutionAllowed, isReservedIp, isReservedServerAddress } from '../ssh/target';
 import { encryptString } from '../utils/laravel-crypto';
-import { conflict, notFound } from '../utils/errors';
+import { conflict, forbidden, notFound, unprocessable } from '../utils/errors';
 import { DB_TYPES } from './database-types';
 import { assertWildcardReaches } from './domain.service';
 import {
@@ -259,12 +262,43 @@ async function insertServerWithDependencies(
   return { server, destinationId: Number(destination.rows[0].id) };
 }
 
+const RESERVED_ADDRESS_MESSAGE =
+  'This address points to the iDeploy machine itself. Enter the public IP address or hostname of your server.';
+
+/**
+ * Refuse a server address that points at this machine, the Docker host or
+ * link-local space (cloud metadata) — by its spelling, or by what it resolves to.
+ *
+ * A hostname that does not resolve is let through: the connection check that
+ * follows registration reports it to the user far better than a refusal here.
+ */
+export async function assertServerAddressAllowed(host: string): Promise<void> {
+  if (isReservedServerAddress(host)) {
+    throw unprocessable('SERVER_ADDRESS_RESERVED', RESERVED_ADDRESS_MESSAGE);
+  }
+  if (isIP(host.trim())) return;
+
+  let addresses: { address: string }[];
+  try {
+    addresses = await lookup(host.trim(), { all: true, verbatim: true });
+  } catch {
+    return;
+  }
+  if (addresses.some((a) => isReservedIp(a.address))) {
+    throw unprocessable('SERVER_ADDRESS_RESERVED', RESERVED_ADDRESS_MESSAGE);
+  }
+}
+
 /**
  * Register a server. The Docker network itself is created on the host later, by
  * `installDocker` / `setUpServer`; this only records intent so the resource can
  * be targeted immediately.
  */
 export async function createServer(teamId: number, dto: CreateServerDto): Promise<CreatedServer> {
+  // Refuse this machine's own addresses before anything else: such a row is a
+  // "local" server, whose commands would run in the API container itself.
+  await assertServerAddressAllowed(dto.ip);
+
   // Fail before opening a transaction if the key is not the team's to use.
   const key = await getPrivateKey(teamId, dto.private_key_id);
   if (!key) throw notFound('Private key');
@@ -493,6 +527,12 @@ export async function deleteServer(teamId: number, uuid: string): Promise<boolea
 export async function ensureLocalServer(
   teamId: number
 ): Promise<{ server: ServerRow; destinationId: number; dockerOk: boolean }> {
+  // Every caller already refuses in production; this is the last line, so a
+  // future caller cannot forget it.
+  if (!isLocalExecutionAllowed()) {
+    throw forbidden('LOCAL_DISABLED', 'Local server is disabled in production.');
+  }
+
   const found = await pool.query(
     `SELECT * FROM servers WHERE team_id = $1 AND ip IN ('127.0.0.1','localhost') ORDER BY id LIMIT 1`,
     [teamId]
