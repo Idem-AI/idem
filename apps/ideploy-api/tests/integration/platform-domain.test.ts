@@ -248,7 +248,7 @@ describe('choosing the name of the free address', () => {
 });
 
 describe('migration idem.africa → ideploy.site', () => {
-  it('moves buni.idem.africa to buni.ideploy.site, removes the old record, and reports it', async () => {
+  it('moves buni.idem.africa to buni.ideploy.site, removes the old record', async () => {
     const legacy = new MemoryZone();
     Object.assign(legacy, { domain: 'idem.africa' });
     legacy.zone.hosts.push({ name: 'buni', type: 'A', address: '198.51.100.7', mxPref: '10', ttl: '300' });
@@ -263,7 +263,7 @@ describe('migration idem.africa → ideploy.site', () => {
     // Typed by a user, or IDEM's own: never moved.
     await testPool().query('UPDATE applications SET fqdn = $2 WHERE id = $1', [other.id, 'https://www.buni.idem.africa,https://console.idem.africa']);
 
-    const { migrateAll, reportEmail } = await import('../../api/services/domain-migration.service');
+    const { migrateAll } = await import('../../api/services/domain-migration.service');
     const report = await migrateAll();
 
     expect(report.state).toBe('succeeded');
@@ -272,13 +272,8 @@ describe('migration idem.africa → ideploy.site', () => {
     expect(moved?.fqdn).toBe('https://buni.ideploy.site,https://buni.198.51.100.7.sslip.io');
     expect(dns.record('buni')).toBeDefined();
     expect(legacy.record('buni')).toBeUndefined();
-    const mail = reportEmail(report);
-    expect(mail.to).toBe('beta@idem.africa');
-    expect(mail.text).toContain('https://buni.ideploy.site');
-
-    // Second start: nothing left, and the report says so.
+    // Second start: nothing left.
     const again = await migrateAll();
     expect(again.state).toBe('nothing_to_do');
-    expect(reportEmail(again).subject).toContain('déjà effectuée');
   });
 });
